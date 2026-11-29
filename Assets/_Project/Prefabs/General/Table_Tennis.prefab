@@ -26,7 +26,7 @@ Transform:
   m_GameObject: {fileID: 2341304812369008489}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
-  m_LocalPosition: {x: 0.00060388446, y: 0.8162501, z: -0.00018048286}
+  m_LocalPosition: {x: 0.00060388446, y: 0.83625, z: -0.00018048286}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -51,7 +51,7 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 1.8521078, y: 0.1525, z: 0.014999996}
+  m_Size: {x: 1.83, y: 0.1525, z: 0.015}
   m_Center: {x: 0, y: 0, z: 0}
 --- !u!1001 &774376224550841501
 PrefabInstance:
@@ -101,10 +101,22 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: -292762688761538653, guid: 9798a45f74cce4851967e455c612acf0, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 4300000, guid: da4d3a7ddf1e34438ae8ead489bf490f, type: 2}
     - target: {fileID: 919132149155446097, guid: 9798a45f74cce4851967e455c612acf0, type: 3}
       propertyPath: m_Name
       value: Table_Tennis
       objectReference: {fileID: 0}
+    - target: {fileID: 5165285717900944561, guid: 9798a45f74cce4851967e455c612acf0, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 4300000, guid: a39b61063ceeb4f499ddff08d1b605aa, type: 2}
+    - target: {fileID: 7187424891703267581, guid: 9798a45f74cce4851967e455c612acf0, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 4300000, guid: 568a0eccafcd3408a992fbc33096997f, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects:
     - {fileID: 9213267068713328518, guid: 9798a45f74cce4851967e455c612acf0, type: 3}
@@ -151,8 +163,8 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 2.5740323, y: 0.04, z: 1.5521083}
-  m_Center: {x: 0, y: 0.72, z: 0}
+  m_Size: {x: 2.74, y: 0.04, z: 1.525}
+  m_Center: {x: 0, y: 0.74, z: 0}
 --- !u!114 &6469157372603010567
 MonoBehaviour:
   m_ObjectHideFlags: 0

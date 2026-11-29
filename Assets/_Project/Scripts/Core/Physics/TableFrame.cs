@@ -10,6 +10,11 @@ namespace PingPong.Core
     [Serializable]
     public struct TableFrame
     {
+        public const float StandardLength = 2.74f;
+        public const float StandardWidth = 1.525f;
+        public const float StandardHeight = 0.76f;
+        public const float StandardNetSpan = 1.83f;
+
         /// <summary>ITTF net height above the surface, metres.</summary>
         public const float StandardNetHeight = 0.1525f;
 
@@ -32,9 +37,11 @@ namespace PingPong.Core
 
         /// <summary>Standard 2.74 m x 1.525 m table with its surface at 'surfaceCenter', length along world z.</summary>
         public static TableFrame Standard(Vector3 surfaceCenter) =>
-            new TableFrame(surfaceCenter, Vector3.forward, 2.74f, 1.525f);
+            new TableFrame(surfaceCenter, Vector3.forward, StandardLength, StandardWidth);
 
         public Vector3 Right => Vector3.Cross(Vector3.up, Forward);
+
+        public float FloorHeight => SurfaceCenter.y - StandardHeight;
 
         public Vector3 ToLocal(Vector3 world)
         {

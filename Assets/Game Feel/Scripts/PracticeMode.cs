@@ -94,7 +94,7 @@ namespace PingPong.GameFeel
 
             _machine = new GameObject("Ball Machine").transform;
             Vector3 basePos = f.PointOnSide(Side.Far, 0f, f.HalfLength + 0.55f);
-            basePos.y = f.SurfaceCenter.y - 0.76f; // on the floor
+            basePos.y = f.FloorHeight; // on the floor
             _machine.SetPositionAndRotation(basePos, GameFeelTable.Rotation(f));
 
             var shader = Shader.Find("Universal Render Pipeline/Lit");
