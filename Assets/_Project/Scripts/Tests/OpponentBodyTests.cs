@@ -1,7 +1,9 @@
 using NUnit.Framework;
 using PingPong.Core;
+using PingPong.Gameplay;
 using PingPong.Presentation;
 using UnityEngine;
+using Object = UnityEngine.Object;
 
 namespace PingPong.Tests
 {
@@ -48,11 +50,21 @@ namespace PingPong.Tests
         }
 
         [Test]
+        public void ASwitchedOffOpponentPlansNoStrike()
+        {
+            var holder = new GameObject("Opponent");
+            var opponent = holder.AddComponent<AIOpponent>();
+            opponent.enabled = false;
+            Assert.That(opponent.TryGetPlannedStrike(out _, out _, out _), Is.False);
+            Object.DestroyImmediate(holder);
+        }
+
+        [Test]
         public void TheBodyHurriesMoreAsTheBallGetsCloser()
         {
             Assert.That(BodyStance.SettleSeconds(1f, 0.1f), Is.EqualTo(0.1f).Within(0.001f));
             Assert.That(BodyStance.SettleSeconds(0.2f, 0.1f), Is.EqualTo(0.07f).Within(0.001f));
-            Assert.That(BodyStance.SettleSeconds(-1f, 0.1f), Is.GreaterThan(0f));
+            Assert.That(BodyStance.SettleSeconds(-1f, 0.1f), Is.EqualTo(0.03f).Within(0.001f));
         }
 
         [Test]

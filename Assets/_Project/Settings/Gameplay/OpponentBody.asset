@@ -61,6 +61,7 @@ MonoBehaviour:
     FollowThrough: 0.18
     Recover: 0.35
   _forehandFrom: 0.15
+  _missOffset: {x: 0.16, y: -0.16, z: -0.08}
   _bladeToGrip: 0.155
   _handleBehindFace: 0.024
   _elbowBend: {x: 0.6, y: -0.6, z: -0.5}

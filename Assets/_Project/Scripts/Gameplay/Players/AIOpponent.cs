@@ -31,12 +31,30 @@ namespace PingPong.Gameplay
 
         public Pose PaddlePose => _pose;
 
-        public bool TryGetPlannedStrike(out Vector3 point, out float time)
+        public event Action<bool> ActiveChanged;
+
+        public bool TryGetPlannedStrike(out Vector3 point, out float time, out bool connects)
         {
             point = _target;
+            time = 0f;
+            connects = true;
+            if (!isActiveAndEnabled) return false;
             bool returning = _strikeTime >= 0f;
+            if (!returning && _serveTimer <= 0f) return false;
             time = returning ? _strikeTime : Time.time + Behaviour.ServeDelay - _serveTimer;
-            return returning || _serveTimer > 0f;
+            connects = !returning || !_willMiss;
+            return true;
+        }
+
+        void OnEnable() => ActiveChanged?.Invoke(true);
+
+        void OnDisable()
+        {
+            _strikeTime = -1f;
+            _serveTimer = 0f;
+            _atRest = false;
+            if (_model != null) Paddle.SetPositionAndRotation(_pose.position, _pose.rotation);
+            ActiveChanged?.Invoke(false);
         }
 
         // Search limits (not design tuning; design values live in the AI profile).

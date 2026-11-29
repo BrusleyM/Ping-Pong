@@ -30,6 +30,8 @@ namespace PingPong.Presentation
         private bool _placed;
         private StrokeKind _kind;
         private Vector3 _contact;
+        private Vector3 _plannedPoint;
+        private float _joinTurn;
         private float _contactTime = float.NegativeInfinity;
         private PaddleKey _shown;
         private Vector3 _joinPosition;
@@ -44,9 +46,32 @@ namespace PingPong.Presentation
 
         private void Start()
         {
+            _ai.ActiveChanged += Show;
             TeamOutfit.Wear(_renderers, TeamColours.Opposite(AppServices.LocalTeam), _red, _blue);
             _floorHeight = transform.position.y;
             _bladeInRoot = Quaternion.Inverse(_paddle.transform.rotation) * (_paddle.Blade.position - _paddle.transform.position);
+            Show(_ai.isActiveAndEnabled);
+        }
+
+        private void OnDestroy()
+        {
+            if (_ai != null) _ai.ActiveChanged -= Show;
+        }
+
+        private void Show(bool playing)
+        {
+            foreach (var renderer in _renderers)
+            {
+                if (renderer != null) renderer.enabled = playing;
+            }
+
+            _contactTime = float.NegativeInfinity;
+            _shown = default;
+            _joinPosition = Vector3.zero;
+            _joinRotation = Quaternion.identity;
+            _joinTurn = 0f;
+            _placed = false;
+            enabled = playing;
         }
 
         private bool InStroke
@@ -64,13 +89,14 @@ namespace PingPong.Presentation
             bool joining = ReadPlan();
             Follow();
             PaddleKey key = CurrentKey();
-            _spine.rotation = Quaternion.AngleAxis(key.TorsoTurn, Vector3.up) * _spine.rotation;
 
             Vector3 blade = transform.TransformPoint(key.Offset);
             Quaternion held = Quaternion.LookRotation(
                 Vector3.ProjectOnPlane(transform.TransformDirection(key.BladeDirection), transform.TransformDirection(key.HandBack)),
                 transform.TransformDirection(key.HandBack));
-            Join(joining, ref blade, ref held);
+            float turn = key.TorsoTurn;
+            Join(joining, ref blade, ref held, ref turn);
+            _spine.rotation = Quaternion.AngleAxis(turn, Vector3.up) * _spine.rotation;
 
             Vector3 grip = blade - held * Vector3.forward * _profile.BladeToGrip - held * Vector3.up * _profile.HandleBehindFace;
             Quaternion handRotation = held * Quaternion.Inverse(_gripSocket.localRotation);
@@ -83,14 +109,16 @@ namespace PingPong.Presentation
 
         private bool ReadPlan()
         {
-            if (!_ai.TryGetPlannedStrike(out Vector3 point, out float time)) return false;
-            if (Mathf.Abs(time - _contactTime) < _profile.Timing.Swing && (point - _contact).sqrMagnitude < 0.01f) return false;
+            if (!_ai.TryGetPlannedStrike(out Vector3 point, out float time, out bool connects)) return false;
+            if (Mathf.Abs(time - _contactTime) < _profile.Timing.Swing && (point - _plannedPoint).sqrMagnitude < 0.01f) return false;
+            _plannedPoint = point;
             Pose logical = _ai.PaddlePose;
             Vector3 bladeOffset = logical.rotation * _bladeInRoot;
             _contact = point + bladeOffset;
             _contactTime = time;
             float towardsHand = Vector3.Dot(_contact - transform.position, transform.right);
             _kind = towardsHand >= _profile.ForehandFrom ? StrokeKind.Forehand : StrokeKind.Backhand;
+            if (!connects) _contact += transform.TransformDirection(_profile.MissOffset);
             return true;
         }
 
@@ -103,21 +131,24 @@ namespace PingPong.Presentation
                 transform.InverseTransformPoint(_contact), Time.time - _contactTime);
         }
 
-        private void Join(bool joining, ref Vector3 blade, ref Quaternion held)
+        private void Join(bool joining, ref Vector3 blade, ref Quaternion held, ref float turn)
         {
             if (joining && _shown.BladeDirection != Vector3.zero)
             {
                 _joinPosition = transform.TransformPoint(_shown.Offset) - blade;
                 _joinRotation = transform.rotation * Quaternion.LookRotation(_shown.BladeDirection, _shown.HandBack) * Quaternion.Inverse(held);
+                _joinTurn = _shown.TorsoTurn - turn;
             }
 
             float keep = Mathf.Exp(-_profile.JoinRate * Time.deltaTime);
             _joinPosition *= keep;
             _joinRotation = Quaternion.Slerp(Quaternion.identity, _joinRotation, keep);
+            _joinTurn *= keep;
             blade += _joinPosition;
+            turn += _joinTurn;
             held = _joinRotation * held;
             Quaternion toBody = Quaternion.Inverse(transform.rotation);
-            _shown = new PaddleKey(transform.InverseTransformPoint(blade), toBody * (held * Vector3.forward), toBody * (held * Vector3.up), 0f);
+            _shown = new PaddleKey(transform.InverseTransformPoint(blade), toBody * (held * Vector3.forward), toBody * (held * Vector3.up), turn);
         }
 
         private void PutPaddleInHand()
