@@ -21,6 +21,8 @@ namespace PingPong.GameFeel
         public event Action<int> GameWon;
         public event Action LetCalled;
 
+        public bool PlayStopped => _match != null && _match.Phase.AllowsFreeHits();
+
         void Awake()
         {
             if (_match == null) _match = FindFirstObjectByType<MatchController>();

@@ -19,7 +19,7 @@ namespace PingPong.Presentation
         [SerializeField] TMP_Text _title;
         [SerializeField] TMP_Text _reason;
         [SerializeField] GameObject _confetti;
-        [Tooltip("One icon per banner kind, in BannerKind order: point won, point lost, let, game won, game lost.")]
+        [Tooltip("One icon per banner kind, in BannerKind order: point won, point lost, let, game won, game lost, your serve.")]
         [SerializeField] Sprite[] _icons;
         [SerializeField, Min(1f)] float _titleSize = 96f;
         [SerializeField, Min(1f)] float _reasonSize = 48f;
@@ -28,8 +28,11 @@ namespace PingPong.Presentation
         [SerializeField, Min(0.05f)] float _popIn = 0.28f;
         [SerializeField, Min(0.05f)] float _popOut = 0.2f;
         [SerializeField, Min(0.1f)] float _hold = 1.4f;
+        [Tooltip("How long the serve cue stays, short so it clears the view before the swing.")]
+        [SerializeField, Min(0.1f)] float _serveHold = 0.7f;
 
         Coroutine _running;
+        bool _serveQueued;
 
         Side Local => _modes != null ? _modes.LocalPlayer : Side.Near;
 
@@ -55,6 +58,7 @@ namespace PingPong.Presentation
             _match.PointWon += OnPointWon;
             _match.GameWon += OnGameWon;
             _match.Let += OnLet;
+            _match.ServeOpened += OnServeOpened;
             if (_modes != null) _modes.MatchStarted += Hide;
             _visual.gameObject.SetActive(false);
         }
@@ -64,6 +68,7 @@ namespace PingPong.Presentation
             _match.PointWon -= OnPointWon;
             _match.GameWon -= OnGameWon;
             _match.Let -= OnLet;
+            _match.ServeOpened -= OnServeOpened;
             if (_modes != null) _modes.MatchStarted -= Hide;
         }
 
@@ -77,6 +82,15 @@ namespace PingPong.Presentation
 
         void OnLet() => Show(BannerKind.Let, MatchText.Let, string.Empty);
 
+        void OnServeOpened(Side server)
+        {
+            if (server != Local) return;
+            if (_running != null) _serveQueued = true;
+            else ShowServeCue();
+        }
+
+        void ShowServeCue() => Show(BannerKind.YourServe, MatchText.YourServe, string.Empty);
+
         void Hide()
         {
             Stop();
@@ -88,7 +102,8 @@ namespace PingPong.Presentation
             Stop();
             Dress(kind, title, reason);
             _visual.gameObject.SetActive(true);
-            _running = StartCoroutine(Animate(BannerKinds.StaysOnScreen(kind)));
+            float hold = kind == BannerKind.YourServe ? _serveHold : _hold;
+            _running = StartCoroutine(Animate(BannerKinds.StaysOnScreen(kind), hold));
         }
 
         void Dress(BannerKind kind, string title, string reason)
@@ -102,6 +117,7 @@ namespace PingPong.Presentation
             Fit(_reason, reason, _reasonSize);
             _reason.gameObject.SetActive(reason.Length > 0);
             _icon.sprite = (int)kind < _icons.Length ? _icons[(int)kind] : null;
+            _icon.enabled = _icon.sprite != null;
             _confetti.SetActive(kind == BannerKind.GameWon);
         }
 
@@ -114,19 +130,23 @@ namespace PingPong.Presentation
 
         void Stop()
         {
+            _serveQueued = false;
             if (_running == null) return;
             StopCoroutine(_running);
             _running = null;
         }
 
-        IEnumerator Animate(bool stay)
+        IEnumerator Animate(bool stay, float hold)
         {
             yield return UiTween.Run(_popIn, t => _visual.localScale = Vector3.one * Mathf.LerpUnclamped(_popFrom, 1f, UiTween.EaseOutBack(t)));
             if (stay) { _running = null; yield break; }
-            yield return new WaitForSecondsRealtime(_hold);
+            yield return new WaitForSecondsRealtime(hold);
             yield return UiTween.Run(_popOut, t => _visual.localScale = Vector3.one * (1f - UiTween.EaseInCubic(t)));
             _visual.gameObject.SetActive(false);
             _running = null;
+            if (!_serveQueued) yield break;
+            _serveQueued = false;
+            if (_match.IsServeOpen) ShowServeCue();
         }
     }
 }

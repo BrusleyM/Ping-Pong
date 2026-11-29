@@ -39,6 +39,8 @@ namespace PingPong.Presentation
 
         public const string Let = "Let - serve again";
 
+        public const string YourServe = "Your serve";
+
         public static string Game(Side winner, Side local, string opponentName) =>
             winner == local ? "You win!" : $"{opponentName} wins!";
 

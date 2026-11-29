@@ -26,3 +26,4 @@ MonoBehaviour:
     AssistNetRetry:
       Attempts: 2
       SpeedFalloff: 0.8
+    MinServeSpeed: 0.8

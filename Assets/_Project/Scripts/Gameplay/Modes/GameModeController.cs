@@ -80,9 +80,11 @@ namespace PingPong.Gameplay
             Mode = GameMode.Solo;
             if (_ai != null) { _ai.Level = level; _ai.enabled = true; }
             _match.IsAuthority = true;
-            _match.StartMatch(_localPlayer);
-            Changed?.Invoke();
-            MatchStarted?.Invoke();
+            _match.StartMatch(_localPlayer, () =>
+            {
+                Changed?.Invoke();
+                MatchStarted?.Invoke();
+            });
         }
 
         public void Restart()

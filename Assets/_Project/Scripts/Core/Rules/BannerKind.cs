@@ -7,6 +7,7 @@ namespace PingPong.Core
         Let,
         GameWon,
         GameLost,
+        YourServe,
     }
 
     public static class BannerKinds

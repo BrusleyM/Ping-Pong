@@ -44,6 +44,8 @@ namespace PingPong.Gameplay
         /// <summary>Raised after this paddle hits the ball.</summary>
         public event Action<PaddleHit> Hit;
 
+        public MatchController Match => _match;
+
         const float ContactClearance = 0.004f; // the ball leaves just off the rubber
         const float MinFrameTime = 1e-4f;
         const float AssistPredictionTime = 2.5f;
@@ -80,18 +82,6 @@ namespace PingPong.Gameplay
 
         void OnEnable() { _hasPrev = false; _vSamples = 0; }
 
-        // Nobody can hit between a point and the next serve or after the game, so the hitter sleeps then (no 90 Hz
-        // physics checks, no pose sampling). It listens from Awake to OnDestroy because it is switched off itself.
-        void Awake()
-        {
-            _match.Changed += SyncActive;
-            SyncActive();
-        }
-
-        void OnDestroy() => _match.Changed -= SyncActive;
-
-        void SyncActive() => enabled = _match.Phase.AllowsHits();
-
         void LateUpdate()
         {
             Transform b = Blade;
@@ -109,7 +99,8 @@ namespace PingPong.Gameplay
             Quaternion rot = b.rotation;
             Vector3 ballPos = _ball.Body.position;
 
-            if (_hasPrev && DetectHits && !Suspended && Time.time - _lastHit > Feel.Cooldown && _match.CanHit(_player))
+            if (_hasPrev && DetectHits && !Suspended && Time.time - _lastHit > Feel.Cooldown
+                && (_match.CanHit(_player) || _match.Phase.AllowsFreeHits()))
                 TryHit(pos, rot, ballPos);
 
             _prevPos = pos; _prevRot = rot; _prevBall = _ball.Body.position;
@@ -146,6 +137,10 @@ namespace PingPong.Gameplay
             if (vn >= 0f) return; // separating
 
             PaddleFeel feel = Feel;
+            TouchOutcome outcome = PaddleTouch.Judge(_match.Phase, _match.CanHit(_player), paddleVel,
+                _match.Table.Frame.Forward * _player.Opponent().Sign(), feel.MinServeSpeed);
+            if (outcome == TouchOutcome.Ignored) return;
+
             Vector3 relOut = (rel - vn * normal) * feel.TangentialRetain - feel.Restitution * vn * normal;
             Vector3 outVel = paddleVel + relOut;
 
@@ -154,7 +149,8 @@ namespace PingPong.Gameplay
             if (outVel.magnitude > feel.MaxSpeed) outVel = outVel.normalized * feel.MaxSpeed;
 
             _lastHit = Time.time;
-            _match.Strike(_player, hitPos, outVel);
+            if (outcome == TouchOutcome.Free) _ball.Launch(hitPos, outVel);
+            else _match.Strike(_player, hitPos, outVel);
             Hit?.Invoke(new PaddleHit(_player, hitPos, outVel));
         }
 
@@ -178,7 +174,7 @@ namespace PingPong.Gameplay
             PaddleFeel feel = Feel;
             if (assist <= 0f) return vel;
             MatchPhase phase = _match.Phase;
-            if (phase == MatchPhase.WaitingForServe || phase == MatchPhase.FreePlay) return vel; // serves must bounce own side first
+            if (phase != MatchPhase.Rally) return vel; // serves must bounce own side first
 
             TableFrame table = _match.Table.Frame;
             BallFlightModel model = _ball.Model;

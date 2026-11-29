@@ -63,7 +63,7 @@ namespace PingPong.GameFeel
 
         void OnContact(BallGameFeel ball, BallGameFeel.ContactKind kind, Vector3 point, Vector3 paddlePosition)
         {
-            if (_match.GameOver || ball == null) return;
+            if (_match.GameOver || _match.PlayStopped || ball == null) return;
             if (ball.Options != null && !ball.Options.countsForRally) return;
             Vector3 where = ball.transform.position;
             switch (kind)

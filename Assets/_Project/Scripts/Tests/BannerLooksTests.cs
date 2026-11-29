@@ -23,6 +23,7 @@ namespace PingPong.Tests
             Assert.That(BannerLooks.For(_theme, BannerKind.Let).Fill, Is.EqualTo(_theme.Secondary));
             Assert.That(BannerLooks.For(_theme, BannerKind.GameWon).Fill, Is.EqualTo(_theme.Accent));
             Assert.That(BannerLooks.For(_theme, BannerKind.GameLost).Fill, Is.EqualTo(_theme.Surface));
+            Assert.That(BannerLooks.For(_theme, BannerKind.YourServe).Fill, Is.EqualTo(_theme.Accent));
         }
 
         [Test]
