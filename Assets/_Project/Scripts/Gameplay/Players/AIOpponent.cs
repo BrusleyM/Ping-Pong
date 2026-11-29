@@ -29,6 +29,16 @@ namespace PingPong.Gameplay
         /// <summary>Raised when the difficulty level changes.</summary>
         public event Action<int> LevelChanged;
 
+        public Pose PaddlePose => _pose;
+
+        public bool TryGetPlannedStrike(out Vector3 point, out float time)
+        {
+            point = _target;
+            bool returning = _strikeTime >= 0f;
+            time = returning ? _strikeTime : Time.time + Behaviour.ServeDelay - _serveTimer;
+            return returning || _serveTimer > 0f;
+        }
+
         // Search limits (not design tuning; design values live in the AI profile).
         const float PredictionTime = 3f;
         const int MaxHitSearchSteps = 240;
@@ -44,6 +54,7 @@ namespace PingPong.Gameplay
         float _serveTimer;
         float _swing;
         Quaternion _restRotation;
+        Pose _pose;
         Vector3 _swingAxis;
 
         Transform Paddle => _model.transform;
@@ -55,6 +66,7 @@ namespace PingPong.Gameplay
         void Awake()
         {
             if (_level < 0) _level = _profile.DefaultLevel;
+            _pose = new Pose(Paddle.position, Paddle.rotation);
         }
 
         void OnValidate()
@@ -77,8 +89,8 @@ namespace PingPong.Gameplay
             Vector3 towardOpponent = -Table.Forward * _player.Sign();
             _restRotation = _model.RootRotationFor(towardOpponent, Vector3.up);
             _swingAxis = Vector3.Cross(Vector3.up, towardOpponent);
-            Paddle.SetPositionAndRotation(RestPosition(), _restRotation);
             _target = RestPosition();
+            Place(new Pose(_target, _restRotation));
         }
 
         Vector3 RestPosition()
@@ -113,10 +125,16 @@ namespace PingPong.Gameplay
                     break;
             }
 
-            Paddle.position = Vector3.MoveTowards(Paddle.position, _target, Difficulty.MoveSpeed * Time.deltaTime);
+            Vector3 position = Vector3.MoveTowards(_pose.position, _target, Difficulty.MoveSpeed * Time.deltaTime);
             _swing = Mathf.MoveTowards(_swing, 0f, Time.deltaTime * Behaviour.Swing.y);
-            Paddle.rotation = Quaternion.AngleAxis(-Behaviour.Swing.x * _swing, _swingAxis) * _restRotation;
-            _atRest = !playing && _strikeTime < 0f && _swing <= 0f && Paddle.position == _target;
+            Place(new Pose(position, Quaternion.AngleAxis(-Behaviour.Swing.x * _swing, _swingAxis) * _restRotation));
+            _atRest = !playing && _strikeTime < 0f && _swing <= 0f && _pose.position == _target;
+        }
+
+        void Place(Pose pose)
+        {
+            _pose = pose;
+            Paddle.SetPositionAndRotation(pose.position, pose.rotation);
         }
 
         void FixedUpdate()
@@ -125,7 +143,7 @@ namespace PingPong.Gameplay
             _strikeTime = -1f;
             if (_match.Phase != MatchPhase.Rally || !_match.CanHit(_player)) return;
             Vector3 ballPos = _match.Ball.Body.position;
-            if (_willMiss || Vector3.Distance(Paddle.position, ballPos) > Behaviour.Reach) return; // too slow: point lost
+            if (_willMiss || Vector3.Distance(_pose.position, ballPos) > Behaviour.Reach) return; // too slow: point lost
             Strike(ballPos);
         }
 

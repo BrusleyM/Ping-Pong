@@ -1,0 +1,72 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7c4d73dc8c40e4984b9f46ad042682c0, type: 3}
+  m_Name: OpponentBody
+  m_EditorClassIdentifier: PingPong.Presentation::PingPong.Presentation.OpponentBodyProfile
+  _stance:
+    TableClearance: 0.25
+    ComfortRadius: 0.15
+    ReadyFromFeet: {x: 0.25, y: 0.3}
+  _ready:
+    Offset: {x: 0.14, y: 0.08, z: 0.4}
+    BladeDirection: {x: -0.15, y: 0.45, z: 0.9}
+    HandBack: {x: 1, y: 0.2, z: 0}
+    TorsoTurn: 0
+  _forehand:
+    ContactFromFeet: {x: 0.48, y: 0.36}
+    Backswing:
+      Offset: {x: 0.18, y: -0.12, z: -0.28}
+      BladeDirection: {x: 0.9, y: -0.1, z: 0.1}
+      HandBack: {x: 0, y: 0.4, z: -1}
+      TorsoTurn: 30
+    Contact:
+      Offset: {x: 0, y: 0, z: 0}
+      BladeDirection: {x: 0.7, y: 0.2, z: 0.65}
+      HandBack: {x: -0.4, y: 0.3, z: -0.85}
+      TorsoTurn: 0
+    FollowThrough:
+      Offset: {x: -0.32, y: 0.26, z: 0.08}
+      BladeDirection: {x: -0.35, y: 0.75, z: 0.55}
+      HandBack: {x: 0.3, y: 0.5, z: -0.8}
+      TorsoTurn: -28
+  _backhand:
+    ContactFromFeet: {x: 0.02, y: 0.42}
+    Backswing:
+      Offset: {x: -0.08, y: -0.08, z: -0.18}
+      BladeDirection: {x: -0.85, y: -0.1, z: 0.35}
+      HandBack: {x: 0.2, y: 0.9, z: 0.4}
+      TorsoTurn: -22
+    Contact:
+      Offset: {x: 0, y: 0, z: 0}
+      BladeDirection: {x: -0.6, y: 0.25, z: 0.75}
+      HandBack: {x: 0.65, y: 0.35, z: 0.65}
+      TorsoTurn: 0
+    FollowThrough:
+      Offset: {x: 0.24, y: 0.18, z: 0.12}
+      BladeDirection: {x: 0.35, y: 0.4, z: 0.85}
+      HandBack: {x: 0.85, y: 0.4, z: -0.35}
+      TorsoTurn: 18
+  _timing:
+    Prepare: 0.25
+    Swing: 0.18
+    FollowThrough: 0.18
+    Recover: 0.35
+  _forehandFrom: 0.15
+  _bladeToGrip: 0.155
+  _handleBehindFace: 0.024
+  _elbowBend: {x: 0.6, y: -0.6, z: -0.5}
+  _maxLean: 35
+  _followSeconds: 0.1
+  _maxSpeed: 3.5
+  _joinRate: 14
+  _fullRunSpeed: 2
+  _animationDampSeconds: 0.1
