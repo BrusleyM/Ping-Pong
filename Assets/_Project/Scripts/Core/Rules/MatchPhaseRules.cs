@@ -13,6 +13,8 @@ namespace PingPong.Core
         public static bool ContactMatters(this MatchPhase phase, Side server, Side player) =>
             phase.AllowsHits() && (phase != MatchPhase.WaitingForServe || player == server);
 
+        public static bool AllowsFreeHits(this MatchPhase phase) => phase is MatchPhase.PointOver or MatchPhase.GameOver;
+
         public static bool AllowsRigMoves(this MatchPhase phase) => phase != MatchPhase.Rally;
 
         public static bool HoldsServe(this MatchPhase phase, bool serveHeld) => serveHeld && phase == MatchPhase.WaitingForServe;

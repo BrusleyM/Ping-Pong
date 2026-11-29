@@ -63,6 +63,8 @@ namespace PingPong.Gameplay
         }
 
         bool _physicalContacts;
+        bool _serveHeld;
+        ServeOpening _serve;
         PaddleContactJudge _judge = new PaddleContactJudge(0.12f);
 
         /// <summary>Seconds after a counted paddle contact during which the same player's further contacts are the same swing.</summary>
@@ -74,6 +76,9 @@ namespace PingPong.Gameplay
         /// <summary>A serve touched the net and landed legally: replayed, no point.</summary>
         public event Action Let;
         public event Action<Side> PaddleHit;
+        public event Action<Side> ServeOpened;
+
+        public bool IsServeOpen => _serve.IsOpen;
 
         MatchRulesEngine Engine => _engine ??= CreateEngine();
         MatchPacing Pacing => _profile.Pacing;
@@ -81,7 +86,7 @@ namespace PingPong.Gameplay
         MatchRulesEngine CreateEngine()
         {
             var engine = new MatchRulesEngine(_profile.Rules);
-            engine.Changed += () => { SyncWatching(); Changed?.Invoke(); };
+            engine.Changed += () => { SyncWatching(); Changed?.Invoke(); AnnounceServe(); };
             engine.PointAwarded += OnPointAwarded;
             engine.GameWon += w => GameWon?.Invoke(w);
             engine.Let += OnLet;
@@ -123,8 +128,8 @@ namespace PingPong.Gameplay
         public void StopMatch()
         {
             CancelPendingServe();
-            ServeHeld = false;
             Engine.Stop();
+            ServeHeld = false;
         }
 
         public Vector3 ServePosition(Side side)
@@ -133,7 +138,20 @@ namespace PingPong.Gameplay
             return f.PointOnSide(side, 0f, f.HalfLength + Pacing.ServeBehind, Pacing.ServeHeight);
         }
 
-        public bool ServeHeld { get; set; }
+        public bool ServeHeld
+        {
+            get => _serveHeld;
+            set
+            {
+                _serveHeld = value;
+                AnnounceServe();
+            }
+        }
+
+        void AnnounceServe()
+        {
+            if (_serve.Opens(Phase, ServeHeld)) ServeOpened?.Invoke(Server);
+        }
 
         public bool CanHit(Side player) => !Phase.HoldsServe(ServeHeld) && Engine.CanHit(player);
 

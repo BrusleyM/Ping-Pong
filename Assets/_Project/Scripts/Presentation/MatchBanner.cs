@@ -55,7 +55,8 @@ namespace PingPong.Presentation
             _match.PointWon += OnPointWon;
             _match.GameWon += OnGameWon;
             _match.Let += OnLet;
-            if (_modes != null) _modes.MatchStarted += Hide;
+            _match.ServeOpened += OnServeOpened;
+            if (_modes != null) _modes.MatchStarted += OnMatchStarted;
             _visual.gameObject.SetActive(false);
         }
 
@@ -64,7 +65,8 @@ namespace PingPong.Presentation
             _match.PointWon -= OnPointWon;
             _match.GameWon -= OnGameWon;
             _match.Let -= OnLet;
-            if (_modes != null) _modes.MatchStarted -= Hide;
+            _match.ServeOpened -= OnServeOpened;
+            if (_modes != null) _modes.MatchStarted -= OnMatchStarted;
         }
 
         void OnPointWon(Side winner, PointReason reason)
@@ -76,6 +78,17 @@ namespace PingPong.Presentation
         void OnGameWon(Side winner) => Show(BannerKinds.ForGame(winner, Local), MatchText.Game(winner, Local, OpponentName), string.Empty);
 
         void OnLet() => Show(BannerKind.Let, MatchText.Let, string.Empty);
+
+        void OnServeOpened(Side server)
+        {
+            if (server == Local) Show(BannerKind.YourServe, MatchText.YourServe, string.Empty);
+        }
+
+        void OnMatchStarted()
+        {
+            Hide();
+            if (_match.IsServeOpen) OnServeOpened(_match.Server);
+        }
 
         void Hide()
         {
@@ -102,6 +115,7 @@ namespace PingPong.Presentation
             Fit(_reason, reason, _reasonSize);
             _reason.gameObject.SetActive(reason.Length > 0);
             _icon.sprite = (int)kind < _icons.Length ? _icons[(int)kind] : null;
+            _icon.enabled = _icon.sprite != null;
             _confetti.SetActive(kind == BannerKind.GameWon);
         }
 
