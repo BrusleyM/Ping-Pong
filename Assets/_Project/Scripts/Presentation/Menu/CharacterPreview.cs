@@ -11,14 +11,7 @@ namespace PingPong.Presentation
         [SerializeField] private Transform _turntable;
         [SerializeField, Min(0f)] private float _degreesPerSecond = 25f;
 
-        public void Show(TeamColour team)
-        {
-            var material = team == TeamColour.Red ? _red : _blue;
-            foreach (var renderer in _renderers)
-            {
-                renderer.sharedMaterial = material;
-            }
-        }
+        public void Show(TeamColour team) => TeamOutfit.Wear(_renderers, team, _red, _blue);
 
         private void Update()
         {
