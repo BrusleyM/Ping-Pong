@@ -14,7 +14,9 @@ namespace PingPong.Presentation
         [SerializeField, Min(0.1f)] float _fullStrengthSpeed = 12f;
         [Tooltip("Pulse length, seconds.")]
         [SerializeField, Min(0f)] float _pulseSeconds = 0.04f;
+        [Tooltip("Strength of the pulse that says it is your serve.")]
         [SerializeField, Range(0f, 1f)] float _serveStrength = 0.5f;
+        [Tooltip("Length of that pulse, seconds.")]
         [SerializeField, Min(0f)] float _serveSeconds = 0.15f;
 
         void OnValidate()
@@ -26,7 +28,7 @@ namespace PingPong.Presentation
         void OnEnable()
         {
             _hitter.Hit += OnHit;
-            _hitter.Match.ServeOpened += OnServeOpened;
+            if (_hitter.Match != null) _hitter.Match.ServeOpened += OnServeOpened;
         }
 
         void OnDisable()

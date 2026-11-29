@@ -64,6 +64,7 @@ namespace PingPong.Gameplay
 
         bool _physicalContacts;
         bool _serveHeld;
+        bool _starting;
         ServeOpening _serve;
         PaddleContactJudge _judge = new PaddleContactJudge(0.12f);
 
@@ -117,12 +118,24 @@ namespace PingPong.Gameplay
             Validation.Require(_ball, "the Ball", this);
         }
 
-        public void StartMatch(Side firstServer)
+        public void StartMatch(Side firstServer, Action beforeServeOpens = null)
         {
             CancelPendingServe();
             _judge.Reset();
-            Engine.StartMatch(firstServer);
-            PlaceServeBall();
+            _serve = default;
+            _starting = true;
+            try
+            {
+                Engine.StartMatch(firstServer);
+                PlaceServeBall();
+                beforeServeOpens?.Invoke();
+            }
+            finally
+            {
+                _starting = false;
+            }
+
+            AnnounceServe();
         }
 
         public void StopMatch()
@@ -150,7 +163,7 @@ namespace PingPong.Gameplay
 
         void AnnounceServe()
         {
-            if (_serve.Opens(Phase, ServeHeld)) ServeOpened?.Invoke(Server);
+            if (!_starting && _serve.Opens(Phase, ServeHeld)) ServeOpened?.Invoke(Server);
         }
 
         public bool CanHit(Side player) => !Phase.HoldsServe(ServeHeld) && Engine.CanHit(player);

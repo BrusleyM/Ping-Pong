@@ -137,9 +137,9 @@ namespace PingPong.Gameplay
             if (vn >= 0f) return; // separating
 
             PaddleFeel feel = Feel;
-            if (_match.Phase == MatchPhase.WaitingForServe
-                && !ServeIntent.IsSwing(paddleVel, _match.Table.Frame.Forward * _player.Opponent().Sign(), feel.MinServeSpeed))
-                return;
+            TouchOutcome outcome = PaddleTouch.Judge(_match.Phase, _match.CanHit(_player), paddleVel,
+                _match.Table.Frame.Forward * _player.Opponent().Sign(), feel.MinServeSpeed);
+            if (outcome == TouchOutcome.Ignored) return;
 
             Vector3 relOut = (rel - vn * normal) * feel.TangentialRetain - feel.Restitution * vn * normal;
             Vector3 outVel = paddleVel + relOut;
@@ -149,7 +149,7 @@ namespace PingPong.Gameplay
             if (outVel.magnitude > feel.MaxSpeed) outVel = outVel.normalized * feel.MaxSpeed;
 
             _lastHit = Time.time;
-            if (_match.Phase.AllowsFreeHits()) _ball.Launch(hitPos, outVel);
+            if (outcome == TouchOutcome.Free) _ball.Launch(hitPos, outVel);
             else _match.Strike(_player, hitPos, outVel);
             Hit?.Invoke(new PaddleHit(_player, hitPos, outVel));
         }
