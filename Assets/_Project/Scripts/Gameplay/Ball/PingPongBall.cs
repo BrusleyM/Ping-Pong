@@ -147,6 +147,10 @@ namespace PingPong.Gameplay
             transform.position = position;
         }
 
+        public BallState Capture() => new BallState(Body.position, Body.linearVelocity);
+
+        public void Follow(BallState state) => Hold(state.Position);
+
         /// <summary>Releases the ball from 'position' with 'velocity'. Players strike through MatchController.Strike.</summary>
         internal void Launch(Vector3 position, Vector3 velocity, bool byPaddle = true)
         {
