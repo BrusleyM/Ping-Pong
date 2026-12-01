@@ -226,7 +226,7 @@ namespace PingPong.GameFeel.EditorTools
                 var f = ppTable.Frame;
                 center = f.SurfaceCenter;
                 rotation = GameFeelTable.Rotation(f);
-                groundY = f.SurfaceCenter.y - 0.76f; // regulation table height
+                groundY = f.FloorHeight;
             }
             var floor = FindInScene(b, b.floorObjectNamed);
             if (floor != null)
