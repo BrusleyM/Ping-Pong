@@ -78,6 +78,7 @@ namespace PingPong.Gameplay
         public event Action Let;
         public event Action<Side> PaddleHit;
         public event Action<Side> ServeOpened;
+        public event Action<StrikeCommand> StrikeForwarded;
 
         public bool IsServeOpen => _serve.IsOpen;
 
@@ -182,6 +183,7 @@ namespace PingPong.Gameplay
             HitCount++;
             PaddleHit?.Invoke(player);
             if (IsAuthority) Engine.RegisterHit(player, Table.Frame.IsOverTable(from));
+            else StrikeForwarded?.Invoke(new StrikeCommand(player, from, velocity));
             return true;
         }
 
@@ -203,6 +205,8 @@ namespace PingPong.Gameplay
 
         /// <summary>Network clients mirror the authority's rules state through this; point and game events fire as on the authority.</summary>
         public void ApplySnapshot(MatchSnapshot snapshot) => Engine.Restore(snapshot);
+
+        public void RebaseSnapshot(MatchSnapshot snapshot) => Engine.Rebase(snapshot);
 
         void OnTableBounce(Side side)
         {

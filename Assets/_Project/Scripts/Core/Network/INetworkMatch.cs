@@ -5,6 +5,14 @@ namespace PingPong.Core
     public interface INetworkMatch
     {
         bool IsHost { get; }
+        bool IsConnected { get; }
+
+        bool StartHost();
+        bool StartClient(string address);
+        void Disconnect();
+
+        event Action PeerConnected;
+        event Action Disconnected;
 
         void PublishState(MatchSnapshot snapshot, BallState ball);
         event Action<MatchSnapshot, BallState> StateReceived;

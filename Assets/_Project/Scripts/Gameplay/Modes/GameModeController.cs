@@ -19,18 +19,22 @@ namespace PingPong.Gameplay
         [SerializeField] Seam<IPassthrough> _passthrough;
         [Tooltip("Optional: the hand-tracking way to ask for the menu.")]
         [SerializeField] Seam<IMenuGesture> _menuGesture;
+        [Tooltip("Optional: the network layer. Assigned = online play can be offered.")]
+        [SerializeField] Seam<INetworkMatch> _network;
+        [SerializeField] MatchReplicator _replicator;
         [SerializeField] Side _localPlayer = Side.Near;
         [Tooltip("Optional: the physical way to hit the ball. Enabled = physics hits, disabled = scripted hits.")]
         [SerializeField] PhysicsPaddleContacts _physicsPaddle;
 
+        bool _physicsPaddleWasOn;
+
         public GameMode Mode { get; private set; } = GameMode.Solo;
-        public Side LocalPlayer => _localPlayer;
+        public Side LocalPlayer { get => _localPlayer; private set => _localPlayer = value; }
         public Side? LastWinner { get; private set; }
         public int ScoreOf(Side side) => _match.Score(side);
         public AIOpponent AI => _ai;
         public bool PassthroughOn => _passthrough.Value != null && _passthrough.Value.IsOn;
-        /// <summary>Online play needs the Fusion network layer, which isn't in the build yet.</summary>
-        public bool OnlineAvailable => false;
+        public bool OnlineAvailable => _network.IsAssigned && _replicator != null;
 
         /// <summary>Raised when the mode or AI level changes.</summary>
         public event Action Changed;
@@ -49,6 +53,7 @@ namespace PingPong.Gameplay
             Validation.Seam(_commands, nameof(_commands), this);
             Validation.Seam(_passthrough, nameof(_passthrough), this);
             Validation.Seam(_menuGesture, nameof(_menuGesture), this);
+            Validation.Seam(_network, nameof(_network), this);
         }
 
         void OnEnable()
@@ -61,6 +66,7 @@ namespace PingPong.Gameplay
 
         void OnDisable()
         {
+            LeaveOnline();
             if (_ai != null) _ai.LevelChanged -= OnLevelChanged;
             _match.GameWon -= OnGameWon;
             if (_commands.Value != null) _commands.Value.MenuPerformed -= OnMenuPerformed;
@@ -77,10 +83,67 @@ namespace PingPong.Gameplay
 
         public void StartSolo(int level)
         {
+            LeaveOnline();
             Mode = GameMode.Solo;
             if (_ai != null) { _ai.Level = level; _ai.enabled = true; }
             _match.IsAuthority = true;
             _match.StartMatch(_localPlayer, () =>
+            {
+                Changed?.Invoke();
+                MatchStarted?.Invoke();
+            });
+        }
+
+        public void HostOnline()
+        {
+            if (!OnlineAvailable) return;
+            LeaveOnline();
+            INetworkMatch network = _network.Value;
+            if (!network.StartHost()) return;
+            EnterOnline(Side.Near);
+            _replicator.Attach(network, LocalPlayer);
+            network.PeerConnected += StartHostedMatch;
+        }
+
+        public void JoinOnline(string address)
+        {
+            if (!OnlineAvailable) return;
+            LeaveOnline();
+            INetworkMatch network = _network.Value;
+            if (!network.StartClient(address)) return;
+            EnterOnline(Side.Far);
+            _replicator.Attach(network, LocalPlayer);
+        }
+
+        public void LeaveOnline()
+        {
+            if (!OnlineAvailable || Mode != GameMode.Online) return;
+            INetworkMatch network = _network.Value;
+            network.PeerConnected -= StartHostedMatch;
+            network.Disconnected -= LeaveOnline;
+            _replicator.Detach();
+            network.Disconnect();
+            Mode = GameMode.Solo;
+            LocalPlayer = Side.Near;
+            if (_ai != null) _ai.enabled = true;
+            if (_physicsPaddle != null) _physicsPaddle.enabled = _physicsPaddleWasOn;
+            Changed?.Invoke();
+        }
+
+        void EnterOnline(Side localSide)
+        {
+            Mode = GameMode.Online;
+            LocalPlayer = localSide;
+            if (_ai != null) _ai.enabled = false;
+            _physicsPaddleWasOn = PhysicsHits;
+            if (_physicsPaddle != null) _physicsPaddle.enabled = false;
+            _network.Value.Disconnected += LeaveOnline;
+            Changed?.Invoke();
+        }
+
+        void StartHostedMatch()
+        {
+            _match.StartMatch(LocalPlayer, () =>
             {
                 Changed?.Invoke();
                 MatchStarted?.Invoke();
