@@ -8,6 +8,13 @@ namespace PingPong.Gameplay
 
         private void Start()
         {
+            if (AppServices.PendingOnline.HasValue)
+            {
+                var role = AppServices.PendingOnline.Value;
+                AppServices.PendingOnline = null;
+                if (_modes.ContinueOnline(role)) return;
+            }
+
             var defaultLevel = _modes.AI != null ? _modes.AI.Level : 0;
             var request = MatchRequests.Resolve(AppServices.PendingMatch, defaultLevel, AppServices.Profile.Current);
             AppServices.PendingMatch = null;

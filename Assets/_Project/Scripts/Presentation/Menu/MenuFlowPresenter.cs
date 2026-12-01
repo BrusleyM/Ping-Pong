@@ -25,10 +25,10 @@ namespace PingPong.Presentation
         {
             _tutorial.Locked = true;
             _online.Locked = true;
-            _friend.Locked = true;
+            _friend.Locked = AppServices.Network == null;
             _tutorial.Refused += () => _toast.Show("The tutorial is coming soon!");
             _online.Refused += () => _toast.Show("Online play is coming soon!");
-            _friend.Refused += () => _toast.Show("Playing with a friend is coming soon!");
+            _friend.Refused += () => _toast.Show("Playing with a friend needs the network layer.");
             _editProfile.Activated += OpenProfileEditor;
             _quit.Activated += AskToQuit;
             _profile.Saved += OnProfileSaved;

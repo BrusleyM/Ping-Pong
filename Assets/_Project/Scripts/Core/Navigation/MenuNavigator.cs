@@ -57,6 +57,17 @@ namespace PingPong.Core
             Changed?.Invoke(Current);
         }
 
+        public void Replace(MenuScreen screen)
+        {
+            if (screen == Current)
+            {
+                return;
+            }
+
+            _trail[_trail.Count - 1] = screen;
+            Changed?.Invoke(Current);
+        }
+
         public bool Back()
         {
             if (!CanGoBack)

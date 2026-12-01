@@ -1,4 +1,7 @@
 using System;
+using System.Collections.Generic;
+using System.Net;
+using System.Net.Sockets;
 using PingPong.Core;
 using Unity.Netcode;
 using Unity.Netcode.Transports.UTP;
@@ -10,9 +13,12 @@ namespace PingPong.Platform.Network
     {
         const string StateMessage = "pp.state";
         const string StrikeMessage = "pp.strike";
+        const string ReadyMessage = "pp.ready";
         const int MostPeers = 2;
 
         [SerializeField] ushort _port = 7777;
+
+        readonly LanDiscovery _discovery = new LanDiscovery();
 
         NetworkManager _manager;
         UnityTransport _transport;
@@ -21,7 +27,13 @@ namespace PingPong.Platform.Network
         public bool IsHost => _manager != null && _manager.IsHost;
         public bool IsConnected => _manager != null && _manager.IsListening && (_manager.IsHost ? _manager.ConnectedClientsIds.Count >= MostPeers : _manager.IsConnectedClient);
 
+        public bool PeerIsReady { get; private set; }
+        public string RoomName { get; private set; }
+        public IReadOnlyList<RoomAnnouncement> Rooms => _discovery.Rooms;
+
+        public event Action RoomsChanged;
         public event Action PeerConnected;
+        public event Action PeerReady;
         public event Action Disconnected;
         public event Action<MatchSnapshot, BallState> StateReceived;
         public event Action<StrikeCommand> StrikeReceived;
@@ -31,6 +43,8 @@ namespace PingPong.Platform.Network
             if (!PrepareSession("0.0.0.0", "0.0.0.0")) return false;
             if (!_manager.StartHost()) return false;
             RegisterHandlers();
+            RoomName = $"Room {UnityEngine.Random.Range(1000, 10000)}";
+            _discovery.StartAnnouncing(RoomName, _port);
             return true;
         }
 
@@ -42,12 +56,22 @@ namespace PingPong.Platform.Network
             return true;
         }
 
+        public void StartSearching() => _discovery.StartSearching();
+
+        public void StopSearching() => _discovery.StopSearching();
+
+        void Awake() => _discovery.RoomsChanged += () => RoomsChanged?.Invoke();
+
+        void Update() => _discovery.Tick(Time.unscaledTime);
+
         public void Disconnect()
         {
+            _discovery.StopAnnouncing();
+            RoomName = null;
             if (_manager == null || !_manager.IsListening) return;
             _leaving = true;
+            PeerIsReady = false;
             _manager.Shutdown();
-            _leaving = false;
         }
 
         public void PublishState(MatchSnapshot snapshot, BallState ball)
@@ -65,6 +89,7 @@ namespace PingPong.Platform.Network
         void OnDestroy()
         {
             Disconnect();
+            _discovery.Close();
             if (_manager != null) Destroy(_manager.gameObject);
         }
 
@@ -92,6 +117,8 @@ namespace PingPong.Platform.Network
             _manager.ConnectionApprovalCallback = ApproveConnection;
             _manager.OnClientConnectedCallback += OnClientConnected;
             _manager.OnClientDisconnectCallback += OnClientDisconnected;
+            _manager.OnServerStopped += _ => _leaving = false;
+            _manager.OnClientStopped += _ => _leaving = false;
         }
 
         void ApproveConnection(NetworkManager.ConnectionApprovalRequest request, NetworkManager.ConnectionApprovalResponse response)
@@ -104,11 +131,13 @@ namespace PingPong.Platform.Network
         {
             _manager.CustomMessagingManager.RegisterNamedMessageHandler(StateMessage, OnStateMessage);
             _manager.CustomMessagingManager.RegisterNamedMessageHandler(StrikeMessage, OnStrikeMessage);
+            _manager.CustomMessagingManager.RegisterNamedMessageHandler(ReadyMessage, OnReadyMessage);
         }
 
         void OnClientConnected(ulong clientId)
         {
             if (_manager.IsHost && clientId == NetworkManager.ServerClientId) return;
+            _discovery.StopAnnouncing();
             PeerConnected?.Invoke();
         }
 
@@ -124,6 +153,18 @@ namespace PingPong.Platform.Network
             payload.ReadValueSafe(out byte[] bytes);
             NetworkWire.Decode(bytes, out MatchSnapshot snapshot, out BallState ball);
             StateReceived?.Invoke(snapshot, ball);
+        }
+
+        public void SendReady()
+        {
+            if (IsHost || !IsConnected) return;
+            WriteAndSend(new byte[0], writer => _manager.CustomMessagingManager.SendNamedMessage(ReadyMessage, NetworkManager.ServerClientId, writer, NetworkDelivery.Reliable));
+        }
+
+        void OnReadyMessage(ulong sender, FastBufferReader payload)
+        {
+            PeerIsReady = true;
+            PeerReady?.Invoke();
         }
 
         void OnStrikeMessage(ulong sender, FastBufferReader payload)
