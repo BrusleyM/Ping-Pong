@@ -9,6 +9,9 @@ namespace PingPong.Core
         ChooseDifficulty,
         Settings,
         Pause,
-        GameOver
+        GameOver,
+        WifiLobby,
+        WifiHosting,
+        WifiStatus
     }
 }

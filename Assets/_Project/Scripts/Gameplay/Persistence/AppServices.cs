@@ -15,6 +15,10 @@ namespace PingPong.Gameplay
 
         public static MatchRequest? PendingMatch { get; set; }
 
+        public static PingPong.Core.INetworkMatch Network { get; set; }
+
+        public static PingPong.Core.OnlineRole? PendingOnline { get; set; }
+
         public static PingPong.Core.MenuScreen? MenuEntry { get; set; }
 
         public static void Replace(ProfileService profile, SettingsService settings)
@@ -22,6 +26,7 @@ namespace PingPong.Gameplay
             _profile = profile;
             _settings = settings;
             PendingMatch = null;
+            PendingOnline = null;
             MenuEntry = null;
         }
     }

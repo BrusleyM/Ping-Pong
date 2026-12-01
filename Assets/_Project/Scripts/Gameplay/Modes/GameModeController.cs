@@ -19,8 +19,6 @@ namespace PingPong.Gameplay
         [SerializeField] Seam<IPassthrough> _passthrough;
         [Tooltip("Optional: the hand-tracking way to ask for the menu.")]
         [SerializeField] Seam<IMenuGesture> _menuGesture;
-        [Tooltip("Optional: the network layer. Assigned = online play can be offered.")]
-        [SerializeField] Seam<INetworkMatch> _network;
         [SerializeField] MatchReplicator _replicator;
         [SerializeField] Side _localPlayer = Side.Near;
         [Tooltip("Optional: the physical way to hit the ball. Enabled = physics hits, disabled = scripted hits.")]
@@ -34,10 +32,12 @@ namespace PingPong.Gameplay
         public int ScoreOf(Side side) => _match.Score(side);
         public AIOpponent AI => _ai;
         public bool PassthroughOn => _passthrough.Value != null && _passthrough.Value.IsOn;
-        public bool OnlineAvailable => _network.IsAssigned && _replicator != null;
+        public bool OnlineAvailable => AppServices.Network != null && _replicator != null;
 
         /// <summary>Raised when the mode or AI level changes.</summary>
         public event Action Changed;
+
+        public event Action OnlineEnded;
 
         /// <summary>Raised when the player presses the menu button.</summary>
         public event Action MenuRequested;
@@ -53,7 +53,6 @@ namespace PingPong.Gameplay
             Validation.Seam(_commands, nameof(_commands), this);
             Validation.Seam(_passthrough, nameof(_passthrough), this);
             Validation.Seam(_menuGesture, nameof(_menuGesture), this);
-            Validation.Seam(_network, nameof(_network), this);
         }
 
         void OnEnable()
@@ -94,33 +93,31 @@ namespace PingPong.Gameplay
             });
         }
 
-        public void HostOnline()
+        public bool ContinueOnline(OnlineRole role)
         {
-            if (!OnlineAvailable) return;
-            LeaveOnline();
-            INetworkMatch network = _network.Value;
-            if (!network.StartHost()) return;
-            EnterOnline(Side.Near);
-            _replicator.Attach(network, LocalPlayer);
-            network.PeerConnected += StartHostedMatch;
-        }
+            if (!OnlineAvailable) return false;
+            INetworkMatch network = AppServices.Network;
+            if (!network.IsConnected)
+            {
+                network.Disconnect();
+                return false;
+            }
 
-        public void JoinOnline(string address)
-        {
-            if (!OnlineAvailable) return;
             LeaveOnline();
-            INetworkMatch network = _network.Value;
-            if (!network.StartClient(address)) return;
-            EnterOnline(Side.Far);
+            EnterOnline(role == OnlineRole.Host ? Side.Near : Side.Far);
             _replicator.Attach(network, LocalPlayer);
+            if (role == OnlineRole.Client) network.SendReady();
+            else if (network.PeerIsReady) StartHostedMatch();
+            else network.PeerReady += StartHostedMatchWhenPeerReady;
+            return true;
         }
 
         public void LeaveOnline()
         {
             if (!OnlineAvailable || Mode != GameMode.Online) return;
-            INetworkMatch network = _network.Value;
-            network.PeerConnected -= StartHostedMatch;
-            network.Disconnected -= LeaveOnline;
+            INetworkMatch network = AppServices.Network;
+            network.Disconnected -= OnNetworkLost;
+            network.PeerReady -= StartHostedMatchWhenPeerReady;
             _replicator.Detach();
             network.Disconnect();
             Mode = GameMode.Solo;
@@ -137,8 +134,21 @@ namespace PingPong.Gameplay
             if (_ai != null) _ai.enabled = false;
             _physicsPaddleWasOn = PhysicsHits;
             if (_physicsPaddle != null) _physicsPaddle.enabled = false;
-            _network.Value.Disconnected += LeaveOnline;
+            AppServices.Network.Disconnected += OnNetworkLost;
             Changed?.Invoke();
+        }
+
+        void OnNetworkLost()
+        {
+            OnlineEnded?.Invoke();
+            _match.StopMatch();
+            LeaveOnline();
+        }
+
+        void StartHostedMatchWhenPeerReady()
+        {
+            AppServices.Network.PeerReady -= StartHostedMatchWhenPeerReady;
+            StartHostedMatch();
         }
 
         void StartHostedMatch()

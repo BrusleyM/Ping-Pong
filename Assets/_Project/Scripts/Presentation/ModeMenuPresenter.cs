@@ -164,7 +164,7 @@ namespace PingPong.Presentation
             if (!IsOpen) return;
             for (int i = 0; i < _levels.Count; i++) // only built when there is an AI
                 Label(_levels[i], MenuText.Level(_modes.AI.NameOf(i), _modes.Mode == GameMode.Solo && _modes.AI.Level == i));
-            _online.interactable = _modes.OnlineAvailable;
+            _online.interactable = false;
             Label(_online, MenuText.OnlineButton(_modes.OnlineAvailable));
             Label(_passthrough, MenuText.Passthrough(_modes.PassthroughOn));
             Label(_hitMode, MenuText.HitMode(_modes.PhysicsHits));

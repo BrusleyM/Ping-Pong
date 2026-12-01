@@ -116,6 +116,7 @@ namespace PingPong.EditorTools
             var loader = GetOrAdd<UnitySceneLoader>(GetOrCreate("SceneLoader"));
             var difficulty = canvas.GetComponentInChildren<DifficultyScreenPresenter>(true);
             SetSeam(difficulty, "_loader", loader);
+            WifiLobbyBuilder.AddTo(canvas);
 
             Selection.activeObject = flow;
             stage.name = "PreviewStage";
