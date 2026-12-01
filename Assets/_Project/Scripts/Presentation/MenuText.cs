@@ -18,5 +18,12 @@ namespace PingPong.Presentation
         public static string Passthrough(bool on) => on ? "Passthrough: On" : "Passthrough: Off";
 
         public static string OnlineButton(bool available) => available ? Online : OnlineUnavailable;
+
+        public const string LeaveOnline = "Leave online";
+        public static string Host(string address) => address == null ? "Host game (no Wi-Fi)" : $"Host game ({address})";
+        public static string Join(string address) => address == null ? "Join game (no Wi-Fi)" : $"Join {address}";
+        public const string AddressDown = "Join address -1";
+        public const string AddressUp = "Join address +1";
+        public const string AddressUpFar = "Join address +10";
     }
 }

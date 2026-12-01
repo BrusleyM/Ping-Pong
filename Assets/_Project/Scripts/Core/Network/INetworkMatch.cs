@@ -6,6 +6,7 @@ namespace PingPong.Core
     {
         bool IsHost { get; }
         bool IsConnected { get; }
+        string LocalAddress { get; }
 
         bool StartHost();
         bool StartClient(string address);

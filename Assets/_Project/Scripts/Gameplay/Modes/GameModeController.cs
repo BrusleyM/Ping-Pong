@@ -34,6 +34,7 @@ namespace PingPong.Gameplay
         public int ScoreOf(Side side) => _match.Score(side);
         public AIOpponent AI => _ai;
         public bool PassthroughOn => _passthrough.Value != null && _passthrough.Value.IsOn;
+        public string OnlineAddress => _network.IsAssigned ? _network.Value.LocalAddress : null;
         public bool OnlineAvailable => _network.IsAssigned && _replicator != null;
 
         /// <summary>Raised when the mode or AI level changes.</summary>
@@ -94,25 +95,27 @@ namespace PingPong.Gameplay
             });
         }
 
-        public void HostOnline()
+        public bool HostOnline()
         {
-            if (!OnlineAvailable) return;
+            if (!OnlineAvailable) return false;
             LeaveOnline();
             INetworkMatch network = _network.Value;
-            if (!network.StartHost()) return;
+            if (!network.StartHost()) return false;
             EnterOnline(Side.Near);
             _replicator.Attach(network, LocalPlayer);
             network.PeerConnected += StartHostedMatch;
+            return true;
         }
 
-        public void JoinOnline(string address)
+        public bool JoinOnline(string address)
         {
-            if (!OnlineAvailable) return;
+            if (!OnlineAvailable || address == null) return false;
             LeaveOnline();
             INetworkMatch network = _network.Value;
-            if (!network.StartClient(address)) return;
+            if (!network.StartClient(address)) return false;
             EnterOnline(Side.Far);
             _replicator.Attach(network, LocalPlayer);
+            return true;
         }
 
         public void LeaveOnline()

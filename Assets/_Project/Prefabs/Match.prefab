@@ -1243,6 +1243,8 @@ GameObject:
   - component: {fileID: 6639592493644929245}
   - component: {fileID: 243138589505133618}
   - component: {fileID: 3632498679609705581}
+  - component: {fileID: 7700000000000000001}
+  - component: {fileID: 7700000000000000002}
   m_Layer: 0
   m_Name: Match
   m_TagString: Untagged
@@ -1320,8 +1322,40 @@ MonoBehaviour:
     _component: {fileID: 0}
   _menuGesture:
     _component: {fileID: 0}
+  _network:
+    _component: {fileID: 7700000000000000001}
+  _replicator: {fileID: 7700000000000000002}
   _localPlayer: 0
   _physicsPaddle: {fileID: 0}
+--- !u!114 &7700000000000000001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8670696661728789050}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 462cfdb735bbb43ce9763c4e44c01906, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PingPong.Platform.Network.NgoNetworkMatch
+  _port: 7777
+--- !u!114 &7700000000000000002
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8670696661728789050}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 00069ba809f5a4123ab1825f060dfa26, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PingPong.Gameplay.MatchReplicator
+  _match: {fileID: 6639592493644929245}
+  _ballSendInterval: 0.033333
+  _ballFollowPauseAfterStrike: 0.15
+  _maxStrikeSpeed: 30
 --- !u!1 &9106841065161036408
 GameObject:
   m_ObjectHideFlags: 0

@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using PingPong.Core;
 using PingPong.Gameplay;
 using TMPro;
 using UnityEngine;
@@ -25,6 +26,7 @@ namespace PingPong.Presentation
         [SerializeField] Transform _head;
         [Tooltip("Inactive template copied once per AI level, under its parent.")]
         [SerializeField] Button _levelTemplate;
+        [Tooltip("Hosts an online game; the join buttons are cloned from it.")]
         [SerializeField] Button _online;
         [SerializeField] Button _passthrough;
         [Tooltip("Optional: switches between scripted and physics paddle hits.")]
@@ -46,6 +48,8 @@ namespace PingPong.Presentation
         [SerializeField, Min(0f)] float _gameOverDelay = 2.5f;
 
         readonly List<Button> _levels = new List<Button>();
+        Button _join, _addressDown, _addressUp, _addressUpFar;
+        JoinAddress _joinAddress;
 
         public bool IsOpen => _panel.activeSelf;
 
@@ -73,7 +77,7 @@ namespace PingPong.Presentation
                 b.onClick.AddListener(() => Pick(() => _modes.StartSolo(level)));
                 _levels.Add(b);
             }
-            Bind(_online, null); // no online yet: the button stays disabled
+            BuildOnlineButtons();
             Bind(_passthrough, _modes.TogglePassthrough);
             Bind(_hitMode, _modes.TogglePhysicsHits);
             Bind(_restart, () => Pick(_modes.Restart));
@@ -164,13 +168,71 @@ namespace PingPong.Presentation
             if (!IsOpen) return;
             for (int i = 0; i < _levels.Count; i++) // only built when there is an AI
                 Label(_levels[i], MenuText.Level(_modes.AI.NameOf(i), _modes.Mode == GameMode.Solo && _modes.AI.Level == i));
-            _online.interactable = _modes.OnlineAvailable;
-            Label(_online, MenuText.OnlineButton(_modes.OnlineAvailable));
+            RefreshOnline();
             Label(_passthrough, MenuText.Passthrough(_modes.PassthroughOn));
             Label(_hitMode, MenuText.HitMode(_modes.PhysicsHits));
             Label(_restart, MenuText.Restart);
             Label(_replayTutorial, MenuText.ReplayTutorial);
             Label(_close, MenuText.Close);
+        }
+
+        void BuildOnlineButtons()
+        {
+            if (_online == null) return;
+            _join = Clone(_online, "Join");
+            _addressDown = Clone(_online, "Join Address Down");
+            _addressUp = Clone(_online, "Join Address Up");
+            _addressUpFar = Clone(_online, "Join Address Up Far");
+            Bind(_online, HostOrLeave);
+            Bind(_join, () => PickIf(() => _modes.JoinOnline(_joinAddress.Address)));
+            Bind(_addressDown, () => StepAddress(-1));
+            Bind(_addressUp, () => StepAddress(1));
+            Bind(_addressUpFar, () => StepAddress(10));
+        }
+
+        Button Clone(Button template, string name)
+        {
+            Button b = Instantiate(template, template.transform.parent);
+            b.name = name;
+            b.transform.SetSiblingIndex(template.transform.GetSiblingIndex() + 1 + _clonedOnlineButtons++);
+            return b;
+        }
+
+        int _clonedOnlineButtons;
+
+        void HostOrLeave()
+        {
+            if (_modes.Mode == GameMode.Online) _modes.LeaveOnline();
+            else PickIf(_modes.HostOnline);
+        }
+
+        void PickIf(System.Func<bool> choice)
+        {
+            if (choice()) Close();
+        }
+
+        void StepAddress(int delta)
+        {
+            _joinAddress?.Step(delta);
+            RefreshOnline();
+        }
+
+        void RefreshOnline()
+        {
+            if (_online == null) return;
+            bool available = _modes.OnlineAvailable;
+            string own = _modes.OnlineAddress;
+            if (_joinAddress == null || _joinAddress.OwnAddress != own) _joinAddress = new JoinAddress(own);
+            bool online = _modes.Mode == GameMode.Online;
+            bool canJoin = available && !online && _joinAddress.IsAvailable;
+            _online.interactable = available && (online || own != null);
+            Label(_online, !available ? MenuText.OnlineUnavailable : online ? MenuText.LeaveOnline : MenuText.Host(own));
+            _join.interactable = canJoin;
+            Label(_join, MenuText.Join(_joinAddress.Address));
+            foreach (Button b in new[] { _addressDown, _addressUp, _addressUpFar }) b.interactable = canJoin;
+            Label(_addressDown, MenuText.AddressDown);
+            Label(_addressUp, MenuText.AddressUp);
+            Label(_addressUpFar, MenuText.AddressUpFar);
         }
 
         static void Bind(Button button, UnityEngine.Events.UnityAction action)

@@ -1,4 +1,6 @@
 using System;
+using System.Net;
+using System.Net.Sockets;
 using PingPong.Core;
 using Unity.Netcode;
 using Unity.Netcode.Transports.UTP;
@@ -20,6 +22,8 @@ namespace PingPong.Platform.Network
 
         public bool IsHost => _manager != null && _manager.IsHost;
         public bool IsConnected => _manager != null && _manager.IsListening && (_manager.IsHost ? _manager.ConnectedClientsIds.Count >= MostPeers : _manager.IsConnectedClient);
+
+        public string LocalAddress => FindLocalAddress();
 
         public event Action PeerConnected;
         public event Action Disconnected;
@@ -66,6 +70,20 @@ namespace PingPong.Platform.Network
         {
             Disconnect();
             if (_manager != null) Destroy(_manager.gameObject);
+        }
+
+        static string FindLocalAddress()
+        {
+            try
+            {
+                using var socket = new Socket(AddressFamily.InterNetwork, SocketType.Dgram, ProtocolType.Udp);
+                socket.Connect("192.0.2.1", 65530);
+                return (socket.LocalEndPoint as IPEndPoint)?.Address.ToString();
+            }
+            catch (SocketException)
+            {
+                return null;
+            }
         }
 
         bool PrepareSession(string address, string listenAddress)
