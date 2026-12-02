@@ -51,6 +51,16 @@ namespace PingPong.Gameplay
         void Set(bool on);
     }
 
+    public enum RoomAlignmentStatus { Idle, Working, Aligned, Failed }
+
+    public interface IRoomAlignment
+    {
+        event System.Action<RoomAlignmentStatus, string> Changed;
+        void Share();
+        void Find();
+        void Stop();
+    }
+
     /// <summary>Decides which collisions end a rally (floor, walls) and which are ignored (hands, paddles).</summary>
     public interface IBallContactFilter
     {
