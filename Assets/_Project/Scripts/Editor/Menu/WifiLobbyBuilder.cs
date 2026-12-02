@@ -113,7 +113,7 @@ namespace PingPong.EditorTools
             back = Button(t, "Back", "< Back", "ui_button_tertiary", new Vector2(0f, -270f), new Vector2(320f, 90f), 42f, Color.white);
         }
 
-        private static List<(MenuScreen screen, PanelPop panel)> ReadPanels(Component switcher)
+        internal static List<(MenuScreen screen, PanelPop panel)> ReadPanels(Component switcher)
         {
             var result = new List<(MenuScreen, PanelPop)>();
             var array = new SerializedObject(switcher).FindProperty("_panels");
@@ -130,7 +130,7 @@ namespace PingPong.EditorTools
             return result;
         }
 
-        private static List<(PopButton button, MenuScreen target, bool back)> ReadLinks(Component switcher)
+        internal static List<(PopButton button, MenuScreen target, bool back)> ReadLinks(Component switcher)
         {
             var result = new List<(PopButton, MenuScreen, bool)>();
             var array = new SerializedObject(switcher).FindProperty("_links");
