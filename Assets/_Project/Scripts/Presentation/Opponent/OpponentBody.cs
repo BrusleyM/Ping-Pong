@@ -65,6 +65,11 @@ namespace PingPong.Presentation
                 if (renderer != null) renderer.enabled = playing;
             }
 
+            foreach (var renderer in _paddle.GetComponentsInChildren<Renderer>(true))
+            {
+                renderer.enabled = playing;
+            }
+
             _contactTime = float.NegativeInfinity;
             _shown = default;
             _joinPosition = Vector3.zero;

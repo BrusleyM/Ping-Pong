@@ -116,6 +116,9 @@ namespace PingPong.Gameplay
 
         bool _hover;
         Vector3 _hoverAt;
+        Vector3 _followedVelocity;
+
+        public Vector3 TravelVelocity => Body.isKinematic ? _followedVelocity : Body.linearVelocity;
 
         /// <summary>Lets the ball fly after a counted hit (physical paddles); it keeps the velocity the contact gave it.</summary>
         internal void EndHover() => _hover = false;
@@ -127,6 +130,7 @@ namespace PingPong.Gameplay
         public void Hold(Vector3 position, bool hover = false)
         {
             _hover = hover;
+            _followedVelocity = Vector3.zero;
             if (hover)
             {
                 Body.isKinematic = false;
@@ -149,7 +153,13 @@ namespace PingPong.Gameplay
 
         public BallState Capture() => new BallState(Body.position, Body.linearVelocity);
 
-        public void Follow(BallState state) => Hold(state.Position);
+        public void Follow(BallState state)
+        {
+            Hold(state.Position);
+            _followedVelocity = state.Velocity;
+        }
+
+        public void StopFollowing() => _followedVelocity = Vector3.zero;
 
         /// <summary>Releases the ball from 'position' with 'velocity'. Players strike through MatchController.Strike.</summary>
         internal void Launch(Vector3 position, Vector3 velocity, bool byPaddle = true)

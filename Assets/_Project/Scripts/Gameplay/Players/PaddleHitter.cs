@@ -131,7 +131,7 @@ namespace PingPong.Gameplay
             if (!FrameVelocity(contact, out Vector3 paddleVel))
                 paddleVel = (contact - (_prevRot * inPlane + _prevPos)) / Time.fixedDeltaTime;
 
-            Vector3 ballVel = _ball.Body.isKinematic ? Vector3.zero : _ball.Body.linearVelocity;
+            Vector3 ballVel = _ball.TravelVelocity;
             Vector3 rel = ballVel - paddleVel;
             float vn = Vector3.Dot(rel, normal);
             if (vn >= 0f) return; // separating
