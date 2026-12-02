@@ -75,6 +75,36 @@ namespace PingPong.Core
             return new StrikeCommand((Side)r.ReadSByte(), ReadVector(r), ReadVector(r));
         }
 
+        public static byte[] Encode(PlayerPose player)
+        {
+            using var stream = new MemoryStream();
+            using var w = new BinaryWriter(stream);
+            WritePose(w, player.Head);
+            WritePose(w, player.LeftHand);
+            WritePose(w, player.RightHand);
+            WritePose(w, player.Paddle);
+            return stream.ToArray();
+        }
+
+        public static PlayerPose DecodePose(byte[] bytes)
+        {
+            using var stream = new MemoryStream(bytes);
+            using var r = new BinaryReader(stream);
+            return new PlayerPose(ReadPose(r), ReadPose(r), ReadPose(r), ReadPose(r));
+        }
+
+        static void WritePose(BinaryWriter w, Pose pose)
+        {
+            WriteVector(w, pose.position);
+            w.Write(pose.rotation.x);
+            w.Write(pose.rotation.y);
+            w.Write(pose.rotation.z);
+            w.Write(pose.rotation.w);
+        }
+
+        static Pose ReadPose(BinaryReader r) =>
+            new Pose(ReadVector(r), new Quaternion(r.ReadSingle(), r.ReadSingle(), r.ReadSingle(), r.ReadSingle()));
+
         static void WriteVector(BinaryWriter w, Vector3 v)
         {
             w.Write(v.x);

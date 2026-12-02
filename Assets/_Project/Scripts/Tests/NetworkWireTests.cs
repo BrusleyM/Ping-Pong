@@ -7,6 +7,22 @@ namespace PingPong.Tests
     public class NetworkWireTests
     {
         [Test]
+        public void APlayerPoseSurvivesTheTripAcrossTheNetwork()
+        {
+            var player = new PlayerPose(PoseAt(1f), PoseAt(2f), PoseAt(3f), PoseAt(4f));
+
+            var decoded = NetworkWire.DecodePose(NetworkWire.Encode(player));
+
+            Assert.That(decoded.Head, Is.EqualTo(player.Head));
+            Assert.That(decoded.LeftHand, Is.EqualTo(player.LeftHand));
+            Assert.That(decoded.RightHand, Is.EqualTo(player.RightHand));
+            Assert.That(decoded.Paddle, Is.EqualTo(player.Paddle));
+        }
+
+        static UnityEngine.Pose PoseAt(float step) =>
+            new UnityEngine.Pose(new UnityEngine.Vector3(step, step * 2f, step * 3f), UnityEngine.Quaternion.Euler(step * 10f, step * 20f, step * 30f));
+
+        [Test]
         public void ASnapshotAndBallSurviveTheWireUnchanged()
         {
             var engine = new MatchRulesEngine(MatchRules.Standard);
