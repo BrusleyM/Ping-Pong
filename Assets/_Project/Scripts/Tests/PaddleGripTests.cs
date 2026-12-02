@@ -97,6 +97,7 @@ namespace PingPong.Tests
         {
             public event System.Action<Hand> GrabPerformed;
             public event System.Action MenuPerformed;
+            public event System.Action<Hand> ConfirmPerformed { add { } remove { } }
             public void PressGrab(Hand hand) => GrabPerformed?.Invoke(hand);
             public void PressMenu() => MenuPerformed?.Invoke();
             public bool HasGrabListeners => GrabPerformed != null;

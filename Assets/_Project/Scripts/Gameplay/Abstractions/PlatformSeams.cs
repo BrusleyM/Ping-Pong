@@ -11,6 +11,7 @@ namespace PingPong.Gameplay
         event System.Action<Hand> GrabPerformed;
         /// <summary>The menu button went down.</summary>
         event System.Action MenuPerformed;
+        event System.Action<Hand> ConfirmPerformed;
     }
 
     public enum InputMode { Controllers, Hands }

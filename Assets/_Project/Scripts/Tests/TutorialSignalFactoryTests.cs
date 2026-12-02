@@ -12,6 +12,7 @@ namespace PingPong.Tests
         {
             public event Action<Hand> GrabPerformed;
             public event Action MenuPerformed;
+            public event Action<Hand> ConfirmPerformed { add { } remove { } }
 
             public int MenuListenerCount => MenuPerformed?.GetInvocationList().Length ?? 0;
 
