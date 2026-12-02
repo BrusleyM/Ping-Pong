@@ -1,7 +1,9 @@
+using System.Reflection;
 using NUnit.Framework;
 using PingPong.Core;
 using PingPong.Gameplay;
 using PingPong.Presentation;
+using UnityEditor;
 using UnityEngine;
 using Object = UnityEngine.Object;
 
@@ -47,6 +49,35 @@ namespace PingPong.Tests
             var reach = TwoBoneReach.Solve(Vector3.zero, Upper, Lower, Vector3.zero, Vector3.zero);
             Assert.That(float.IsNaN(reach.Middle.x + reach.End.y), Is.False);
             Assert.That(reach.Middle.magnitude, Is.EqualTo(Upper).Within(0.001f));
+        }
+
+        [Test]
+        public void AHiddenOpponentStaysHiddenWhenItsAnimationSwitchesTheRendererBackOn()
+        {
+            var holder = new GameObject("Body");
+            var body = holder.AddComponent<OpponentBody>();
+            var skin = new GameObject("Skin").AddComponent<MeshRenderer>();
+            skin.transform.SetParent(holder.transform);
+            var paddle = new GameObject("Paddle").AddComponent<PaddleModel>();
+            paddle.transform.SetParent(holder.transform);
+            var serialized = new SerializedObject(body);
+            var renderers = serialized.FindProperty("_renderers");
+            renderers.arraySize = 1;
+            renderers.GetArrayElementAtIndex(0).objectReferenceValue = skin;
+            serialized.FindProperty("_paddle").objectReferenceValue = paddle;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+
+            try
+            {
+                typeof(OpponentBody).GetMethod("Show", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(body, new object[] { false });
+                skin.enabled = true;
+
+                Assert.That(skin.forceRenderingOff, Is.True);
+            }
+            finally
+            {
+                Object.DestroyImmediate(holder);
+            }
         }
 
         [Test]

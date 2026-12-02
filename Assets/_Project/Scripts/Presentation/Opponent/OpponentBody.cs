@@ -62,12 +62,12 @@ namespace PingPong.Presentation
         {
             foreach (var renderer in _renderers)
             {
-                if (renderer != null) renderer.enabled = playing;
+                if (renderer != null) renderer.forceRenderingOff = !playing;
             }
 
             foreach (var renderer in _paddle.GetComponentsInChildren<Renderer>(true))
             {
-                renderer.enabled = playing;
+                renderer.forceRenderingOff = !playing;
             }
 
             _contactTime = float.NegativeInfinity;

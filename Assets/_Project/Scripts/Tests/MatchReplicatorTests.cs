@@ -97,6 +97,34 @@ namespace PingPong.Tests
             Assert.That(_match.Ball.TravelVelocity, Is.EqualTo(Vector3.zero));
         }
 
+        [Test]
+        public void LosingTheOtherPlayerKeepsTheComputerOpponentOffUntilANewGameIsChosen()
+        {
+            var modes = new GameObject("Modes").AddComponent<GameModeController>();
+            var opponent = _matchObject.GetComponent<AIOpponent>();
+            Wire(modes, "_match", _match);
+            Wire(modes, "_ai", opponent);
+            Wire(modes, "_replicator", _replicator);
+            var previous = AppServices.Network;
+            AppServices.Network = _network;
+            var modesWhenToldItEnded = new System.Collections.Generic.List<GameMode>();
+            modes.OnlineEnded += () => modesWhenToldItEnded.Add(modes.Mode);
+            try
+            {
+                modes.ContinueOnline(OnlineRole.Client);
+
+                _network.Drop();
+
+                Assert.That(modesWhenToldItEnded, Is.EqualTo(new[] { GameMode.Solo }));
+                Assert.That(opponent.enabled, Is.False);
+            }
+            finally
+            {
+                AppServices.Network = previous;
+                UnityEngine.Object.DestroyImmediate(modes.gameObject);
+            }
+        }
+
         TableFrame Frame => _match.Table.Frame;
 
         static MatchSnapshot Serving(Side server, int tick)
@@ -139,7 +167,8 @@ namespace PingPong.Tests
             public event Action RoomsChanged { add { } remove { } }
             public event Action PeerConnected { add { } remove { } }
             public event Action PeerReady { add { } remove { } }
-            public event Action Disconnected { add { } remove { } }
+            public event Action Disconnected;
+            public void Drop() => Disconnected?.Invoke();
             public event Action<StrikeCommand> StrikeReceived { add { } remove { } }
         }
     }

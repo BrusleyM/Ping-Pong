@@ -128,7 +128,6 @@ namespace PingPong.Gameplay
             _replicator.Detach();
             network.Disconnect();
             Mode = GameMode.Solo;
-            if (_ai != null) _ai.enabled = true;
             if (_physicsPaddle != null) _physicsPaddle.enabled = _physicsPaddleWasOn;
             Changed?.Invoke();
         }
@@ -145,9 +144,9 @@ namespace PingPong.Gameplay
 
         void OnNetworkLost()
         {
-            OnlineEnded?.Invoke();
             _match.StopMatch();
             LeaveOnline();
+            OnlineEnded?.Invoke();
         }
 
         void StartHostedMatchWhenPeerReady()

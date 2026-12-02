@@ -9,6 +9,9 @@ namespace PingPong.Presentation
 {
     public sealed class PauseMenuPresenter : MonoBehaviour
     {
+        private const string ConnectionLostTitle = "Connection lost";
+        private const string ConnectionLostDetail = "Match ended";
+
         [SerializeField] private GameModeController _modes;
         [SerializeField] private MenuScreenSwitcher _switcher;
         [SerializeField] private GameObject _root;
@@ -28,6 +31,8 @@ namespace PingPong.Presentation
         [SerializeField, Min(0f)] private float _gameOverDelay = 2.5f;
 
         private Coroutine _gameOverOpen;
+        private bool _resultIsIn;
+        private bool _waitingForNewGame;
 
         public bool IsOpen => _root.activeSelf;
 
@@ -58,18 +63,26 @@ namespace PingPong.Presentation
         {
             _modes.MenuRequested += Toggle;
             _modes.GameEnded += OnGameEnded;
-            _modes.MatchStarted += CancelGameOverOpen;
+            _modes.OnlineEnded += OnOnlineEnded;
+            _modes.MatchStarted += OnMatchStarted;
         }
 
         private void OnDisable()
         {
             _modes.MenuRequested -= Toggle;
             _modes.GameEnded -= OnGameEnded;
-            _modes.MatchStarted -= CancelGameOverOpen;
+            _modes.OnlineEnded -= OnOnlineEnded;
+            _modes.MatchStarted -= OnMatchStarted;
         }
 
         public void Toggle()
         {
+            if (_waitingForNewGame)
+            {
+                Open(MenuScreen.GameOver);
+                return;
+            }
+
             if (IsOpen)
             {
                 Close();
@@ -92,19 +105,50 @@ namespace PingPong.Presentation
             _root.SetActive(false);
         }
 
+        private void OnMatchStarted()
+        {
+            CancelGameOverOpen();
+            _resultIsIn = false;
+            _waitingForNewGame = false;
+        }
+
         private void OnGameEnded()
         {
             CancelGameOverOpen();
+            WriteMatchResult();
             _gameOverOpen = StartCoroutine(OpenAfterGameOver());
+        }
+
+        private void OnOnlineEnded()
+        {
+            CancelGameOverOpen();
+            if (!_resultIsIn)
+            {
+                _resultTitle.text = ConnectionLostTitle;
+                _resultScore.text = ConnectionLostDetail;
+            }
+
+            if (_confirm.IsOpen)
+            {
+                _confirm.Close();
+            }
+
+            _waitingForNewGame = true;
+            Open(MenuScreen.GameOver);
+        }
+
+        private void WriteMatchResult()
+        {
+            var won = _modes.LastWinner == _modes.LocalPlayer;
+            _resultTitle.text = won ? "You win!" : "You lose";
+            _resultScore.text = _modes.ScoreOf(_modes.LocalPlayer) + " : " + _modes.ScoreOf(Opposite(_modes.LocalPlayer));
+            _resultIsIn = true;
         }
 
         private IEnumerator OpenAfterGameOver()
         {
             yield return new WaitForSecondsRealtime(_gameOverDelay);
             _gameOverOpen = null;
-            var won = _modes.LastWinner == _modes.LocalPlayer;
-            _resultTitle.text = won ? "You win!" : "You lose";
-            _resultScore.text = _modes.ScoreOf(_modes.LocalPlayer) + " : " + _modes.ScoreOf(Opposite(_modes.LocalPlayer));
             Open(MenuScreen.GameOver);
         }
 
