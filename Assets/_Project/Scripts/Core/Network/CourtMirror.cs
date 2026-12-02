@@ -4,6 +4,14 @@ namespace PingPong.Core
 {
     public static class CourtMirror
     {
+        public static bool SeesTheOtherEnd(INetworkMatch network) => !network.IsHost;
+
+        public static PlayerPose Mirror(PlayerPose player, in TableFrame table) =>
+            new PlayerPose(MirrorPose(player.Head, table), MirrorPose(player.LeftHand, table), MirrorPose(player.RightHand, table), MirrorPose(player.Paddle, table));
+
+        static Pose MirrorPose(Pose pose, in TableFrame table) =>
+            new Pose(MirrorPoint(pose.position, table), Quaternion.AngleAxis(180f, Vector3.up) * pose.rotation);
+
         public static BallState Mirror(BallState ball, in TableFrame table) =>
             new BallState(MirrorPoint(ball.Position, table), MirrorDirection(ball.Velocity, table));
 

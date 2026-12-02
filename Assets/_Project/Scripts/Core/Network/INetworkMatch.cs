@@ -28,5 +28,8 @@ namespace PingPong.Core
 
         void SendStrike(StrikeCommand strike);
         event Action<StrikeCommand> StrikeReceived;
+
+        void SendPose(PlayerPose pose);
+        event Action<PlayerPose> PoseReceived;
     }
 }

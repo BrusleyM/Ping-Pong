@@ -31,7 +31,7 @@ namespace PingPong.Gameplay
             _network = network;
             _remoteSide = localSide.Opponent();
             _baselineReceived = false;
-            _viewsFromTheOtherEnd = !network.IsHost;
+            _viewsFromTheOtherEnd = CourtMirror.SeesTheOtherEnd(network);
             _hostMatchSeen = false;
             _match.IsAuthority = network.IsHost;
             if (!network.IsHost) _network.StateReceived += OnStateReceived;

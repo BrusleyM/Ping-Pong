@@ -23,6 +23,27 @@ namespace PingPong.Tests
         };
 
         [Test]
+        public void EveryPartOfAMirroredPlayerStandsAtTheOppositeEndFacingBack()
+        {
+            var player = new PlayerPose(Facing(0.1f), Facing(0.2f), Facing(0.3f), Facing(0.4f));
+
+            var seen = CourtMirror.Mirror(player, Table);
+
+            AssertOpposite(seen.Head, 0.1f);
+            AssertOpposite(seen.LeftHand, 0.2f);
+            AssertOpposite(seen.RightHand, 0.3f);
+            AssertOpposite(seen.Paddle, 0.4f);
+        }
+
+        static Pose Facing(float across) => new Pose(Table.ToWorld(new Vector3(across, 0.5f, -2f)), Quaternion.LookRotation(Table.Forward));
+
+        static void AssertOpposite(Pose seen, float across)
+        {
+            Assert.That(Vector3.Distance(Table.ToLocal(seen.position), new Vector3(-across, 0.5f, 2f)), Is.LessThan(0.001f));
+            Assert.That(Vector3.Distance(seen.rotation * Vector3.forward, -Table.Forward), Is.LessThan(0.001f));
+        }
+
+        [Test]
         public void TheJoiningPlayerSeesThemselfAsTheNearPlayer()
         {
             MatchSnapshot seen = HostSnapshot.WithEndsSwapped();

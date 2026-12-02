@@ -1,0 +1,40 @@
+using System;
+using System.Collections.Generic;
+using PingPong.Core;
+
+namespace PingPong.Tests
+{
+    public sealed class FakeNetwork : INetworkMatch
+    {
+        public readonly List<StrikeCommand> Sent = new List<StrikeCommand>();
+
+        public bool IsHost { get; set; }
+        public bool IsConnected => true;
+        public bool PeerIsReady => false;
+        public string RoomName => string.Empty;
+        public IReadOnlyList<RoomAnnouncement> Rooms => Array.Empty<RoomAnnouncement>();
+
+        public bool StartHost() => false;
+        public bool StartClient(string address) => true;
+        public void Disconnect() { }
+        public void StartSearching() { }
+        public void StopSearching() { }
+        public void SendReady() { }
+        public void PublishState(MatchSnapshot snapshot, BallState ball) { }
+        public void SendStrike(StrikeCommand strike) => Sent.Add(strike);
+        public void Receive(MatchSnapshot snapshot, BallState ball) => StateReceived?.Invoke(snapshot, ball);
+
+        public readonly List<PlayerPose> SentPoses = new List<PlayerPose>();
+        public void SendPose(PlayerPose pose) => SentPoses.Add(pose);
+        public void ReceivePose(PlayerPose pose) => PoseReceived?.Invoke(pose);
+
+        public event Action<PlayerPose> PoseReceived;
+        public event Action<MatchSnapshot, BallState> StateReceived;
+        public event Action RoomsChanged { add { } remove { } }
+        public event Action PeerConnected { add { } remove { } }
+        public event Action PeerReady { add { } remove { } }
+        public event Action Disconnected;
+        public void Drop() => Disconnected?.Invoke();
+        public event Action<StrikeCommand> StrikeReceived { add { } remove { } }
+    }
+}

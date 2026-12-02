@@ -20,6 +20,7 @@ namespace PingPong.Gameplay
         [Tooltip("Optional: the hand-tracking way to ask for the menu.")]
         [SerializeField] Seam<IMenuGesture> _menuGesture;
         [SerializeField] MatchReplicator _replicator;
+        [SerializeField] PlayerPoseReplicator _poses;
         [SerializeField] Side _localPlayer = Side.Near;
         [Tooltip("Optional: the physical way to hit the ball. Enabled = physics hits, disabled = scripted hits.")]
         [SerializeField] PhysicsPaddleContacts _physicsPaddle;
@@ -108,6 +109,7 @@ namespace PingPong.Gameplay
             LeaveOnline();
             EnterOnline();
             _replicator.Attach(network, LocalPlayer);
+            if (_poses != null) _poses.Attach(network);
             if (role == OnlineRole.Client)
             {
                 _replicator.HostMatchJoined += AnnounceMatchStart;
@@ -126,6 +128,7 @@ namespace PingPong.Gameplay
             network.PeerReady -= StartHostedMatchWhenPeerReady;
             _replicator.HostMatchJoined -= AnnounceMatchStart;
             _replicator.Detach();
+            if (_poses != null) _poses.Detach();
             network.Disconnect();
             Mode = GameMode.Solo;
             if (_physicsPaddle != null) _physicsPaddle.enabled = _physicsPaddleWasOn;

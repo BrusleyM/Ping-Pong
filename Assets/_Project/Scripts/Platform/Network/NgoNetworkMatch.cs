@@ -14,6 +14,7 @@ namespace PingPong.Platform.Network
         const string StateMessage = "pp.state";
         const string StrikeMessage = "pp.strike";
         const string ReadyMessage = "pp.ready";
+        const string PoseMessage = "pp.pose";
         const int MostPeers = 2;
 
         [SerializeField] ushort _port = 7777;
@@ -37,6 +38,7 @@ namespace PingPong.Platform.Network
         public event Action Disconnected;
         public event Action<MatchSnapshot, BallState> StateReceived;
         public event Action<StrikeCommand> StrikeReceived;
+        public event Action<PlayerPose> PoseReceived;
 
         public bool StartHost()
         {
@@ -77,22 +79,19 @@ namespace PingPong.Platform.Network
         public void PublishState(MatchSnapshot snapshot, BallState ball)
         {
             if (!IsHost || !IsConnected) return;
-            WriteAndSend(NetworkWire.Encode(snapshot, ball), SendStateToTheJoiner);
+            SendToTheOtherPlayer(StateMessage, NetworkWire.Encode(snapshot, ball), NetworkDelivery.Unreliable);
         }
 
         public void SendStrike(StrikeCommand strike)
         {
             if (IsHost || !IsConnected) return;
-            WriteAndSend(NetworkWire.Encode(strike), writer => _manager.CustomMessagingManager.SendNamedMessage(StrikeMessage, NetworkManager.ServerClientId, writer, NetworkDelivery.Reliable));
+            SendToTheOtherPlayer(StrikeMessage, NetworkWire.Encode(strike), NetworkDelivery.Reliable);
         }
 
-        void SendStateToTheJoiner(FastBufferWriter writer)
+        public void SendPose(PlayerPose pose)
         {
-            var clientIds = _manager.ConnectedClientsIds;
-            for (var i = 0; i < clientIds.Count; i++)
-            {
-                if (clientIds[i] != _manager.LocalClientId) _manager.CustomMessagingManager.SendNamedMessage(StateMessage, clientIds[i], writer, NetworkDelivery.Unreliable);
-            }
+            if (!IsConnected) return;
+            SendToTheOtherPlayer(PoseMessage, NetworkWire.Encode(pose), NetworkDelivery.Unreliable);
         }
 
         void OnDestroy()
@@ -141,6 +140,7 @@ namespace PingPong.Platform.Network
             _manager.CustomMessagingManager.RegisterNamedMessageHandler(StateMessage, OnStateMessage);
             _manager.CustomMessagingManager.RegisterNamedMessageHandler(StrikeMessage, OnStrikeMessage);
             _manager.CustomMessagingManager.RegisterNamedMessageHandler(ReadyMessage, OnReadyMessage);
+            _manager.CustomMessagingManager.RegisterNamedMessageHandler(PoseMessage, OnPoseMessage);
         }
 
         void OnClientConnected(ulong clientId)
@@ -167,7 +167,7 @@ namespace PingPong.Platform.Network
         public void SendReady()
         {
             if (IsHost || !IsConnected) return;
-            WriteAndSend(new byte[0], writer => _manager.CustomMessagingManager.SendNamedMessage(ReadyMessage, NetworkManager.ServerClientId, writer, NetworkDelivery.Reliable));
+            SendToTheOtherPlayer(ReadyMessage, new byte[0], NetworkDelivery.Reliable);
         }
 
         void OnReadyMessage(ulong sender, FastBufferReader payload)
@@ -176,17 +176,33 @@ namespace PingPong.Platform.Network
             PeerReady?.Invoke();
         }
 
+        void OnPoseMessage(ulong sender, FastBufferReader payload)
+        {
+            payload.ReadValueSafe(out byte[] bytes);
+            PoseReceived?.Invoke(NetworkWire.DecodePose(bytes));
+        }
+
         void OnStrikeMessage(ulong sender, FastBufferReader payload)
         {
             payload.ReadValueSafe(out byte[] bytes);
             StrikeReceived?.Invoke(NetworkWire.DecodeStrike(bytes));
         }
 
-        static void WriteAndSend(byte[] bytes, Action<FastBufferWriter> send)
+        void SendToTheOtherPlayer(string message, byte[] bytes, NetworkDelivery delivery)
         {
             using var writer = new FastBufferWriter(bytes.Length + 8, Unity.Collections.Allocator.Temp);
             writer.WriteValueSafe(bytes);
-            send(writer);
+            if (!IsHost)
+            {
+                _manager.CustomMessagingManager.SendNamedMessage(message, NetworkManager.ServerClientId, writer, delivery);
+                return;
+            }
+
+            var clientIds = _manager.ConnectedClientsIds;
+            for (var i = 0; i < clientIds.Count; i++)
+            {
+                if (clientIds[i] != _manager.LocalClientId) _manager.CustomMessagingManager.SendNamedMessage(message, clientIds[i], writer, delivery);
+            }
         }
     }
 }
