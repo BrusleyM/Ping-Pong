@@ -77,13 +77,22 @@ namespace PingPong.Platform.Network
         public void PublishState(MatchSnapshot snapshot, BallState ball)
         {
             if (!IsHost || !IsConnected) return;
-            WriteAndSend(NetworkWire.Encode(snapshot, ball), writer => _manager.CustomMessagingManager.SendNamedMessageToAll(StateMessage, writer, NetworkDelivery.Unreliable));
+            WriteAndSend(NetworkWire.Encode(snapshot, ball), SendStateToTheJoiner);
         }
 
         public void SendStrike(StrikeCommand strike)
         {
             if (IsHost || !IsConnected) return;
             WriteAndSend(NetworkWire.Encode(strike), writer => _manager.CustomMessagingManager.SendNamedMessage(StrikeMessage, NetworkManager.ServerClientId, writer, NetworkDelivery.Reliable));
+        }
+
+        void SendStateToTheJoiner(FastBufferWriter writer)
+        {
+            var clientIds = _manager.ConnectedClientsIds;
+            for (var i = 0; i < clientIds.Count; i++)
+            {
+                if (clientIds[i] != _manager.LocalClientId) _manager.CustomMessagingManager.SendNamedMessage(StateMessage, clientIds[i], writer, NetworkDelivery.Unreliable);
+            }
         }
 
         void OnDestroy()

@@ -34,7 +34,7 @@ namespace PingPong.Gameplay
             _viewsFromTheOtherEnd = !network.IsHost;
             _hostMatchSeen = false;
             _match.IsAuthority = network.IsHost;
-            _network.StateReceived += OnStateReceived;
+            if (!network.IsHost) _network.StateReceived += OnStateReceived;
             _network.StrikeReceived += OnStrikeReceived;
             _network.PeerConnected += PublishNow;
             _match.StrikeForwarded += OnStrikeForwarded;

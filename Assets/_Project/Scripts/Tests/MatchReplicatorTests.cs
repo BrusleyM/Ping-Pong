@@ -87,6 +87,19 @@ namespace PingPong.Tests
         }
 
         [Test]
+        public void TheHostBallIsNeverHeldByStateArrivingFromTheNetwork()
+        {
+            _network.IsHost = true;
+            _replicator.Attach(_network, Side.Near);
+            var before = _match.Ball.transform.position;
+
+            _network.Receive(Serving(Side.Near, 1), new BallState(Frame.PointOnSide(Side.Far, 0f, 1.5f, 0.3f), Frame.Forward * 3f));
+
+            Assert.That(_match.Ball.transform.position, Is.EqualTo(before));
+            Assert.That(_match.Ball.TravelVelocity, Is.EqualTo(Vector3.zero));
+        }
+
+        [Test]
         public void LeavingTheMatchForgetsTheSpeedOfTheFollowedBall()
         {
             _replicator.Attach(_network, Side.Near);
@@ -147,7 +160,7 @@ namespace PingPong.Tests
         {
             public readonly List<StrikeCommand> Sent = new List<StrikeCommand>();
 
-            public bool IsHost => false;
+            public bool IsHost { get; set; }
             public bool IsConnected => true;
             public bool PeerIsReady => false;
             public string RoomName => string.Empty;
