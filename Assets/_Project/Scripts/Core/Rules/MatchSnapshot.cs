@@ -44,6 +44,20 @@ namespace PingPong.Core
             LastPointReason = PointReason.None,
         };
 
+        public MatchSnapshot WithEndsSwapped()
+        {
+            MatchSnapshot swapped = this;
+            swapped.Server = Server.Opponent();
+            swapped.LastHitter = LastHitter.Opponent();
+            swapped.Winner = Winner.Opponent();
+            swapped.LastPointWinner = LastPointWinner.Opponent();
+            swapped.ScoreNear = ScoreFar;
+            swapped.ScoreFar = ScoreNear;
+            swapped.BouncesNear = BouncesFar;
+            swapped.BouncesFar = BouncesNear;
+            return swapped;
+        }
+
         public int Score(Side side) => side == Side.Near ? ScoreNear : side == Side.Far ? ScoreFar : 0;
         public int Bounces(Side side) => side == Side.Near ? BouncesNear : side == Side.Far ? BouncesFar : 0;
 

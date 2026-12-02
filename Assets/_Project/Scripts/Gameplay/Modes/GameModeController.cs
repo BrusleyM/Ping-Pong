@@ -27,7 +27,7 @@ namespace PingPong.Gameplay
         bool _physicsPaddleWasOn;
 
         public GameMode Mode { get; private set; } = GameMode.Solo;
-        public Side LocalPlayer { get => _localPlayer; private set => _localPlayer = value; }
+        public Side LocalPlayer => _localPlayer;
         public Side? LastWinner { get; private set; }
         public int ScoreOf(Side side) => _match.Score(side);
         public AIOpponent AI => _ai;
@@ -86,11 +86,13 @@ namespace PingPong.Gameplay
             Mode = GameMode.Solo;
             if (_ai != null) { _ai.Level = level; _ai.enabled = true; }
             _match.IsAuthority = true;
-            _match.StartMatch(_localPlayer, () =>
-            {
-                Changed?.Invoke();
-                MatchStarted?.Invoke();
-            });
+            _match.StartMatch(_localPlayer, AnnounceMatchStart);
+        }
+
+        void AnnounceMatchStart()
+        {
+            Changed?.Invoke();
+            MatchStarted?.Invoke();
         }
 
         public bool ContinueOnline(OnlineRole role)
@@ -104,9 +106,13 @@ namespace PingPong.Gameplay
             }
 
             LeaveOnline();
-            EnterOnline(role == OnlineRole.Host ? Side.Near : Side.Far);
+            EnterOnline();
             _replicator.Attach(network, LocalPlayer);
-            if (role == OnlineRole.Client) network.SendReady();
+            if (role == OnlineRole.Client)
+            {
+                _replicator.HostMatchJoined += AnnounceMatchStart;
+                network.SendReady();
+            }
             else if (network.PeerIsReady) StartHostedMatch();
             else network.PeerReady += StartHostedMatchWhenPeerReady;
             return true;
@@ -118,19 +124,18 @@ namespace PingPong.Gameplay
             INetworkMatch network = AppServices.Network;
             network.Disconnected -= OnNetworkLost;
             network.PeerReady -= StartHostedMatchWhenPeerReady;
+            _replicator.HostMatchJoined -= AnnounceMatchStart;
             _replicator.Detach();
             network.Disconnect();
             Mode = GameMode.Solo;
-            LocalPlayer = Side.Near;
             if (_ai != null) _ai.enabled = true;
             if (_physicsPaddle != null) _physicsPaddle.enabled = _physicsPaddleWasOn;
             Changed?.Invoke();
         }
 
-        void EnterOnline(Side localSide)
+        void EnterOnline()
         {
             Mode = GameMode.Online;
-            LocalPlayer = localSide;
             if (_ai != null) _ai.enabled = false;
             _physicsPaddleWasOn = PhysicsHits;
             if (_physicsPaddle != null) _physicsPaddle.enabled = false;
@@ -153,11 +158,7 @@ namespace PingPong.Gameplay
 
         void StartHostedMatch()
         {
-            _match.StartMatch(LocalPlayer, () =>
-            {
-                Changed?.Invoke();
-                MatchStarted?.Invoke();
-            });
+            _match.StartMatch(LocalPlayer, AnnounceMatchStart);
         }
 
         public void Restart()
