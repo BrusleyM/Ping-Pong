@@ -13,7 +13,7 @@ namespace PingPong.Tests
             Assert.That(File.ReadAllText("Assets/Plugins/Android/AndroidManifest.xml"), Does.Contain(permission));
         }
 
-        [TestCase("sharedAnchorSupport: 1")]
+        [TestCase("sharedAnchorSupport: 2")]
         [TestCase("colocationSessionSupport: 1")]
         public void TheMetaProjectSettingsKeepRoomSharingSwitchedOn(string setting)
         {
