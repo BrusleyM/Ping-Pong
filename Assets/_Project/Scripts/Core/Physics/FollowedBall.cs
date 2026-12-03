@@ -8,27 +8,29 @@ namespace PingPong.Core
         readonly float _maxPrediction;
         readonly float _correctionSharpness;
         readonly float _snapDistance;
+        readonly float _restSpeed;
 
         BallState _predicted;
         Vector3 _correction;
         float _predictedFor;
 
-        public FollowedBall(BallFlightModel model, float maxPrediction, float correctionSharpness, float snapDistance)
+        public FollowedBall(BallFlightModel model, float maxPrediction, float correctionSharpness, float snapDistance, float restSpeed)
         {
             _model = model;
             _maxPrediction = maxPrediction;
             _correctionSharpness = correctionSharpness;
             _snapDistance = snapDistance;
+            _restSpeed = restSpeed;
         }
 
         public bool IsFollowing { get; private set; }
 
         public BallState Shown => new BallState(_predicted.Position + _correction, _predicted.Velocity);
 
-        public void Receive(BallState state)
+        public void Receive(BallState state, Vector3 shownAt)
         {
-            Vector3 gap = Shown.Position - state.Position;
-            bool glide = IsFollowing && IsMoving(state) && gap.sqrMagnitude < _snapDistance * _snapDistance;
+            Vector3 gap = shownAt - state.Position;
+            bool glide = IsMoving(state) && gap.sqrMagnitude < _snapDistance * _snapDistance;
             _correction = glide ? gap : Vector3.zero;
             _predicted = state;
             _predictedFor = 0f;
@@ -55,12 +57,12 @@ namespace PingPong.Core
         {
             Vector3 position = _predicted.Position;
             Vector3 velocity = _predicted.Velocity;
-            bool startedAbove = table.ToLocal(position).y >= _model.Radius;
+            bool startedAboveThePlane = table.ToLocal(position).y > 0f;
             _model.Step(ref position, ref velocity, step);
-            if (startedAbove) _model.TryBounce(table, ref position, ref velocity);
+            if (startedAboveThePlane && _model.TryBounce(table, ref position, ref velocity)) _correction.y = Mathf.Max(_correction.y, 0f);
             _predicted = new BallState(position, velocity);
         }
 
-        static bool IsMoving(BallState state) => state.Velocity != Vector3.zero;
+        bool IsMoving(BallState state) => state.Velocity.sqrMagnitude > _restSpeed * _restSpeed;
     }
 }

@@ -13,6 +13,7 @@ namespace PingPong.Gameplay
         [SerializeField] float _maxBallPrediction = 0.1f;
         [SerializeField] float _ballCorrectionSharpness = 20f;
         [SerializeField] float _ballSnapDistance = 0.4f;
+        [SerializeField] float _ballRestSpeed = 0.05f;
 
         INetworkMatch _network;
         Side _remoteSide;
@@ -38,7 +39,7 @@ namespace PingPong.Gameplay
             _viewsFromTheOtherEnd = CourtMirror.SeesTheOtherEnd(network);
             _hostMatchSeen = false;
             _match.IsAuthority = network.IsHost;
-            _followed = new FollowedBall(_match.Ball.Model, _maxBallPrediction, _ballCorrectionSharpness, _ballSnapDistance);
+            _followed = new FollowedBall(_match.Ball.Model, _maxBallPrediction, _ballCorrectionSharpness, _ballSnapDistance, _ballRestSpeed);
             if (!network.IsHost) _network.StateReceived += OnStateReceived;
             _network.StrikeReceived += OnStrikeReceived;
             _network.PeerConnected += PublishNow;
@@ -101,12 +102,13 @@ namespace PingPong.Gameplay
                 ball = CourtMirror.Mirror(ball, _match.Table.Frame);
             }
 
+            Vector3 shownAt = _match.Ball.Body.position;
             if (_baselineReceived) _match.ApplySnapshot(snapshot);
             else _match.RebaseSnapshot(snapshot);
             _baselineReceived = true;
             if (Time.time >= _followBallAfter)
             {
-                _followed.Receive(ball);
+                _followed.Receive(ball, shownAt);
                 _match.Ball.Follow(_followed.Shown);
             }
 

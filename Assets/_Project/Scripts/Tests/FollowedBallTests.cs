@@ -14,12 +14,12 @@ namespace PingPong.Tests
         FollowedBall _ball;
 
         [SetUp]
-        public void FollowABallWithRegulationPhysics() => _ball = new FollowedBall(_model, MaxPrediction, 20f, 0.4f);
+        public void FollowABallWithRegulationPhysics() => _ball = new FollowedBall(_model, MaxPrediction, 20f, 0.4f, 0.05f);
 
         [Test]
         public void TheBallKeepsFlyingBetweenUpdates()
         {
-            _ball.Receive(new BallState(Above(0.5f), Vector3.forward * 4f));
+            ReceiveWhereShown(new BallState(Above(0.5f), Vector3.forward * 4f));
 
             _ball.Advance(_table, Frame);
 
@@ -29,7 +29,7 @@ namespace PingPong.Tests
         [Test]
         public void TheBallStopsPredictingWhenUpdatesStopArriving()
         {
-            _ball.Receive(new BallState(Above(0.5f), Vector3.forward * 4f));
+            ReceiveWhereShown(new BallState(Above(0.5f), Vector3.forward * 4f));
             _ball.Advance(_table, MaxPrediction);
             Vector3 limit = _ball.Shown.Position;
 
@@ -41,7 +41,7 @@ namespace PingPong.Tests
         [Test]
         public void ABallWaitingToBeServedDoesNotFall()
         {
-            _ball.Receive(new BallState(Above(0.3f), Vector3.zero));
+            ReceiveWhereShown(new BallState(Above(0.3f), Vector3.zero));
 
             _ball.Advance(_table, MaxPrediction);
 
@@ -51,7 +51,7 @@ namespace PingPong.Tests
         [Test]
         public void APredictedBallBouncesOffTheTableInsteadOfSinkingIntoIt()
         {
-            _ball.Receive(new BallState(new Vector3(0f, _model.Radius + 0.02f, 0.5f), Vector3.down * 3f));
+            ReceiveWhereShown(new BallState(new Vector3(0f, _model.Radius + 0.02f, 0.5f), Vector3.down * 3f));
 
             _ball.Advance(_table, 0.05f);
 
@@ -62,9 +62,9 @@ namespace PingPong.Tests
         [Test]
         public void ASmallDisagreementWithTheHostIsEasedOutRatherThanJumped()
         {
-            _ball.Receive(new BallState(Above(0.5f), Vector3.forward * 4f));
+            ReceiveWhereShown(new BallState(Above(0.5f), Vector3.forward * 4f));
 
-            _ball.Receive(new BallState(Above(0.5f) + Vector3.forward * 0.1f, Vector3.forward * 4f));
+            _ball.Receive(new BallState(Above(0.5f) + Vector3.forward * 0.1f, Vector3.forward * 4f), Above(0.5f));
             float atArrival = _ball.Shown.Position.z;
             _ball.Advance(_table, 1f);
 
@@ -75,12 +75,34 @@ namespace PingPong.Tests
         [Test]
         public void ALargeJumpByTheHostIsShownAtOnce()
         {
-            _ball.Receive(new BallState(Above(0.5f), Vector3.forward * 4f));
+            ReceiveWhereShown(new BallState(Above(0.5f), Vector3.forward * 4f));
 
-            _ball.Receive(new BallState(Above(0.5f) + Vector3.forward, Vector3.forward * 4f));
+            _ball.Receive(new BallState(Above(0.5f) + Vector3.forward, Vector3.forward * 4f), Above(0.5f));
 
             Assert.That(_ball.Shown.Position.z, Is.EqualTo(1f).Within(0.0001f));
         }
+
+        [Test]
+        public void ABallRestingOnTheTableStaysOnTheSurfaceBetweenUpdates()
+        {
+            ReceiveWhereShown(new BallState(new Vector3(0f, _model.Radius - 0.001f, 0.5f), new Vector3(0f, -0.01f, 0f)));
+
+            _ball.Advance(_table, MaxPrediction);
+
+            Assert.That(_ball.Shown.Position.y, Is.EqualTo(_model.Radius - 0.001f).Within(0.0001f));
+        }
+
+        [Test]
+        public void ABallRollingSlightlyInsideTheTableIsKeptOnTheSurface()
+        {
+            ReceiveWhereShown(new BallState(new Vector3(0f, _model.Radius - 0.001f, 0.5f), Vector3.forward));
+
+            _ball.Advance(_table, MaxPrediction);
+
+            Assert.That(_ball.Shown.Position.y, Is.GreaterThanOrEqualTo(_model.Radius - 0.001f));
+        }
+
+        void ReceiveWhereShown(BallState state) => _ball.Receive(state, state.Position);
 
         static Vector3 Above(float height) => new Vector3(0f, height, 0f);
     }

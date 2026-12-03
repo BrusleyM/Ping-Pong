@@ -99,6 +99,43 @@ namespace PingPong.Tests
         }
 
         [Test]
+        public void TheJoiningPlayersOwnStrikeIsNotOverwrittenByTheNextTick()
+        {
+            _replicator.Attach(_network, Side.Near);
+            _network.Receive(Serving(Side.Far, 1), new BallState(Frame.PointOnSide(Side.Far, 0f, 1.5f, 0.3f), Frame.Forward * -3f));
+
+            _match.Strike(Side.Near, Frame.PointOnSide(Side.Near, 0f, 1.5f, 0.3f), Frame.Forward * 3f);
+            _replicator.Tick(1f / 90f);
+
+            Assert.That(_match.Ball.Body.isKinematic, Is.False);
+        }
+
+        [Test]
+        public void AfterLeavingTheMatchTickingNoLongerMovesTheBall()
+        {
+            _replicator.Attach(_network, Side.Near);
+            _network.Receive(Serving(Side.Far, 1), new BallState(Frame.PointOnSide(Side.Far, 0f, 1.5f, 0.3f), Frame.Forward * -3f));
+            _replicator.Detach();
+            var left = _match.Ball.transform.position;
+
+            _replicator.Tick(1f / 90f);
+
+            Assert.That(_match.Ball.transform.position, Is.EqualTo(left));
+        }
+
+        [Test]
+        public void TheFirstHostStateNearTheShownBallIsEasedInRatherThanJumpedTo()
+        {
+            _replicator.Attach(_network, Side.Near);
+            var shown = Frame.PointOnSide(Side.Near, 0f, 1f, 0.3f);
+            _match.Ball.Hold(shown);
+
+            _network.Receive(Serving(Side.Far, 1), new BallState(CourtMirror.Mirror(new BallState(shown + Frame.Forward * 0.2f, Vector3.zero), Frame).Position, Frame.Forward * -3f));
+
+            Assert.That(Vector3.Distance(_match.Ball.transform.position, shown), Is.LessThan(0.001f));
+        }
+
+        [Test]
         public void TheHostBallIsNeverHeldByStateArrivingFromTheNetwork()
         {
             _network.IsHost = true;
