@@ -37,7 +37,7 @@ namespace PingPong.Tests
             typeof(PingPongBall).GetMethod("Awake", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(ball, null);
             _network = new FakeNetwork();
             _joins = 0;
-            _replicator.HostMatchJoined += () => _joins++;
+            _replicator.HostMatchStarted += () => _joins++;
         }
 
         [TearDown]

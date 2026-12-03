@@ -15,6 +15,7 @@ namespace PingPong.Platform.Network
         const string StrikeMessage = "pp.strike";
         const string ReadyMessage = "pp.ready";
         const string PoseMessage = "pp.pose";
+        const string RematchMessage = "pp.rematch";
         const int MostPeers = 2;
 
         [SerializeField] ushort _port = 7777;
@@ -36,6 +37,7 @@ namespace PingPong.Platform.Network
         public event Action PeerConnected;
         public event Action PeerReady;
         public event Action Disconnected;
+        public event Action<int> RematchRequested;
         public event Action<MatchSnapshot, BallState> StateReceived;
         public event Action<StrikeCommand> StrikeReceived;
         public event Action<PlayerPose> PoseReceived;
@@ -141,6 +143,7 @@ namespace PingPong.Platform.Network
             _manager.CustomMessagingManager.RegisterNamedMessageHandler(StrikeMessage, OnStrikeMessage);
             _manager.CustomMessagingManager.RegisterNamedMessageHandler(ReadyMessage, OnReadyMessage);
             _manager.CustomMessagingManager.RegisterNamedMessageHandler(PoseMessage, OnPoseMessage);
+            _manager.CustomMessagingManager.RegisterNamedMessageHandler(RematchMessage, OnRematchMessage);
         }
 
         void OnClientConnected(ulong clientId)
@@ -174,6 +177,18 @@ namespace PingPong.Platform.Network
         {
             PeerIsReady = true;
             PeerReady?.Invoke();
+        }
+
+        public void RequestRematch(int finishedMatchNumber)
+        {
+            if (IsHost || !IsConnected) return;
+            SendToTheOtherPlayer(RematchMessage, NetworkWire.EncodeMatchNumber(finishedMatchNumber), NetworkDelivery.Reliable);
+        }
+
+        void OnRematchMessage(ulong sender, FastBufferReader payload)
+        {
+            payload.ReadValueSafe(out byte[] bytes);
+            RematchRequested?.Invoke(NetworkWire.DecodeMatchNumber(bytes));
         }
 
         void OnPoseMessage(ulong sender, FastBufferReader payload)

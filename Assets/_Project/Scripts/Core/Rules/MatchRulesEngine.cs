@@ -43,8 +43,10 @@ namespace PingPong.Core
         {
             if (!firstServer.IsPlayer()) throw new ArgumentException("A player must serve first.", nameof(firstServer));
             int tick = _s.Tick;
+            int matchNumber = _s.MatchNumber + 1;
             _s = MatchSnapshot.Idle;
             _s.Tick = tick;
+            _s.MatchNumber = matchNumber;
             _s.Server = firstServer;
             BeginServe();
         }

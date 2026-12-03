@@ -21,10 +21,10 @@ namespace PingPong.Gameplay
         float _followBallAfter;
         bool _baselineReceived;
         bool _viewsFromTheOtherEnd;
-        bool _hostMatchSeen;
+        int? _announcedMatch;
         FollowedBall _followed;
 
-        public event Action HostMatchJoined;
+        public event Action HostMatchStarted;
 
         void OnValidate() => Validation.Require(_match, "the Match Controller", this);
 
@@ -37,7 +37,7 @@ namespace PingPong.Gameplay
             _remoteSide = localSide.Opponent();
             _baselineReceived = false;
             _viewsFromTheOtherEnd = CourtMirror.SeesTheOtherEnd(network);
-            _hostMatchSeen = false;
+            _announcedMatch = null;
             _match.IsAuthority = network.IsHost;
             _followed = new FollowedBall(_match.Ball.Model, _maxBallPrediction, _ballCorrectionSharpness, _ballSnapDistance, _ballRestSpeed);
             if (!network.IsHost) _network.StateReceived += OnStateReceived;
@@ -112,9 +112,15 @@ namespace PingPong.Gameplay
                 _match.Ball.Follow(_followed.Shown);
             }
 
-            if (_hostMatchSeen || snapshot.Phase == MatchPhase.FreePlay) return;
-            _hostMatchSeen = true;
-            HostMatchJoined?.Invoke();
+            AnnounceNewHostMatch();
+        }
+
+        void AnnounceNewHostMatch()
+        {
+            MatchSnapshot accepted = _match.Snapshot;
+            if (accepted.Phase == MatchPhase.FreePlay || accepted.MatchNumber == _announcedMatch) return;
+            _announcedMatch = accepted.MatchNumber;
+            HostMatchStarted?.Invoke();
         }
 
         void OnStrikeReceived(StrikeCommand strike)

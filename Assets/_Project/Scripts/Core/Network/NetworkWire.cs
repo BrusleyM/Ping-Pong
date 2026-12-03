@@ -1,3 +1,4 @@
+using System;
 using System.IO;
 using UnityEngine;
 
@@ -10,6 +11,7 @@ namespace PingPong.Core
             using var stream = new MemoryStream();
             using var w = new BinaryWriter(stream);
             w.Write(s.Tick);
+            w.Write(s.MatchNumber);
             w.Write((byte)s.Phase);
             w.Write((sbyte)s.Server);
             w.Write((sbyte)s.LastHitter);
@@ -38,6 +40,7 @@ namespace PingPong.Core
             s = new MatchSnapshot
             {
                 Tick = r.ReadInt32(),
+                MatchNumber = r.ReadInt32(),
                 Phase = (MatchPhase)r.ReadByte(),
                 Server = (Side)r.ReadSByte(),
                 LastHitter = (Side)r.ReadSByte(),
@@ -57,6 +60,10 @@ namespace PingPong.Core
             };
             ball = new BallState(ReadVector(r), ReadVector(r));
         }
+
+        public static byte[] EncodeMatchNumber(int matchNumber) => BitConverter.GetBytes(matchNumber);
+
+        public static int DecodeMatchNumber(byte[] bytes) => BitConverter.ToInt32(bytes, 0);
 
         public static byte[] Encode(StrikeCommand strike)
         {

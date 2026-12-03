@@ -9,9 +9,6 @@ namespace PingPong.Presentation
 {
     public sealed class PauseMenuPresenter : MonoBehaviour
     {
-        private const string ConnectionLostTitle = "Connection lost";
-        private const string ConnectionLostDetail = "Match ended";
-
         [SerializeField] private GameModeController _modes;
         [SerializeField] private MenuScreenSwitcher _switcher;
         [SerializeField] private GameObject _root;
@@ -22,6 +19,7 @@ namespace PingPong.Presentation
         [SerializeField] private TMP_Text _passthroughState;
         [SerializeField] private PopButton _quitToMenu;
         [SerializeField] private PopButton _playAgain;
+        [SerializeField] private TMP_Text _playAgainLabel;
         [SerializeField] private PopButton _changeDifficulty;
         [SerializeField] private PopButton _mainMenu;
         [SerializeField] private TMP_Text _resultTitle;
@@ -102,12 +100,18 @@ namespace PingPong.Presentation
 
         public void Close()
         {
+            _confirm.CloseNow();
             _root.SetActive(false);
         }
 
         private void OnMatchStarted()
         {
             CancelGameOverOpen();
+            if (_resultIsIn || _waitingForNewGame)
+            {
+                Close();
+            }
+
             _resultIsIn = false;
             _waitingForNewGame = false;
         }
@@ -116,6 +120,7 @@ namespace PingPong.Presentation
         {
             CancelGameOverOpen();
             WriteMatchResult();
+            OfferAfterMatch(MenuText.PlayAgain, _modes.Mode == GameMode.Solo);
             _gameOverOpen = StartCoroutine(OpenAfterGameOver());
         }
 
@@ -124,17 +129,24 @@ namespace PingPong.Presentation
             CancelGameOverOpen();
             if (!_resultIsIn)
             {
-                _resultTitle.text = ConnectionLostTitle;
-                _resultScore.text = ConnectionLostDetail;
+                _resultTitle.text = MenuText.FriendDisconnected;
+                _resultScore.text = MenuText.MatchEnded;
             }
 
-            if (_confirm.IsOpen)
-            {
-                _confirm.Close();
-            }
-
+            OfferAfterMatch(MenuText.PlayTheComputer, false);
+            _confirm.CloseNow();
             _waitingForNewGame = true;
             Open(MenuScreen.GameOver);
+        }
+
+        private void OfferAfterMatch(string playText, bool canChangeDifficulty)
+        {
+            if (_playAgainLabel != null)
+            {
+                _playAgainLabel.text = playText;
+            }
+
+            _changeDifficulty.gameObject.SetActive(canChangeDifficulty);
         }
 
         private void WriteMatchResult()

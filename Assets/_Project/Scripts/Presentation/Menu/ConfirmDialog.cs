@@ -38,6 +38,12 @@ namespace PingPong.Presentation
             _panel.Hide();
         }
 
+        public void CloseNow()
+        {
+            _onConfirm = null;
+            _panel.HideNow();
+        }
+
         private void OnConfirmed()
         {
             var action = _onConfirm;
