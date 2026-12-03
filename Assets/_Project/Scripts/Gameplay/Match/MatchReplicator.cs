@@ -10,6 +10,10 @@ namespace PingPong.Gameplay
         [SerializeField] float _ballSendInterval = 1f / 30f;
         [SerializeField] float _ballFollowPauseAfterStrike = 0.15f;
         [SerializeField] float _maxStrikeSpeed = 30f;
+        [SerializeField] float _maxBallPrediction = 0.1f;
+        [SerializeField] float _ballCorrectionSharpness = 20f;
+        [SerializeField] float _ballSnapDistance = 0.4f;
+        [SerializeField] float _ballRestSpeed = 0.05f;
 
         INetworkMatch _network;
         Side _remoteSide;
@@ -18,6 +22,7 @@ namespace PingPong.Gameplay
         bool _baselineReceived;
         bool _viewsFromTheOtherEnd;
         bool _hostMatchSeen;
+        FollowedBall _followed;
 
         public event Action HostMatchJoined;
 
@@ -34,12 +39,13 @@ namespace PingPong.Gameplay
             _viewsFromTheOtherEnd = CourtMirror.SeesTheOtherEnd(network);
             _hostMatchSeen = false;
             _match.IsAuthority = network.IsHost;
+            _followed = new FollowedBall(_match.Ball.Model, _maxBallPrediction, _ballCorrectionSharpness, _ballSnapDistance, _ballRestSpeed);
             if (!network.IsHost) _network.StateReceived += OnStateReceived;
             _network.StrikeReceived += OnStrikeReceived;
             _network.PeerConnected += PublishNow;
             _match.StrikeForwarded += OnStrikeForwarded;
             _match.Changed += PublishNow;
-            enabled = network.IsHost;
+            enabled = true;
         }
 
         public void Detach()
@@ -52,16 +58,33 @@ namespace PingPong.Gameplay
             _match.Changed -= PublishNow;
             _network = null;
             enabled = false;
+            _followed.Stop();
             _match.Ball.StopFollowing();
             _match.IsAuthority = true;
         }
 
         void OnDestroy() => Detach();
 
-        void Update()
+        void Update() => Tick(Time.deltaTime);
+
+        public void Tick(float deltaTime)
         {
-            _sinceBallSent += Time.deltaTime;
+            if (_network == null) return;
+            if (!_network.IsHost)
+            {
+                AdvanceFollowedBall(deltaTime);
+                return;
+            }
+
+            _sinceBallSent += deltaTime;
             if (_sinceBallSent >= _ballSendInterval) PublishNow();
+        }
+
+        void AdvanceFollowedBall(float deltaTime)
+        {
+            if (!_followed.IsFollowing) return;
+            _followed.Advance(_match.Table.Frame, deltaTime);
+            _match.Ball.Follow(_followed.Shown);
         }
 
         void PublishNow()
@@ -79,10 +102,16 @@ namespace PingPong.Gameplay
                 ball = CourtMirror.Mirror(ball, _match.Table.Frame);
             }
 
+            Vector3 shownAt = _match.Ball.Body.position;
             if (_baselineReceived) _match.ApplySnapshot(snapshot);
             else _match.RebaseSnapshot(snapshot);
             _baselineReceived = true;
-            if (Time.time >= _followBallAfter) _match.Ball.Follow(ball);
+            if (Time.time >= _followBallAfter)
+            {
+                _followed.Receive(ball, shownAt);
+                _match.Ball.Follow(_followed.Shown);
+            }
+
             if (_hostMatchSeen || snapshot.Phase == MatchPhase.FreePlay) return;
             _hostMatchSeen = true;
             HostMatchJoined?.Invoke();
@@ -97,6 +126,7 @@ namespace PingPong.Gameplay
         void OnStrikeForwarded(StrikeCommand strike)
         {
             _followBallAfter = Time.time + _ballFollowPauseAfterStrike;
+            _followed.Stop();
             if (_network == null || !_network.IsConnected) return;
             _network.SendStrike(_viewsFromTheOtherEnd ? CourtMirror.Mirror(strike, _match.Table.Frame) : strike);
         }
