@@ -9,7 +9,6 @@
         "PingPong.Presentation",
         "Unity.TextMeshPro",
         "Oculus.VR",
-        "Meta.XR.BuildingBlocks",
         "Oculus.VR.Editor",
         "UnityEngine.UI",
         "Oculus.Interaction",
