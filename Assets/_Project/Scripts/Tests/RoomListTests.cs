@@ -6,7 +6,7 @@ namespace PingPong.Tests
 {
     public class RoomListTests
     {
-        static RoomAnnouncement Room(string name, string address = "192.168.1.5", ushort port = 7777) => new RoomAnnouncement(name, address, port);
+        static RoomAnnouncement Room(string name, string address = "192.168.1.5", ushort port = 7777) => new RoomAnnouncement(name, address, port, "1.0");
 
         [Test]
         public void ANewRoomIsAddedAndReportedAsAChange()
@@ -64,7 +64,7 @@ namespace PingPong.Tests
         [Test]
         public void AnAnnouncementSurvivesTheWireWithTheSendersAddress()
         {
-            byte[] bytes = RoomWire.Encode("Room 4821", 7777);
+            byte[] bytes = RoomWire.Encode("Room 4821", 7777, "1.0");
 
             Assert.That(RoomWire.TryDecode(bytes, "192.168.1.57", out RoomAnnouncement room), Is.True);
             Assert.That(room, Is.EqualTo(Room("Room 4821", "192.168.1.57", 7777)));
@@ -76,15 +76,42 @@ namespace PingPong.Tests
         [TestCase("PPM1\nRoom\n0")]
         [TestCase("PPM1\nRoom\nnot a port")]
         [TestCase("XXXX\nRoom\n7777")]
+        [TestCase("PPM1\nRoom\n7777\n0.0.1\nextra")]
         public void MalformedAnnouncementsAreRejected(string text)
         {
             Assert.That(RoomWire.TryDecode(Encoding.UTF8.GetBytes(text), "192.168.1.57", out _), Is.False);
         }
 
         [Test]
+        public void ARoomSaysWhichBuildIsHostingIt()
+        {
+            RoomWire.TryDecode(RoomWire.Encode("Room 1", 7777, "0.0.52"), "10.0.0.2", out RoomAnnouncement room);
+
+            Assert.That(room.Build, Is.EqualTo("0.0.52"));
+        }
+
+        [Test]
+        public void ARoomFromBeforeBuildsWereAnnouncedIsHeardWithNoBuild()
+        {
+            bool heard = RoomWire.TryDecode(Encoding.UTF8.GetBytes("PPM1\nRoom 1\n7777"), "10.0.0.2", out RoomAnnouncement room);
+
+            Assert.That(heard, Is.True);
+            Assert.That(room.Build, Is.Empty);
+        }
+
+        [Test]
+        public void TheHostAdmitsOnlyAHeadsetOnItsOwnBuild()
+        {
+            Assert.That(BuildGate.Admits("0.0.52", BuildGate.Pass("0.0.52")), Is.True);
+            Assert.That(BuildGate.Admits("0.0.52", BuildGate.Pass("0.0.51")), Is.False);
+            Assert.That(BuildGate.Admits("0.0.52", new byte[0]), Is.False);
+            Assert.That(BuildGate.Admits("0.0.52", null), Is.False);
+        }
+
+        [Test]
         public void ALongRoomNameIsCutToTheLimit()
         {
-            byte[] bytes = RoomWire.Encode(new string('x', 80), 7777);
+            byte[] bytes = RoomWire.Encode(new string('x', 80), 7777, "1.0");
 
             RoomWire.TryDecode(bytes, "10.0.0.2", out RoomAnnouncement room);
 

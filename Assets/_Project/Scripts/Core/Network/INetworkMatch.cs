@@ -9,6 +9,7 @@ namespace PingPong.Core
         bool IsConnected { get; }
         bool PeerIsReady { get; }
         string RoomName { get; }
+        string Build { get; }
         IReadOnlyList<RoomAnnouncement> Rooms { get; }
 
         bool StartHost();

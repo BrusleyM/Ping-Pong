@@ -12,6 +12,7 @@ namespace PingPong.Presentation
         public const string FriendDisconnected = "Friend disconnected";
         public const string MatchOver = "MATCH OVER";
         public const string WaitingForAPlayer = "Waiting for a player";
+        public const string DifferentVersions = "Different game versions";
         public const string ReplayTutorial = "Replay tutorial";
         public const string Close = "Close";
         public const string Hint = "Menu button opens and closes this menu";
@@ -25,6 +26,11 @@ namespace PingPong.Presentation
         public static string FriendDisconnectedHeading => FriendDisconnected.ToUpperInvariant();
 
         public static string WaitingHeading(string room) => $"{WaitingForAPlayer} - {room}".ToUpperInvariant();
+
+        public static string RoomLabel(string room, bool sameBuild) => sameBuild ? room : $"{room} - other version";
+
+        public static string UpdateBothHeadsets(string mine, string theirs) =>
+            $"update both headsets (yours {mine}, theirs {(theirs.Length > 0 ? theirs : "older")})";
 
         public static string OnlineButton(bool available) => available ? Online : OnlineUnavailable;
     }
