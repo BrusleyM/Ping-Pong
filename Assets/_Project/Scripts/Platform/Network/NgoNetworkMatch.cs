@@ -17,6 +17,7 @@ namespace PingPong.Platform.Network
         const string PoseMessage = "pp.pose";
         const string RematchMessage = "pp.rematch";
         const int MostPeers = 2;
+        const float ReopenRetryDelay = 1f;
 
         [SerializeField] ushort _port = 7777;
 
@@ -25,6 +26,9 @@ namespace PingPong.Platform.Network
         NetworkManager _manager;
         UnityTransport _transport;
         bool _leaving;
+        ulong? _guest;
+        string _reopeningAs;
+        float _nextReopenAttempt;
 
         public bool IsHost => _manager != null && _manager.IsHost;
         public bool IsConnected => _manager != null && _manager.IsListening && (_manager.IsHost ? _manager.ConnectedClientsIds.Count >= MostPeers : _manager.IsConnectedClient);
@@ -42,14 +46,21 @@ namespace PingPong.Platform.Network
         public event Action<StrikeCommand> StrikeReceived;
         public event Action<PlayerPose> PoseReceived;
 
-        public bool StartHost()
+        public bool StartHost() => StartHostAs(NewRoomName());
+
+        public void ReopenRoom()
         {
-            if (!PrepareSession("0.0.0.0", "0.0.0.0")) return false;
-            if (!_manager.StartHost()) return false;
-            RegisterHandlers();
-            RoomName = $"Room {UnityEngine.Random.Range(1000, 10000)}";
-            _discovery.StartAnnouncing(RoomName, _port);
-            return true;
+            PeerIsReady = false;
+            string name = RoomName ?? NewRoomName();
+            if (_manager != null && _manager.IsHost && !_manager.ShutdownInProgress)
+            {
+                Announce(name);
+                return;
+            }
+
+            Disconnect(discardQueuedMessages: true);
+            RoomName = _reopeningAs = name;
+            _nextReopenAttempt = 0f;
         }
 
         public bool StartClient(string address)
@@ -57,6 +68,7 @@ namespace PingPong.Platform.Network
             if (!PrepareSession(address, null)) return false;
             if (!_manager.StartClient()) return false;
             RegisterHandlers();
+            RoomName = NameOfTheRoomAt(address);
             return true;
         }
 
@@ -66,16 +78,61 @@ namespace PingPong.Platform.Network
 
         void Awake() => _discovery.RoomsChanged += () => RoomsChanged?.Invoke();
 
-        void Update() => _discovery.Tick(Time.unscaledTime);
+        void Update()
+        {
+            _discovery.Tick(Time.unscaledTime);
+            FinishReopening();
+        }
 
-        public void Disconnect()
+        bool StartHostAs(string name)
+        {
+            if (!PrepareSession("0.0.0.0", "0.0.0.0")) return false;
+            if (!_manager.StartHost()) return false;
+            RegisterHandlers();
+            Announce(name);
+            return true;
+        }
+
+        void Announce(string name)
+        {
+            RoomName = name;
+            _discovery.StartAnnouncing(name, _port);
+        }
+
+        void FinishReopening()
+        {
+            if (_reopeningAs == null || Time.unscaledTime < _nextReopenAttempt) return;
+            if (_manager != null && (_manager.IsListening || _manager.ShutdownInProgress)) return;
+            string name = _reopeningAs;
+            if (StartHostAs(name)) return;
+            RoomName = _reopeningAs = name;
+            _nextReopenAttempt = Time.unscaledTime + ReopenRetryDelay;
+        }
+
+        static string NewRoomName() => $"Room {UnityEngine.Random.Range(1000, 10000)}";
+
+        string NameOfTheRoomAt(string address)
+        {
+            foreach (RoomAnnouncement room in _discovery.Rooms)
+            {
+                if (room.Address == address) return room.Name;
+            }
+
+            return null;
+        }
+
+        public void Disconnect() => Disconnect(discardQueuedMessages: false);
+
+        void Disconnect(bool discardQueuedMessages)
         {
             _discovery.StopAnnouncing();
             RoomName = null;
+            _reopeningAs = null;
+            _guest = null;
             if (_manager == null || !_manager.IsListening) return;
             _leaving = true;
             PeerIsReady = false;
-            _manager.Shutdown();
+            _manager.Shutdown(discardQueuedMessages);
         }
 
         public void PublishState(MatchSnapshot snapshot, BallState ball)
@@ -149,6 +206,7 @@ namespace PingPong.Platform.Network
         void OnClientConnected(ulong clientId)
         {
             if (_manager.IsHost && clientId == NetworkManager.ServerClientId) return;
+            if (_manager.IsHost) _guest = clientId;
             _discovery.StopAnnouncing();
             PeerConnected?.Invoke();
         }
@@ -156,7 +214,12 @@ namespace PingPong.Platform.Network
         void OnClientDisconnected(ulong clientId)
         {
             if (_leaving) return;
-            if (_manager.IsHost && clientId == NetworkManager.ServerClientId) return;
+            if (_manager.IsHost)
+            {
+                if (clientId != _guest) return;
+                _guest = null;
+            }
+
             Disconnected?.Invoke();
         }
 
