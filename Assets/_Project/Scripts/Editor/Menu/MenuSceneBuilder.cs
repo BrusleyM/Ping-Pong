@@ -117,7 +117,6 @@ namespace PingPong.EditorTools
             var difficulty = canvas.GetComponentInChildren<DifficultyScreenPresenter>(true);
             SetSeam(difficulty, "_loader", loader);
             WifiLobbyBuilder.AddTo(canvas);
-            ColocationTestBuilder.AddTo(canvas);
 
             Selection.activeObject = flow;
             stage.name = "PreviewStage";

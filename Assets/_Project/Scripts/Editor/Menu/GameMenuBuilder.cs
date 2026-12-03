@@ -121,7 +121,7 @@ namespace PingPong.EditorTools
             Label(t, "Title", "Paused", 90f, true, Color.white, new Vector2(0f, 255f), new Vector2(1100f, 110f));
             var resume = Button(t, "Resume", "Resume", "ui_button_primary", new Vector2(0f, 110f), new Vector2(560f, 120f), 60f, Color.white);
             var restart = Button(t, "Restart", "Restart", "ui_button_secondary", new Vector2(0f, -25f), new Vector2(460f, 100f), 48f, Color.white);
-            var passthrough = Button(t, "Passthrough", "Passthrough: OFF", "ui_button_secondary", new Vector2(0f, -140f), new Vector2(560f, 100f), 44f, Color.white);
+            var passthrough = Button(t, "Passthrough", "Passthrough: OFF", "ui_button_secondary", new Vector2(-205f, -140f), new Vector2(390f, 100f), 38f, Color.white);
             var settings = Button(t, "Settings", "Settings", "ui_button_secondary", new Vector2(0f, -255f), new Vector2(460f, 100f), 48f, Color.white);
             var quit = Button(t, "QuitToMenu", "Quit to main menu", "ui_button_tertiary", new Vector2(0f, -350f), new Vector2(380f, 64f), 30f, Color.white);
             panels.Add((MenuScreen.Pause, pause));

@@ -19,6 +19,8 @@ namespace PingPong.EditorTools
         internal const string RedMaterialPath = CharacterRoot + "/Materials/PlayerRed.mat";
         internal const string BlueMaterialPath = CharacterRoot + "/Materials/PlayerBlue.mat";
 
+        private static readonly Color TintableShade = new Color32(0x9E, 0x9E, 0x9E, 0xFF);
+
         internal static UiTheme Theme { get; private set; }
 
         internal static void Build()
@@ -105,7 +107,7 @@ namespace PingPong.EditorTools
             Button("ui_button_dark", t.SurfaceRaised, new Color32(0x1A, 0x0C, 0x39, 0xFF));
             UiSpriteFactory.Create($"{Root}/ui_panel_large.png", new UiSpriteFactory.Style(1472, 772, 48, t.Surface, new Color32(0x5D, 0x37, 0x97, 0xFF), 6, 0, Color.clear, 0f));
             UiSpriteFactory.Create($"{Root}/ui_panel_inner.png", new UiSpriteFactory.Style(256, 256, 36, new Color32(0x24, 0x10, 0x4F, 0xFF), new Color32(0x5D, 0x37, 0x97, 0xFF), 4, 0, Color.clear, 0f));
-            UiSpriteFactory.Create($"{Root}/ui_card_mode.png", new UiSpriteFactory.Style(360, 480, 40, t.Secondary, t.SecondaryDark, 6, 10, t.SecondaryDark, 0.2f));
+            UiSpriteFactory.Create($"{Root}/ui_card_mode.png", new UiSpriteFactory.Style(360, 480, 40, white, TintableShade, 6, 10, TintableShade, 0.2f));
             UiSpriteFactory.Create($"{Root}/ui_text_field.png", new UiSpriteFactory.Style(760, 104, 36, white, new Color32(0xBD, 0xA8, 0xDC, 0xFF), 5, 0, Color.clear, 0f));
             UiSpriteFactory.Create($"{Root}/ui_toast.png", new UiSpriteFactory.Style(480, 96, 32, t.Success, new Color32(0x1F, 0x8F, 0x6A, 0xFF), 5, 8, new Color32(0x1F, 0x8F, 0x6A, 0xFF), 0.2f));
             UiSpriteFactory.Create($"{Root}/ui_round.png", new UiSpriteFactory.Style(128, 128, 64, white, new Color32(0xBD, 0xA8, 0xDC, 0xFF), 5, 0, Color.clear, 0f));
