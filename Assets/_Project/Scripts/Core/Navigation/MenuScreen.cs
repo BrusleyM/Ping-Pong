@@ -12,7 +12,6 @@ namespace PingPong.Core
         GameOver,
         WifiLobby,
         WifiHosting,
-        WifiStatus,
-        ColocationTest
+        WifiStatus
     }
 }
