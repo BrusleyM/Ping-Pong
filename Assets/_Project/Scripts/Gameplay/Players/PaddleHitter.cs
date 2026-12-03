@@ -80,7 +80,23 @@ namespace PingPong.Gameplay
             foreach (var c in GetComponentsInChildren<Collider>(true)) Physics.IgnoreCollision(c, ballCollider, true);
         }
 
-        void OnEnable() { _hasPrev = false; _vSamples = 0; }
+        void OnEnable()
+        {
+            ForgetMotion();
+            if (_match != null) _match.PauseChanged += OnPauseChanged;
+        }
+
+        void OnDisable()
+        {
+            if (_match != null) _match.PauseChanged -= OnPauseChanged;
+        }
+
+        void OnPauseChanged(bool paused)
+        {
+            if (!paused) ForgetMotion();
+        }
+
+        void ForgetMotion() { _hasPrev = false; _vSamples = 0; }
 
         void LateUpdate()
         {

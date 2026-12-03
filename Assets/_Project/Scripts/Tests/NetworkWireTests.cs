@@ -41,6 +41,18 @@ namespace PingPong.Tests
         }
 
         [Test]
+        public void APausedMatchSurvivesTheWire()
+        {
+            var engine = new MatchRulesEngine(MatchRules.Standard);
+            engine.StartMatch(Side.Near);
+            engine.SetPaused(true);
+
+            NetworkWire.Decode(NetworkWire.Encode(engine.State, default), out MatchSnapshot snapshot, out _);
+
+            Assert.That(snapshot.Paused, Is.True);
+        }
+
+        [Test]
         public void AStrikeSurvivesTheWireUnchanged()
         {
             var strike = new StrikeCommand(Side.Far, new Vector3(0.2f, 1f, 1.4f), new Vector3(-1f, 2f, -6f));

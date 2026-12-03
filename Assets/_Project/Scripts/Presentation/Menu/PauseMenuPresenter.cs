@@ -43,7 +43,7 @@ namespace PingPong.Presentation
 
         private void Awake()
         {
-            _resume.Activated += Close;
+            _resume.Activated += Resume;
             _restart.Activated += RestartMatch;
             _playAgain.Activated += RestartMatch;
             _passthrough.Activated += TogglePassthrough;
@@ -64,6 +64,7 @@ namespace PingPong.Presentation
             _modes.GameEnded += OnGameEnded;
             _modes.OnlineEnded += OnOnlineEnded;
             _modes.MatchStarted += OnMatchStarted;
+            _modes.PauseChanged += OnPauseChanged;
         }
 
         private void OnDisable()
@@ -72,6 +73,7 @@ namespace PingPong.Presentation
             _modes.GameEnded -= OnGameEnded;
             _modes.OnlineEnded -= OnOnlineEnded;
             _modes.MatchStarted -= OnMatchStarted;
+            _modes.PauseChanged -= OnPauseChanged;
         }
 
         public void Toggle()
@@ -84,11 +86,35 @@ namespace PingPong.Presentation
 
             if (IsOpen)
             {
-                Close();
+                Resume();
                 return;
             }
 
             Open(MenuScreen.Pause);
+            _modes.SetPaused(true);
+        }
+
+        public void Resume()
+        {
+            Close();
+            _modes.SetPaused(false);
+        }
+
+        private void OnPauseChanged(bool paused)
+        {
+            if (_resultIsIn || _waitingForNewGame)
+            {
+                return;
+            }
+
+            if (!paused)
+            {
+                Close();
+            }
+            else if (!IsOpen)
+            {
+                Open(MenuScreen.Pause);
+            }
         }
 
         public void Open(MenuScreen screen)
@@ -223,6 +249,7 @@ namespace PingPong.Presentation
             }
 
             _modes.LeaveOnline();
+            _modes.SetPaused(false);
             AppServices.MenuEntry = entry;
             loader.Load(SceneNames.Menu);
         }

@@ -65,6 +65,7 @@ namespace PingPong.Gameplay
         bool _physicalContacts;
         bool _serveHeld;
         bool _starting;
+        bool _announcedPause;
         ServeOpening _serve;
         PaddleContactJudge _judge = new PaddleContactJudge(0.12f);
 
@@ -81,6 +82,20 @@ namespace PingPong.Gameplay
         public event Action<StrikeCommand> StrikeForwarded;
 
         public bool IsServeOpen => _serve.IsOpen;
+        public bool IsPaused => Engine.State.Paused;
+        public event Action<bool> PauseChanged;
+
+        public void SetPaused(bool paused)
+        {
+            if (IsAuthority) Engine.SetPaused(paused);
+        }
+
+        void AnnouncePause()
+        {
+            if (IsPaused == _announcedPause) return;
+            _announcedPause = IsPaused;
+            PauseChanged?.Invoke(_announcedPause);
+        }
 
         MatchRulesEngine Engine => _engine ??= CreateEngine();
         MatchPacing Pacing => _profile.Pacing;
@@ -88,7 +103,7 @@ namespace PingPong.Gameplay
         MatchRulesEngine CreateEngine()
         {
             var engine = new MatchRulesEngine(_profile.Rules);
-            engine.Changed += () => { SyncWatching(); Changed?.Invoke(); AnnounceServe(); };
+            engine.Changed += () => { SyncWatching(); AnnouncePause(); Changed?.Invoke(); AnnounceServe(); };
             engine.PointAwarded += OnPointAwarded;
             engine.GameWon += w => GameWon?.Invoke(w);
             engine.Let += OnLet;
@@ -177,7 +192,7 @@ namespace PingPong.Gameplay
         /// </summary>
         public bool Strike(Side player, Vector3 from, Vector3 velocity)
         {
-            if (IsAuthority && !CanHit(player)) return false;
+            if (IsPaused || (IsAuthority && !CanHit(player))) return false;
             _ball.Launch(from, velocity);
             LastHitTime = Time.time;
             HitCount++;
@@ -195,7 +210,7 @@ namespace PingPong.Gameplay
         {
             // Touches the rules do not care about (point over, game over, the receiver touching the held serve ball) neither
             // count nor use up the swing's grace.
-            if (!IsAuthority || Phase.HoldsServe(ServeHeld) || !Phase.ContactMatters(Server, player) || !_judge.ShouldCount(player, Time.time)) return;
+            if (!IsAuthority || IsPaused || Phase.HoldsServe(ServeHeld) || !Phase.ContactMatters(Server, player) || !_judge.ShouldCount(player, Time.time)) return;
             LastHitTime = Time.time;
             HitCount++;
             PaddleHit?.Invoke(player);

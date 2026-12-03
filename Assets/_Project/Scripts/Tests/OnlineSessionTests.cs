@@ -33,6 +33,7 @@ namespace PingPong.Tests
             Wire(_match.Ball, "_table", table);
             typeof(PingPongBall).GetMethod("Awake", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(_match.Ball, null);
             _modes = matchObject.GetComponent<GameModeController>();
+            typeof(GameModeController).GetMethod("OnEnable", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(_modes, null);
             _previousNetwork = AppServices.Network;
             _network = new FakeNetwork();
             AppServices.Network = _network;
@@ -43,7 +44,7 @@ namespace PingPong.Tests
         [TearDown]
         public void LeaveAndDestroyEverything()
         {
-            _modes.LeaveOnline();
+            typeof(GameModeController).GetMethod("OnDisable", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(_modes, null);
             AppServices.Network = _previousNetwork;
             foreach (var created in _created) Object.DestroyImmediate(created);
             _created.Clear();
@@ -219,6 +220,116 @@ namespace PingPong.Tests
             Assert.That(_modes.IsWaitingForAFriend, Is.False);
         }
 
+        [Test]
+        public void PausingASoloMatchStopsGameTimeAndResumingStartsIt()
+        {
+            _modes.StartSolo(0);
+
+            _modes.SetPaused(true);
+            float whilePaused = Time.timeScale;
+            _modes.SetPaused(false);
+
+            Assert.That(whilePaused, Is.Zero);
+            Assert.That(Time.timeScale, Is.EqualTo(1f));
+        }
+
+        [Test]
+        public void NobodyCanHitTheBallWhileTheMatchIsPaused()
+        {
+            _modes.StartSolo(0);
+            _modes.SetPaused(true);
+
+            bool struck = _match.Strike(_match.Server, Vector3.up, Vector3.forward);
+
+            Assert.That(struck, Is.False);
+        }
+
+        [Test]
+        public void TheHostPausesWhenTheJoiningPlayerAsksAndEitherOfThemCanResume()
+        {
+            HostAGameWithAPointPlayed();
+
+            _network.ReceivePauseRequest(true);
+            bool pausedByTheFriend = _modes.IsPaused;
+            _modes.SetPaused(false);
+
+            Assert.That(pausedByTheFriend, Is.True);
+            Assert.That(_modes.IsPaused, Is.False);
+        }
+
+        [Test]
+        public void TheJoiningPlayerAsksTheHostInsteadOfPausingAlone()
+        {
+            _modes.ContinueOnline(OnlineRole.Client);
+            Receive(MatchPhase.Rally, 1, 1);
+
+            _modes.SetPaused(true);
+
+            Assert.That(_network.PauseRequestsSent, Is.EqualTo(new[] { true }));
+            Assert.That(_modes.IsPaused, Is.False);
+        }
+
+        [Test]
+        public void TheJoiningPlayerFreezesAndResumesWhenTheHostSaysSo()
+        {
+            _modes.ContinueOnline(OnlineRole.Client);
+            Receive(MatchPhase.Rally, 1, 1);
+
+            Receive(MatchPhase.Rally, 1, 2, paused: true);
+            float whilePaused = Time.timeScale;
+            Receive(MatchPhase.Rally, 1, 3);
+
+            Assert.That(whilePaused, Is.Zero);
+            Assert.That(Time.timeScale, Is.EqualTo(1f));
+        }
+
+        [Test]
+        public void LosingTheFriendWhilePausedStartsGameTimeAgain()
+        {
+            HostAGameWithAPointPlayed();
+            _modes.SetPaused(true);
+            Assert.That(Time.timeScale, Is.Zero);
+
+            _network.Drop();
+
+            Assert.That(Time.timeScale, Is.EqualTo(1f));
+            Assert.That(_modes.IsPaused, Is.False);
+        }
+
+        [Test]
+        public void LosingTheHostWhileFrozenStartsGameTimeAgain()
+        {
+            _modes.ContinueOnline(OnlineRole.Client);
+            Receive(MatchPhase.Rally, 1, 1);
+            Receive(MatchPhase.Rally, 1, 2, paused: true);
+            Assert.That(Time.timeScale, Is.Zero);
+
+            _network.Drop();
+
+            Assert.That(Time.timeScale, Is.EqualTo(1f));
+        }
+
+        [Test]
+        public void StartingANewMatchEndsThePause()
+        {
+            _modes.StartSolo(0);
+            _modes.SetPaused(true);
+            Assert.That(Time.timeScale, Is.Zero);
+
+            _modes.Restart();
+
+            Assert.That(_modes.IsPaused, Is.False);
+            Assert.That(Time.timeScale, Is.EqualTo(1f));
+        }
+
+        [Test]
+        public void ThereIsNothingToPauseBeforeAMatchStarts()
+        {
+            _modes.SetPaused(true);
+
+            Assert.That(_modes.IsPaused, Is.False);
+        }
+
         void HostAGameWithAPointPlayed()
         {
             _network.IsHost = true;
@@ -231,10 +342,11 @@ namespace PingPong.Tests
             _match.ApplySnapshot(snapshot);
         }
 
-        void Receive(MatchPhase phase, int matchNumber, int tick)
+        void Receive(MatchPhase phase, int matchNumber, int tick, bool paused = false)
         {
             var snapshot = MatchSnapshot.Idle;
             snapshot.MatchNumber = matchNumber;
+            snapshot.Paused = paused;
             snapshot.Phase = phase;
             snapshot.Server = Side.Near;
             snapshot.Tick = tick;

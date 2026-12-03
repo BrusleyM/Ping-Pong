@@ -41,6 +41,8 @@ namespace PingPong.Gameplay
         public event Action Changed;
 
         public event Action OnlineEnded;
+        public event Action<bool> PauseChanged;
+        public bool IsPaused => _match.IsPaused;
 
         /// <summary>Raised when the player presses the menu button.</summary>
         public event Action MenuRequested;
@@ -62,6 +64,7 @@ namespace PingPong.Gameplay
         {
             if (_ai != null) _ai.LevelChanged += OnLevelChanged;
             _match.GameWon += OnGameWon;
+            _match.PauseChanged += ApplyPause;
             if (_commands.Value != null) _commands.Value.MenuPerformed += OnMenuPerformed;
             if (_menuGesture.Value != null) _menuGesture.Value.Performed += OnMenuPerformed;
         }
@@ -71,11 +74,31 @@ namespace PingPong.Gameplay
             LeaveOnline();
             if (_ai != null) _ai.LevelChanged -= OnLevelChanged;
             _match.GameWon -= OnGameWon;
+            _match.PauseChanged -= ApplyPause;
+            FreezeGame(false);
             if (_commands.Value != null) _commands.Value.MenuPerformed -= OnMenuPerformed;
             if (_menuGesture.Value != null) _menuGesture.Value.Performed -= OnMenuPerformed;
         }
 
         void OnMenuPerformed() => MenuRequested?.Invoke();
+
+        public void SetPaused(bool paused)
+        {
+            if (_match.IsAuthority) _match.SetPaused(paused);
+            else AppServices.Network.RequestPause(paused);
+        }
+
+        void ApplyPause(bool paused)
+        {
+            FreezeGame(paused);
+            PauseChanged?.Invoke(paused);
+        }
+
+        static void FreezeGame(bool frozen)
+        {
+            Time.timeScale = frozen ? 0f : 1f;
+            AudioListener.pause = frozen;
+        }
 
         void OnGameWon(Side winner)
         {
@@ -137,6 +160,7 @@ namespace PingPong.Gameplay
             network.Disconnected -= OnNetworkLost;
             network.PeerReady -= StartHostedMatchWhenPeerReady;
             network.RematchRequested -= OnRematchRequested;
+            network.PauseRequested -= OnPauseRequested;
             _replicator.HostMatchStarted -= AnnounceMatchStart;
             _replicator.Detach();
             if (_poses != null) _poses.Detach();
@@ -178,6 +202,7 @@ namespace PingPong.Gameplay
             if (_physicsPaddle != null) _physicsPaddle.enabled = false;
             AppServices.Network.Disconnected += OnNetworkLost;
             AppServices.Network.RematchRequested += OnRematchRequested;
+            AppServices.Network.PauseRequested += OnPauseRequested;
             Changed?.Invoke();
         }
 
@@ -205,6 +230,11 @@ namespace PingPong.Gameplay
             if (Mode == GameMode.Solo) StartSolo(_ai != null ? _ai.Level : 0);
             else if (AppServices.Network.IsHost) RestartHostedMatch();
             else AppServices.Network.RequestRematch(_match.Snapshot.MatchNumber);
+        }
+
+        void OnPauseRequested(bool paused)
+        {
+            if (AppServices.Network.IsHost) _match.SetPaused(paused);
         }
 
         void OnRematchRequested(int finishedMatchNumber)

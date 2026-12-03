@@ -121,6 +121,7 @@ namespace PingPong.Gameplay
 
         void Update()
         {
+            if (_match.IsPaused) return;
             var ball = _match.Ball;
             MatchPhase phase = _match.Phase;
             bool playing = phase is MatchPhase.WaitingForServe or MatchPhase.Rally;

@@ -80,6 +80,7 @@ namespace PingPong.Presentation
 
             if (_aligner.Step == TableAlignmentStep.Aligned)
             {
+                _modes.SetPaused(false);
                 _hiding = StartCoroutine(HideAfterAWhile());
             }
         }
