@@ -17,11 +17,13 @@ namespace PingPong.Core
         void StartSearching();
         void StopSearching();
         void SendReady();
+        void RequestRematch(int finishedMatchNumber);
 
         event Action RoomsChanged;
         event Action PeerConnected;
         event Action PeerReady;
         event Action Disconnected;
+        event Action<int> RematchRequested;
 
         void PublishState(MatchSnapshot snapshot, BallState ball);
         event Action<MatchSnapshot, BallState> StateReceived;

@@ -20,6 +20,10 @@ namespace PingPong.Tests
         public void StartSearching() { }
         public void StopSearching() { }
         public void SendReady() { }
+        public readonly List<int> RematchRequestsSent = new List<int>();
+        public void RequestRematch(int finishedMatchNumber) => RematchRequestsSent.Add(finishedMatchNumber);
+        public event Action<int> RematchRequested;
+        public void ReceiveRematchRequest(int finishedMatchNumber) => RematchRequested?.Invoke(finishedMatchNumber);
         public void PublishState(MatchSnapshot snapshot, BallState ball) { }
         public void SendStrike(StrikeCommand strike) => Sent.Add(strike);
         public void Receive(MatchSnapshot snapshot, BallState ball) => StateReceived?.Invoke(snapshot, ball);
@@ -32,7 +36,8 @@ namespace PingPong.Tests
         public event Action<MatchSnapshot, BallState> StateReceived;
         public event Action RoomsChanged { add { } remove { } }
         public event Action PeerConnected { add { } remove { } }
-        public event Action PeerReady { add { } remove { } }
+        public event Action PeerReady;
+        public void ReceivePeerReady() => PeerReady?.Invoke();
         public event Action Disconnected;
         public void Drop() => Disconnected?.Invoke();
         public event Action<StrikeCommand> StrikeReceived { add { } remove { } }

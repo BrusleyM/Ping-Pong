@@ -112,7 +112,7 @@ namespace PingPong.Gameplay
             if (_poses != null) _poses.Attach(network);
             if (role == OnlineRole.Client)
             {
-                _replicator.HostMatchJoined += AnnounceMatchStart;
+                _replicator.HostMatchStarted += AnnounceMatchStart;
                 network.SendReady();
             }
             else if (network.PeerIsReady) StartHostedMatch();
@@ -126,7 +126,8 @@ namespace PingPong.Gameplay
             INetworkMatch network = AppServices.Network;
             network.Disconnected -= OnNetworkLost;
             network.PeerReady -= StartHostedMatchWhenPeerReady;
-            _replicator.HostMatchJoined -= AnnounceMatchStart;
+            network.RematchRequested -= OnRematchRequested;
+            _replicator.HostMatchStarted -= AnnounceMatchStart;
             _replicator.Detach();
             if (_poses != null) _poses.Detach();
             network.Disconnect();
@@ -142,6 +143,7 @@ namespace PingPong.Gameplay
             _physicsPaddleWasOn = PhysicsHits;
             if (_physicsPaddle != null) _physicsPaddle.enabled = false;
             AppServices.Network.Disconnected += OnNetworkLost;
+            AppServices.Network.RematchRequested += OnRematchRequested;
             Changed?.Invoke();
         }
 
@@ -166,6 +168,18 @@ namespace PingPong.Gameplay
         public void Restart()
         {
             if (Mode == GameMode.Solo) StartSolo(_ai != null ? _ai.Level : 0);
+            else if (AppServices.Network.IsHost) RestartHostedMatch();
+            else AppServices.Network.RequestRematch(_match.Snapshot.MatchNumber);
+        }
+
+        void OnRematchRequested(int finishedMatchNumber)
+        {
+            if (finishedMatchNumber == _match.Snapshot.MatchNumber) RestartHostedMatch();
+        }
+
+        void RestartHostedMatch()
+        {
+            if (AppServices.Network.IsHost && _match.Phase != MatchPhase.FreePlay) StartHostedMatch();
         }
 
         public bool PhysicsHits => _physicsPaddle != null && _physicsPaddle.enabled;
