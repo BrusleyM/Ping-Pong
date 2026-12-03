@@ -10,13 +10,21 @@ namespace PingPong.Tests
 
         public bool IsHost { get; set; }
         public bool IsConnected => true;
-        public bool PeerIsReady => false;
-        public string RoomName => string.Empty;
+        public bool PeerIsReady { get; private set; }
+        public string RoomName => "Room 1234";
         public IReadOnlyList<RoomAnnouncement> Rooms => Array.Empty<RoomAnnouncement>();
 
         public bool StartHost() => false;
         public bool StartClient(string address) => true;
-        public void Disconnect() { }
+        public int Disconnects { get; private set; }
+        public void Disconnect() => Disconnects++;
+        public int RoomsReopened { get; private set; }
+        public void ReopenRoom()
+        {
+            RoomsReopened++;
+            IsHost = true;
+            PeerIsReady = false;
+        }
         public void StartSearching() { }
         public void StopSearching() { }
         public void SendReady() { }
@@ -37,7 +45,11 @@ namespace PingPong.Tests
         public event Action RoomsChanged { add { } remove { } }
         public event Action PeerConnected { add { } remove { } }
         public event Action PeerReady;
-        public void ReceivePeerReady() => PeerReady?.Invoke();
+        public void ReceivePeerReady()
+        {
+            PeerIsReady = true;
+            PeerReady?.Invoke();
+        }
         public event Action Disconnected;
         public void Drop() => Disconnected?.Invoke();
         public event Action<StrikeCommand> StrikeReceived { add { } remove { } }

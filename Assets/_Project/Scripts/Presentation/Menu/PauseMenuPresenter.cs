@@ -22,6 +22,7 @@ namespace PingPong.Presentation
         [SerializeField] private TMP_Text _playAgainLabel;
         [SerializeField] private PopButton _changeDifficulty;
         [SerializeField] private PopButton _mainMenu;
+        [SerializeField] private TMP_Text _resultEyebrow;
         [SerializeField] private TMP_Text _resultTitle;
         [SerializeField] private TMP_Text _resultScore;
         [SerializeField] private ConfirmDialog _confirm;
@@ -120,6 +121,7 @@ namespace PingPong.Presentation
         {
             CancelGameOverOpen();
             WriteMatchResult();
+            Head(MenuText.MatchOver);
             OfferAfterMatch(MenuText.PlayAgain, _modes.Mode == GameMode.Solo);
             _gameOverOpen = StartCoroutine(OpenAfterGameOver());
         }
@@ -127,13 +129,18 @@ namespace PingPong.Presentation
         private void OnOnlineEnded()
         {
             CancelGameOverOpen();
-            if (!_resultIsIn)
+            if (_resultIsIn)
             {
-                _resultTitle.text = MenuText.FriendDisconnected;
-                _resultScore.text = MenuText.MatchEnded;
+                Head(MenuText.WaitingHeading(_modes.OpenRoomName));
+            }
+            else
+            {
+                Head(MenuText.FriendDisconnectedHeading);
+                _resultTitle.text = MenuText.WaitingForAPlayer;
+                _resultScore.text = _modes.OpenRoomName;
             }
 
-            OfferAfterMatch(MenuText.PlayTheComputer, false);
+            OfferAfterMatch(MenuText.PlayTheComputer, true);
             _confirm.CloseNow();
             _waitingForNewGame = true;
             Open(MenuScreen.GameOver);
@@ -147,6 +154,14 @@ namespace PingPong.Presentation
             }
 
             _changeDifficulty.gameObject.SetActive(canChangeDifficulty);
+        }
+
+        private void Head(string heading)
+        {
+            if (_resultEyebrow != null)
+            {
+                _resultEyebrow.text = heading;
+            }
         }
 
         private void WriteMatchResult()
@@ -207,6 +222,7 @@ namespace PingPong.Presentation
                 return;
             }
 
+            _modes.LeaveOnline();
             AppServices.MenuEntry = entry;
             loader.Load(SceneNames.Menu);
         }

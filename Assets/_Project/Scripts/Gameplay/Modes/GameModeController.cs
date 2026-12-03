@@ -30,6 +30,8 @@ namespace PingPong.Gameplay
         public GameMode Mode { get; private set; } = GameMode.Solo;
         public Side LocalPlayer => _localPlayer;
         public Side? LastWinner { get; private set; }
+        public bool IsWaitingForAFriend { get; private set; }
+        public string OpenRoomName => IsWaitingForAFriend ? AppServices.Network.RoomName : null;
         public int ScoreOf(Side side) => _match.Score(side);
         public AIOpponent AI => _ai;
         public bool PassthroughOn => _passthrough.Value != null && _passthrough.Value.IsOn;
@@ -122,7 +124,15 @@ namespace PingPong.Gameplay
 
         public void LeaveOnline()
         {
-            if (!OnlineAvailable || Mode != GameMode.Online) return;
+            if (!OnlineAvailable) return;
+            if (IsWaitingForAFriend) StopWaitingForAFriend();
+            else if (Mode == GameMode.Online) EndOnlineSession();
+            else return;
+            AppServices.Network.Disconnect();
+        }
+
+        void EndOnlineSession()
+        {
             INetworkMatch network = AppServices.Network;
             network.Disconnected -= OnNetworkLost;
             network.PeerReady -= StartHostedMatchWhenPeerReady;
@@ -130,10 +140,34 @@ namespace PingPong.Gameplay
             _replicator.HostMatchStarted -= AnnounceMatchStart;
             _replicator.Detach();
             if (_poses != null) _poses.Detach();
-            network.Disconnect();
             Mode = GameMode.Solo;
             if (_physicsPaddle != null) _physicsPaddle.enabled = _physicsPaddleWasOn;
             Changed?.Invoke();
+        }
+
+        void WaitForAFriend()
+        {
+            INetworkMatch network = AppServices.Network;
+            IsWaitingForAFriend = true;
+            network.PeerReady += WelcomeTheFriend;
+            network.Disconnected += ReopenTheRoom;
+            network.ReopenRoom();
+        }
+
+        void StopWaitingForAFriend()
+        {
+            INetworkMatch network = AppServices.Network;
+            IsWaitingForAFriend = false;
+            network.PeerReady -= WelcomeTheFriend;
+            network.Disconnected -= ReopenTheRoom;
+        }
+
+        void ReopenTheRoom() => AppServices.Network.ReopenRoom();
+
+        void WelcomeTheFriend()
+        {
+            StopWaitingForAFriend();
+            ContinueOnline(OnlineRole.Host);
         }
 
         void EnterOnline()
@@ -150,7 +184,8 @@ namespace PingPong.Gameplay
         void OnNetworkLost()
         {
             _match.StopMatch();
-            LeaveOnline();
+            EndOnlineSession();
+            WaitForAFriend();
             OnlineEnded?.Invoke();
         }
 

@@ -10,7 +10,8 @@ namespace PingPong.Presentation
         public const string PlayAgain = "Play again";
         public const string PlayTheComputer = "Play the computer";
         public const string FriendDisconnected = "Friend disconnected";
-        public const string MatchEnded = "Match ended";
+        public const string MatchOver = "MATCH OVER";
+        public const string WaitingForAPlayer = "Waiting for a player";
         public const string ReplayTutorial = "Replay tutorial";
         public const string Close = "Close";
         public const string Hint = "Menu button opens and closes this menu";
@@ -20,6 +21,10 @@ namespace PingPong.Presentation
 
         public static string HitMode(bool physics) => physics ? "Hits: Physics" : "Hits: Script";
         public static string Passthrough(bool on) => on ? "Passthrough: On" : "Passthrough: Off";
+
+        public static string FriendDisconnectedHeading => FriendDisconnected.ToUpperInvariant();
+
+        public static string WaitingHeading(string room) => $"{WaitingForAPlayer} - {room}".ToUpperInvariant();
 
         public static string OnlineButton(bool available) => available ? Online : OnlineUnavailable;
     }

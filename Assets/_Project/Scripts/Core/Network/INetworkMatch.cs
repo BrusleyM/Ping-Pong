@@ -14,6 +14,7 @@ namespace PingPong.Core
         bool StartHost();
         bool StartClient(string address);
         void Disconnect();
+        void ReopenRoom();
         void StartSearching();
         void StopSearching();
         void SendReady();

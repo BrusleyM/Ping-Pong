@@ -8,7 +8,7 @@ using UnityEngine;
 
 namespace PingPong.Tests
 {
-    public sealed class OnlineRematchTests
+    public sealed class OnlineSessionTests
     {
         const string MatchPrefab = "Assets/_Project/Prefabs/Match.prefab";
 
@@ -152,6 +152,71 @@ namespace PingPong.Tests
 
             Assert.That(_modes.Mode, Is.EqualTo(GameMode.Solo));
             Assert.That(_match.Phase, Is.EqualTo(MatchPhase.WaitingForServe));
+        }
+
+        [Test]
+        public void WhenTheHostLeavesTheJoiningPlayerReopensTheRoom()
+        {
+            _modes.ContinueOnline(OnlineRole.Client);
+
+            _network.Drop();
+
+            Assert.That(_network.RoomsReopened, Is.EqualTo(1));
+            Assert.That(_modes.OpenRoomName, Is.EqualTo(_network.RoomName));
+        }
+
+        [Test]
+        public void AFriendJoiningTheReopenedRoomStartsAFreshGame()
+        {
+            _modes.ContinueOnline(OnlineRole.Client);
+            _network.Drop();
+            int before = _matchesStarted;
+
+            _network.ReceivePeerReady();
+
+            Assert.That(_modes.Mode, Is.EqualTo(GameMode.Online));
+            Assert.That(_modes.IsWaitingForAFriend, Is.False);
+            Assert.That(_matchesStarted, Is.EqualTo(before + 1));
+            Assert.That(_match.Phase, Is.EqualTo(MatchPhase.WaitingForServe));
+        }
+
+        [Test]
+        public void AVisitorDroppingBeforeTheyAreReadyLeavesTheRoomOpen()
+        {
+            HostAGameWithAPointPlayed();
+            _network.Drop();
+
+            _network.Drop();
+
+            Assert.That(_network.RoomsReopened, Is.EqualTo(2));
+            Assert.That(_modes.IsWaitingForAFriend, Is.True);
+        }
+
+        [Test]
+        public void ChoosingTheComputerWhileWaitingClosesTheRoom()
+        {
+            HostAGameWithAPointPlayed();
+            _network.Drop();
+
+            _modes.Restart();
+            int before = _matchesStarted;
+            _network.ReceivePeerReady();
+
+            Assert.That(_network.Disconnects, Is.EqualTo(1));
+            Assert.That(_modes.Mode, Is.EqualTo(GameMode.Solo));
+            Assert.That(_matchesStarted, Is.EqualTo(before));
+        }
+
+        [Test]
+        public void LeavingForTheMenuWhileWaitingClosesTheRoom()
+        {
+            HostAGameWithAPointPlayed();
+            _network.Drop();
+
+            _modes.LeaveOnline();
+
+            Assert.That(_network.Disconnects, Is.EqualTo(1));
+            Assert.That(_modes.IsWaitingForAFriend, Is.False);
         }
 
         void HostAGameWithAPointPlayed()
