@@ -64,6 +64,19 @@ namespace PingPong.Core
             return new Vector3(v.x * _s.TableFriction, -v.y * _s.TableRestitution, v.z * _s.TableFriction);
         }
 
+        public bool TryBounce(in TableFrame table, ref Vector3 position, ref Vector3 velocity)
+        {
+            Vector3 local = table.ToLocal(position);
+            if (!ReachesSurface(local, velocity)) return false;
+            if (Mathf.Abs(local.x) > table.HalfWidth || Mathf.Abs(local.z) > table.HalfLength) return false;
+            velocity = BounceOffTable(velocity);
+            local.y = _s.Radius;
+            position = table.ToWorld(local);
+            return true;
+        }
+
+        bool ReachesSurface(Vector3 local, Vector3 velocity) => local.y <= _s.Radius && velocity.y < 0f;
+
         /// <summary>
         /// Simulates the ball forward, recording up to bounces.Length table bounces.
         /// Returns the number of bounces; hitNet is set if the ball meets the net (simulation stops there).
@@ -89,12 +102,10 @@ namespace PingPong.Core
                     hitNet = true;
                     return count;
                 }
-                if (l.y <= _s.Radius && vel.y < 0f)
+                if (ReachesSurface(l, vel))
                 {
-                    if (Mathf.Abs(l.x) > table.HalfWidth || Mathf.Abs(l.z) > table.HalfLength) return count;
-                    vel = BounceOffTable(vel);
-                    l.y = _s.Radius;
-                    pos = table.ToWorld(l);
+                    if (!TryBounce(table, ref pos, ref vel)) return count;
+                    l = table.ToLocal(pos);
                     // Position and Velocity describe the same state, the one the flight continues from.
                     bounces[count++] = new BallBounce { Position = pos, Time = t, Side = l.z < 0f ? Side.Near : Side.Far, Velocity = vel };
                 }

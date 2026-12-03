@@ -87,6 +87,18 @@ namespace PingPong.Tests
         }
 
         [Test]
+        public void TheJoiningPlayerSeesTheBallKeepMovingBetweenHostUpdates()
+        {
+            _replicator.Attach(_network, Side.Near);
+            _network.Receive(Serving(Side.Far, 1), new BallState(Frame.PointOnSide(Side.Far, 0f, 1.5f, 0.3f), Frame.Forward * -3f));
+            var received = _match.Ball.transform.position;
+
+            _replicator.Tick(1f / 90f);
+
+            Assert.That(Vector3.Dot(_match.Ball.transform.position - received, Frame.Forward), Is.GreaterThan(0.02f));
+        }
+
+        [Test]
         public void TheHostBallIsNeverHeldByStateArrivingFromTheNetwork()
         {
             _network.IsHost = true;
