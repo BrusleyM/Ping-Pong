@@ -14,6 +14,27 @@ namespace PingPong.Tests
         }
 
         [Test]
+        public void The_first_develop_build_after_a_promotion_bumps_y_and_resets_z()
+        {
+            Assert.That(V.Next(ReleaseKind.Develop, promotedName: "1.2.3"), Is.EqualTo(new ReleaseVersion(1, 3, 0, 209)));
+        }
+
+        [TestCase(null)]
+        [TestCase("")]
+        [TestCase("1.2.2")]
+        [TestCase("1.3.0")]
+        public void A_develop_build_bumps_z_while_its_version_is_not_promoted(string promoted)
+        {
+            Assert.That(V.Next(ReleaseKind.Develop, promotedName: promoted), Is.EqualTo(new ReleaseVersion(1, 2, 4, 209)));
+        }
+
+        [Test]
+        public void A_promotion_does_not_change_how_production_moves_the_version()
+        {
+            Assert.That(V.Next(ReleaseKind.Production, promotedName: "1.2.3"), Is.EqualTo(new ReleaseVersion(2, 0, 0, 209)));
+        }
+
+        [Test]
         public void Staging_BumpsY_AndResetsZ()
         {
             Assert.That(V.Next(ReleaseKind.Staging), Is.EqualTo(new ReleaseVersion(1, 3, 0, 209)));

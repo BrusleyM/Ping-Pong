@@ -21,7 +21,7 @@ Repo BrusleyM/Ping-Pong (public). Default branch `main`, work branch `develop`. 
 
 ## Release pipeline (merged, not yet run for real)
 - Version lives only in ProjectSettings (`bundleVersion`, `AndroidBundleVersionCode`).
-- Editor menu **Build > Develop / Staging / Production / Check Build**. Develop bumps z; Staging bumps y, z=0; Production bumps x, y=z=0; every build bumps the code, above the highest released code (read from annotated `v*` tags, subject `<Kind> build X.Y.Z (CODE)`).
+- Editor menu **Build > Develop / Staging / Production / Check Build**. Develop bumps z (the first build after a BETA promotion bumps y, z=0); Staging bumps y, z=0; Production bumps x, y=z=0; every build bumps the code, above the highest released code (read from annotated `v*` tags, subject `<Kind> build X.Y.Z (CODE)`).
 - CI: a push to **develop or main** whose commit message (or merged PR title) contains `[Develop]`, `[Staging]` or `[Production]` builds, commits the version back (`[skip ci]`), tags `vX.Y.Z`, then uploads to Meta **ALPHA**. Main without a keyword promotes ALPHA to BETA. PRs run a check build. Use merge commits, not squash.
 - Secret `RELEASE_PUSH_TOKEN` is set. **First release is untested:** next `[Develop]` should give 0.0.9 (211); watch it once.
 - A PR check failed once from the runner running out of disk (re-run passed). Optional fix, not applied: move the "Free disk space" step before "Restore Unity Library" in `.github/workflows/main.yml`.
