@@ -44,6 +44,16 @@ namespace PingPong.Tests
         }
 
         [Test]
+        public void TheJoiningPlayerSeesTheHostsOfferToPlayAgainAsTheirFriendsOffer()
+        {
+            var offered = MatchSnapshot.Idle;
+            offered.RematchOfferedBy = Side.Near;
+
+            Assert.That(offered.WithEndsSwapped().RematchOfferedBy, Is.EqualTo(Side.Far));
+            Assert.That(MatchSnapshot.Idle.WithEndsSwapped().RematchOfferedBy, Is.EqualTo(Side.None));
+        }
+
+        [Test]
         public void TheJoiningPlayerSeesThemselfAsTheNearPlayer()
         {
             MatchSnapshot seen = HostSnapshot.WithEndsSwapped();

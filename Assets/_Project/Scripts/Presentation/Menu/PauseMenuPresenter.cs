@@ -80,8 +80,9 @@ namespace PingPong.Presentation
 
         public void Toggle()
         {
-            if (_waitingForNewGame)
+            if (_waitingForNewGame || (_resultIsIn && !IsOpen))
             {
+                CancelGameOverOpen();
                 Open(MenuScreen.GameOver);
                 return;
             }

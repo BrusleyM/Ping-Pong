@@ -55,6 +55,7 @@ namespace PingPong.Core
             swapped.LastHitter = LastHitter.Opponent();
             swapped.Winner = Winner.Opponent();
             swapped.LastPointWinner = LastPointWinner.Opponent();
+            swapped.RematchOfferedBy = RematchOfferedBy.Opponent();
             swapped.ScoreNear = ScoreFar;
             swapped.ScoreFar = ScoreNear;
             swapped.BouncesNear = BouncesFar;
