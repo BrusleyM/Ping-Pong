@@ -2,6 +2,7 @@ name: Unity VR Android Build and Deploy
 
 # Release build: push a commit (or merge a PR whose title) contains [Develop], [Staging] or [Production].
 #   The matching BuildScript method moves the version in ProjectSettings (x.y.z: Develop bumps z,
+#   or bumps y and resets z on the first build after its x.y was promoted to BETA (read from the -beta tags),
 #   Staging bumps y and resets z, Production bumps x and resets y and z; every build bumps the bundle
 #   code), builds, uploads to Meta ALPHA, tags vX.Y.Z, and commits ProjectSettings back to the pushed
 #   branch ([skip ci]). The version is the same file locally and in CI: no second source.
@@ -123,6 +124,9 @@ jobs:
           code=$(git for-each-ref 'refs/tags/v*' --format='%(objecttype) %(contents:subject)' | sed -nE 's/^tag .* \(([0-9]+)\)$/\1/p' | sort -n | tail -1)
           echo "Highest released code: ${code:-none}"
           echo "code=${code:-0}" >> "$GITHUB_OUTPUT"
+          promoted=$(git tag -l 'v*-beta.*' | sed -nE 's/^v([0-9]+\.[0-9]+\.[0-9]+)(\+[0-9]+)?-beta\..*/\1/p' | sort -V | tail -1)
+          echo "Highest version promoted to BETA: ${promoted:-none}"
+          echo "promoted=$promoted" >> "$GITHUB_OUTPUT"
 
       - name: Drop editor-only packages from the manifests
         run: |
@@ -213,7 +217,7 @@ jobs:
           targetPlatform: Android
           # Check -> CheckBuild (version untouched); Develop/Staging/Production -> BuildDevelop/...
           buildMethod: PingPong.EditorTools.Build.BuildScript.${{ needs.plan.outputs.kind == 'Check' && 'CheckBuild' || format('Build{0}', needs.plan.outputs.kind) }}
-          customParameters: ReleasedCode=${{ steps.released.outputs.code }}
+          customParameters: ReleasedCode=${{ steps.released.outputs.code }} PromotedVersion=${{ steps.released.outputs.promoted }}
           buildsPath: Builds/Android
           allowDirtyBuild: true
           androidKeystoreName: .keystore.keystore

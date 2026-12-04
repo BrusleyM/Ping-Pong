@@ -6,9 +6,10 @@ namespace PingPong.EditorTools.Build
     public enum ReleaseKind { Develop, Staging, Production }
 
     /// <summary>
-    /// Version name x.y.z: a Develop build bumps z; Staging bumps y and resets z; Production bumps x and
-    /// resets y and z. Every build also moves the bundle (version) code on by one, past the highest code
-    /// already released, so Meta never gets a duplicate (it rejects any code not above all earlier ones).
+    /// Version name x.y.z: a Develop build bumps z, or bumps y and resets z when the current x.y was
+    /// already promoted to BETA; Staging bumps y and resets z; Production bumps x and resets y and z.
+    /// Every build also moves the bundle (version) code on by one, past the highest code already released,
+    /// so Meta never gets a duplicate (it rejects any code not above all earlier ones).
     /// </summary>
     public readonly struct ReleaseVersion : IEquatable<ReleaseVersion>
     {
@@ -28,16 +29,26 @@ namespace PingPong.EditorTools.Build
         }
 
         /// <param name="releasedCode">The highest code already released (0 if unknown).</param>
-        public ReleaseVersion Next(ReleaseKind kind, int releasedCode = 0)
+        public ReleaseVersion Next(ReleaseKind kind, int releasedCode = 0, string promotedName = null)
         {
             int code = Math.Max(Code, releasedCode) + 1;
             return kind switch
             {
+                ReleaseKind.Develop when IsPromotedLine(promotedName) => NextMinor(code),
                 ReleaseKind.Develop => new ReleaseVersion(Major, Minor, Patch + 1, code),
-                ReleaseKind.Staging => new ReleaseVersion(Major, Minor + 1, 0, code),
+                ReleaseKind.Staging => NextMinor(code),
                 ReleaseKind.Production => new ReleaseVersion(Major + 1, 0, 0, code),
                 _ => throw new ArgumentOutOfRangeException(nameof(kind)),
             };
+        }
+
+        ReleaseVersion NextMinor(int code) => new ReleaseVersion(Major, Minor + 1, 0, code);
+
+        bool IsPromotedLine(string promotedName)
+        {
+            if (string.IsNullOrEmpty(promotedName)) return false;
+            ReleaseVersion promoted = Parse(promotedName, 0);
+            return promoted.Major == Major && promoted.Minor == Minor;
         }
 
         public string Name => $"{Major}.{Minor}.{Patch}";
