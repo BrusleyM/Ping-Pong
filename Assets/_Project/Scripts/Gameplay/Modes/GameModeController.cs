@@ -43,6 +43,8 @@ namespace PingPong.Gameplay
         public event Action OnlineEnded;
         public event Action<bool> PauseChanged;
         public bool IsPaused => _match.IsPaused;
+        public Side RematchOfferedBy => _match.RematchOfferedBy;
+        public event Action RematchOfferChanged;
 
         /// <summary>Raised when the player presses the menu button.</summary>
         public event Action MenuRequested;
@@ -65,6 +67,7 @@ namespace PingPong.Gameplay
             if (_ai != null) _ai.LevelChanged += OnLevelChanged;
             _match.GameWon += OnGameWon;
             _match.PauseChanged += ApplyPause;
+            _match.RematchOfferChanged += AnnounceRematchOffer;
             if (_commands.Value != null) _commands.Value.MenuPerformed += OnMenuPerformed;
             if (_menuGesture.Value != null) _menuGesture.Value.Performed += OnMenuPerformed;
         }
@@ -75,6 +78,7 @@ namespace PingPong.Gameplay
             if (_ai != null) _ai.LevelChanged -= OnLevelChanged;
             _match.GameWon -= OnGameWon;
             _match.PauseChanged -= ApplyPause;
+            _match.RematchOfferChanged -= AnnounceRematchOffer;
             FreezeGame(false);
             if (_commands.Value != null) _commands.Value.MenuPerformed -= OnMenuPerformed;
             if (_menuGesture.Value != null) _menuGesture.Value.Performed -= OnMenuPerformed;
@@ -99,6 +103,8 @@ namespace PingPong.Gameplay
             Time.timeScale = frozen ? 0f : 1f;
             AudioListener.pause = frozen;
         }
+
+        void AnnounceRematchOffer() => RematchOfferChanged?.Invoke();
 
         void OnGameWon(Side winner)
         {
@@ -228,7 +234,7 @@ namespace PingPong.Gameplay
         public void Restart()
         {
             if (Mode == GameMode.Solo) StartSolo(_ai != null ? _ai.Level : 0);
-            else if (AppServices.Network.IsHost) RestartHostedMatch();
+            else if (AppServices.Network.IsHost) PlayAgainAs(_localPlayer);
             else AppServices.Network.RequestRematch(_match.Snapshot.MatchNumber);
         }
 
@@ -239,7 +245,12 @@ namespace PingPong.Gameplay
 
         void OnRematchRequested(int finishedMatchNumber)
         {
-            if (finishedMatchNumber == _match.Snapshot.MatchNumber) RestartHostedMatch();
+            if (finishedMatchNumber == _match.Snapshot.MatchNumber) PlayAgainAs(_localPlayer.Opponent());
+        }
+
+        void PlayAgainAs(Side player)
+        {
+            if (_match.Phase != MatchPhase.GameOver || _match.OfferRematch(player)) RestartHostedMatch();
         }
 
         void RestartHostedMatch()

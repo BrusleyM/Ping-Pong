@@ -12,6 +12,9 @@ namespace PingPong.Presentation
         public const string FriendDisconnected = "Friend disconnected";
         public const string MatchOver = "MATCH OVER";
         public const string WaitingForAPlayer = "Waiting for a player";
+        public const string WaitingForTheOtherPlayer = "Waiting...";
+        public const string WaitingForYourFriend = "WAITING FOR YOUR FRIEND";
+        public const string YourFriendWantsARematch = "YOUR FRIEND WANTS A REMATCH";
         public const string DifferentVersions = "Different game versions";
         public const string ReplayTutorial = "Replay tutorial";
         public const string Close = "Close";

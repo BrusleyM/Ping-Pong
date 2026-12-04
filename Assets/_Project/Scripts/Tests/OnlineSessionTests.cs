@@ -72,6 +72,44 @@ namespace PingPong.Tests
         }
 
         [Test]
+        public void AfterAGameOneSidePlayingAgainWaitsForTheOther()
+        {
+            HostAGameThatHasBeenWon();
+            int before = _matchesStarted;
+
+            _modes.Restart();
+            _modes.Restart();
+
+            Assert.That(_matchesStarted, Is.EqualTo(before));
+            Assert.That(_modes.RematchOfferedBy, Is.EqualTo(_modes.LocalPlayer));
+        }
+
+        [Test]
+        public void AfterAGameTheJoiningPlayerAskingFirstWaitsForTheHost()
+        {
+            HostAGameThatHasBeenWon();
+            int before = _matchesStarted;
+
+            _network.ReceiveRematchRequest(_match.Snapshot.MatchNumber);
+
+            Assert.That(_matchesStarted, Is.EqualTo(before));
+            Assert.That(_modes.RematchOfferedBy, Is.EqualTo(_modes.LocalPlayer.Opponent()));
+        }
+
+        [Test]
+        public void AFreshGameStartsOnceBothPlayersAskToPlayAgain()
+        {
+            HostAGameThatHasBeenWon();
+            int before = _matchesStarted;
+
+            _network.ReceiveRematchRequest(_match.Snapshot.MatchNumber);
+            _modes.Restart();
+
+            Assert.That(_matchesStarted, Is.EqualTo(before + 1));
+            Assert.That(_modes.RematchOfferedBy, Is.EqualTo(Side.None));
+        }
+
+        [Test]
         public void ARequestAboutAMatchAlreadyReplacedDoesNotRestartTheNewOne()
         {
             HostAGameWithAPointPlayed();
@@ -338,6 +376,16 @@ namespace PingPong.Tests
             var snapshot = _match.Snapshot;
             snapshot.PointsPlayed = 1;
             snapshot.ScoreNear = 1;
+            snapshot.Tick++;
+            _match.ApplySnapshot(snapshot);
+        }
+
+        void HostAGameThatHasBeenWon()
+        {
+            HostAGameWithAPointPlayed();
+            var snapshot = _match.Snapshot;
+            snapshot.Phase = MatchPhase.GameOver;
+            snapshot.Winner = Side.Near;
             snapshot.Tick++;
             _match.ApplySnapshot(snapshot);
         }

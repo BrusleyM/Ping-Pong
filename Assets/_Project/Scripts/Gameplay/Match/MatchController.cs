@@ -66,6 +66,7 @@ namespace PingPong.Gameplay
         bool _serveHeld;
         bool _starting;
         bool _announcedPause;
+        Side _announcedRematchOffer = Side.None;
         ServeOpening _serve;
         PaddleContactJudge _judge = new PaddleContactJudge(0.12f);
 
@@ -97,13 +98,25 @@ namespace PingPong.Gameplay
             PauseChanged?.Invoke(_announcedPause);
         }
 
+        public Side RematchOfferedBy => Engine.State.RematchOfferedBy;
+        public event Action RematchOfferChanged;
+
+        public bool OfferRematch(Side player) => IsAuthority && Engine.OfferRematch(player);
+
+        void AnnounceRematchOffer()
+        {
+            if (RematchOfferedBy == _announcedRematchOffer) return;
+            _announcedRematchOffer = RematchOfferedBy;
+            if (_announcedRematchOffer.IsPlayer()) RematchOfferChanged?.Invoke();
+        }
+
         MatchRulesEngine Engine => _engine ??= CreateEngine();
         MatchPacing Pacing => _profile.Pacing;
 
         MatchRulesEngine CreateEngine()
         {
             var engine = new MatchRulesEngine(_profile.Rules);
-            engine.Changed += () => { SyncWatching(); AnnouncePause(); Changed?.Invoke(); AnnounceServe(); };
+            engine.Changed += () => { SyncWatching(); AnnouncePause(); AnnounceRematchOffer(); Changed?.Invoke(); AnnounceServe(); };
             engine.PointAwarded += OnPointAwarded;
             engine.GameWon += w => GameWon?.Invoke(w);
             engine.Let += OnLet;
