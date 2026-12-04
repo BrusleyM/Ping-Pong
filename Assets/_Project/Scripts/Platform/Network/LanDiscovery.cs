@@ -29,13 +29,13 @@ namespace PingPong.Platform.Network
 
         public event Action RoomsChanged;
 
-        public void StartAnnouncing(string name, ushort gamePort)
+        public void StartAnnouncing(string name, ushort gamePort, string build)
         {
             StopAnnouncing();
             try
             {
                 _sender = new UdpClient { EnableBroadcast = true };
-                _announcement = RoomWire.Encode(name, gamePort);
+                _announcement = RoomWire.Encode(name, gamePort, build);
                 _nextAnnounce = 0f;
             }
             catch (SocketException)

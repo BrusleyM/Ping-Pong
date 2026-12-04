@@ -12,6 +12,7 @@ namespace PingPong.Tests
         public bool IsConnected => true;
         public bool PeerIsReady { get; private set; }
         public string RoomName => "Room 1234";
+        public string Build => "0.0.0";
         public IReadOnlyList<RoomAnnouncement> Rooms => Array.Empty<RoomAnnouncement>();
 
         public bool StartHost() => false;

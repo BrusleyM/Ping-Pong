@@ -36,6 +36,7 @@ namespace PingPong.Platform.Network
 
         public bool PeerIsReady { get; private set; }
         public string RoomName { get; private set; }
+        public string Build => Application.version;
         public IReadOnlyList<RoomAnnouncement> Rooms => _discovery.Rooms;
 
         public event Action RoomsChanged;
@@ -98,7 +99,7 @@ namespace PingPong.Platform.Network
         void Announce(string name)
         {
             RoomName = name;
-            _discovery.StartAnnouncing(name, _port);
+            _discovery.StartAnnouncing(name, _port, Build);
         }
 
         void FinishReopening()
@@ -181,6 +182,7 @@ namespace PingPong.Platform.Network
             {
                 NetworkTransport = _transport,
                 ConnectionApproval = true,
+                ConnectionData = BuildGate.Pass(Build),
                 EnableSceneManagement = false,
             };
             _manager.ConnectionApprovalCallback = ApproveConnection;
@@ -192,7 +194,7 @@ namespace PingPong.Platform.Network
 
         void ApproveConnection(NetworkManager.ConnectionApprovalRequest request, NetworkManager.ConnectionApprovalResponse response)
         {
-            response.Approved = _manager.ConnectedClientsIds.Count < MostPeers;
+            response.Approved = _manager.ConnectedClientsIds.Count < MostPeers && BuildGate.Admits(Build, request.Payload);
             response.CreatePlayerObject = false;
         }
 

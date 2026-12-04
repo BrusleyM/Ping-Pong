@@ -121,6 +121,12 @@ namespace PingPong.Presentation
 
         private void Join(RoomAnnouncement room)
         {
+            if (!BuildGate.Matches(Network.Build, room.Build))
+            {
+                ShowStatus(MenuText.DifferentVersions, MenuText.UpdateBothHeadsets(Network.Build, room.Build), null, null);
+                return;
+            }
+
             _lastRoom = room;
             _role = OnlineRole.Client;
             if (!Network.StartClient(room.Address))
@@ -224,7 +230,7 @@ namespace PingPong.Presentation
                 var room = rooms[i];
                 var button = Instantiate(_roomTemplate, _roomTemplate.transform.parent);
                 button.name = "Room " + room.Name;
-                button.GetComponentInChildren<TMP_Text>(true).text = room.Name;
+                button.GetComponentInChildren<TMP_Text>(true).text = MenuText.RoomLabel(room.Name, BuildGate.Matches(Network.Build, room.Build));
                 button.gameObject.SetActive(true);
                 button.Activated += () => Join(room);
                 _roomButtons.Add(button);
