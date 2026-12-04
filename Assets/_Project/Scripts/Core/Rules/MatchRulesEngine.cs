@@ -58,9 +58,19 @@ namespace PingPong.Core
             Publish();
         }
 
+        public bool OfferRematch(Side player)
+        {
+            if (_s.Phase != MatchPhase.GameOver || !player.IsPlayer() || player == _s.RematchOfferedBy) return false;
+            if (_s.RematchOfferedBy.IsPlayer()) return true;
+            _s.RematchOfferedBy = player;
+            Publish();
+            return false;
+        }
+
         public void Stop()
         {
             _s.Phase = MatchPhase.FreePlay;
+            _s.RematchOfferedBy = Side.None;
             _s.Paused = false;
             _s.IsServing = false;
             Publish();

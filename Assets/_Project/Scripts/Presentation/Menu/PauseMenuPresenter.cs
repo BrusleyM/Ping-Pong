@@ -45,7 +45,7 @@ namespace PingPong.Presentation
         {
             _resume.Activated += Resume;
             _restart.Activated += RestartMatch;
-            _playAgain.Activated += RestartMatch;
+            _playAgain.Activated += PlayAgain;
             _passthrough.Activated += TogglePassthrough;
             _quitToMenu.Activated += AskToQuit;
             _mainMenu.Activated += () => GoToMenu(null);
@@ -65,6 +65,7 @@ namespace PingPong.Presentation
             _modes.OnlineEnded += OnOnlineEnded;
             _modes.MatchStarted += OnMatchStarted;
             _modes.PauseChanged += OnPauseChanged;
+            _modes.RematchOfferChanged += OnRematchOfferChanged;
         }
 
         private void OnDisable()
@@ -74,6 +75,7 @@ namespace PingPong.Presentation
             _modes.OnlineEnded -= OnOnlineEnded;
             _modes.MatchStarted -= OnMatchStarted;
             _modes.PauseChanged -= OnPauseChanged;
+            _modes.RematchOfferChanged -= OnRematchOfferChanged;
         }
 
         public void Toggle()
@@ -114,6 +116,33 @@ namespace PingPong.Presentation
             else if (!IsOpen)
             {
                 Open(MenuScreen.Pause);
+            }
+        }
+
+        private void PlayAgain()
+        {
+            if (_modes.Mode == GameMode.Online && _resultIsIn && !_waitingForNewGame)
+            {
+                _modes.Restart();
+                return;
+            }
+
+            RestartMatch();
+        }
+
+        private void OnRematchOfferChanged()
+        {
+            if (!_resultIsIn || _waitingForNewGame)
+            {
+                return;
+            }
+
+            var mine = _modes.RematchOfferedBy == _modes.LocalPlayer;
+            Head(mine ? MenuText.WaitingForYourFriend : MenuText.YourFriendWantsARematch);
+            OfferAfterMatch(mine ? MenuText.WaitingForTheOtherPlayer : MenuText.PlayAgain, false);
+            if (!IsOpen && _gameOverOpen == null)
+            {
+                Open(MenuScreen.GameOver);
             }
         }
 

@@ -14,6 +14,7 @@ namespace PingPong.Core
         public int Tick;
         public int MatchNumber;
         public bool Paused;
+        public Side RematchOfferedBy;
         public MatchPhase Phase;
         public Side Server;
         public Side LastHitter;
@@ -42,6 +43,7 @@ namespace PingPong.Core
             Server = Side.Near,
             LastHitter = Side.None,
             Winner = Side.None,
+            RematchOfferedBy = Side.None,
             LastPointWinner = Side.None,
             LastPointReason = PointReason.None,
         };
@@ -69,12 +71,12 @@ namespace PingPong.Core
             && ServeBounces == o.ServeBounces && BouncesNear == o.BouncesNear && BouncesFar == o.BouncesFar
             && ServesThisTurn == o.ServesThisTurn && PointsPlayed == o.PointsPlayed
             && LastPointWinner == o.LastPointWinner && LastPointReason == o.LastPointReason
-            && ServeTouchedNet == o.ServeTouchedNet && LetsPlayed == o.LetsPlayed;
+            && ServeTouchedNet == o.ServeTouchedNet && LetsPlayed == o.LetsPlayed && RematchOfferedBy == o.RematchOfferedBy;
 
         public override bool Equals(object obj) => obj is MatchSnapshot o && Equals(o);
 
         public override int GetHashCode() =>
-            HashCode.Combine(HashCode.Combine(HashCode.Combine(Tick, MatchNumber, Paused), Phase, Server, LastHitter, Winner, ScoreNear, ScoreFar),
+            HashCode.Combine(HashCode.Combine(HashCode.Combine(Tick, MatchNumber, Paused, RematchOfferedBy), Phase, Server, LastHitter, Winner, ScoreNear, ScoreFar),
                 HashCode.Combine(IsServing, ServeBounces, BouncesNear, BouncesFar, ServesThisTurn,
                     HashCode.Combine(PointsPlayed, LastPointWinner, LastPointReason, ServeTouchedNet, LetsPlayed)));
 

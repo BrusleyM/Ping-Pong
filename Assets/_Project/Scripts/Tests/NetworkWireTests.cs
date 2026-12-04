@@ -53,6 +53,20 @@ namespace PingPong.Tests
         }
 
         [Test]
+        public void AnOfferToPlayAgainSurvivesTheWire()
+        {
+            var engine = new MatchRulesEngine(MatchRules.Standard);
+            var finished = MatchSnapshot.Idle;
+            finished.Phase = MatchPhase.GameOver;
+            engine.Rebase(finished);
+            engine.OfferRematch(Side.Far);
+
+            NetworkWire.Decode(NetworkWire.Encode(engine.State, default), out MatchSnapshot snapshot, out _);
+
+            Assert.That(snapshot.RematchOfferedBy, Is.EqualTo(Side.Far));
+        }
+
+        [Test]
         public void AStrikeSurvivesTheWireUnchanged()
         {
             var strike = new StrikeCommand(Side.Far, new Vector3(0.2f, 1f, 1.4f), new Vector3(-1f, 2f, -6f));

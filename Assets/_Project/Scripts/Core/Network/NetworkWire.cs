@@ -13,6 +13,7 @@ namespace PingPong.Core
             w.Write(s.Tick);
             w.Write(s.MatchNumber);
             w.Write(s.Paused);
+            w.Write((sbyte)s.RematchOfferedBy);
             w.Write((byte)s.Phase);
             w.Write((sbyte)s.Server);
             w.Write((sbyte)s.LastHitter);
@@ -43,6 +44,7 @@ namespace PingPong.Core
                 Tick = r.ReadInt32(),
                 MatchNumber = r.ReadInt32(),
                 Paused = r.ReadBoolean(),
+                RematchOfferedBy = (Side)r.ReadSByte(),
                 Phase = (MatchPhase)r.ReadByte(),
                 Server = (Side)r.ReadSByte(),
                 LastHitter = (Side)r.ReadSByte(),
