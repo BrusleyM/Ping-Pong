@@ -108,24 +108,24 @@ namespace PingPong.Tests
         public void Replacing_the_current_screen_keeps_the_way_back_short()
         {
             var navigator = new MenuNavigator(MenuScreen.Main);
-            navigator.Go(MenuScreen.WifiLobby);
-            navigator.Go(MenuScreen.WifiHosting);
+            navigator.Go(MenuScreen.Lobby);
+            navigator.Go(MenuScreen.LobbyHosting);
 
-            navigator.Replace(MenuScreen.WifiStatus);
+            navigator.Replace(MenuScreen.LobbyStatus);
             navigator.Back();
 
-            Assert.AreEqual(MenuScreen.WifiLobby, navigator.Current);
+            Assert.AreEqual(MenuScreen.Lobby, navigator.Current);
         }
 
         [Test]
         public void Replacing_with_the_current_screen_changes_nothing()
         {
             var navigator = new MenuNavigator(MenuScreen.Main);
-            navigator.Go(MenuScreen.WifiLobby);
+            navigator.Go(MenuScreen.Lobby);
             var changes = 0;
             navigator.Changed += _ => changes++;
 
-            navigator.Replace(MenuScreen.WifiLobby);
+            navigator.Replace(MenuScreen.Lobby);
 
             Assert.AreEqual(0, changes);
         }

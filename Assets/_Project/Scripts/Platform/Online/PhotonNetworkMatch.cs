@@ -9,11 +9,13 @@ using UnityEngine;
 
 namespace PingPong.Platform.Online
 {
-    public sealed class PhotonNetworkMatch : PeerNetworkMatch, INetworkRunnerCallbacks
+    public sealed class PhotonNetworkMatch : PeerNetworkMatch, IPrivateRoomHost, INetworkRunnerCallbacks
     {
         const string BuildProperty = "build";
 
         [SerializeField] OnlineSettings _settings;
+
+        static readonly System.Random Codes = new System.Random();
 
         readonly List<RoomAnnouncement> _rooms = new List<RoomAnnouncement>();
 
@@ -21,6 +23,7 @@ namespace PingPong.Platform.Online
         NetworkRunner _lobby;
         PlayerRef? _guest;
         bool _hosting;
+        bool _hidesTheRoom;
         bool _joinedTheHost;
         bool _reopening;
         string _roomToReopen;
@@ -33,10 +36,15 @@ namespace PingPong.Platform.Online
 
         static bool HasAppId => PhotonAppSettings.TryGetGlobal(out PhotonAppSettings settings) && !string.IsNullOrEmpty(settings.AppSettings.AppIdFusion);
 
-        public override bool StartHost()
+        public override bool StartHost() => HostRoom(NewRoomName(), hidden: false);
+
+        public bool StartPrivateHost() => HostRoom(RoomCode.New(Codes), hidden: true);
+
+        bool HostRoom(string room, bool hidden)
         {
             if (!CanGoOnline()) return false;
-            Open(NewRoomName(), hosting: true, reopening: false);
+            _hidesTheRoom = hidden;
+            Open(room, hosting: true, reopening: false);
             return true;
         }
 
@@ -155,6 +163,7 @@ namespace PingPong.Platform.Online
             };
             if (!hosting) return arguments;
             arguments.PlayerCount = MostPlayers;
+            arguments.IsVisible = !_hidesTheRoom;
             arguments.SessionProperties = new Dictionary<string, SessionProperty> { { BuildProperty, Build } };
             return arguments;
         }

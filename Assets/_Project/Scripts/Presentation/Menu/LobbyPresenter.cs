@@ -7,7 +7,7 @@ using UnityEngine;
 
 namespace PingPong.Presentation
 {
-    public sealed class WifiLobbyPresenter : MonoBehaviour
+    public sealed class LobbyPresenter : MonoBehaviour
     {
         private const int MostRooms = 4;
 
@@ -22,12 +22,24 @@ namespace PingPong.Presentation
         [SerializeField] private TMP_Text _statusDetail;
         [SerializeField] private PopButton _statusPrimary;
         [SerializeField] private PopButton _statusBack;
+        [SerializeField] private TMP_Text _lobbyEyebrow;
+        [SerializeField] private TMP_Text _lobbyTitle;
+        [SerializeField] private TMP_Text _lobbyHint;
+        [SerializeField] private TMP_Text _roomsHeading;
+        [SerializeField] private PopButton _enterCode;
+        [SerializeField] private PopButton _hostPublic;
+        [SerializeField] private PopButton _hostPrivate;
+        [SerializeField] private RoomCodePanel _codePanel;
+        [SerializeField] private TMP_Text _hostingEyebrow;
+        [SerializeField] private TMP_Text _hostingHint;
 
         private readonly List<PopButton> _roomButtons = new List<PopButton>();
         private INetworkMatch _subscribed;
-        private RoomAnnouncement _lastRoom;
         private OnlineRole _role;
         private Action _retry;
+        private Action _hostAgain;
+        private Action _joinAgain;
+        private string _cannotJoinHint;
 
         private INetworkMatch Network => AppServices.Network;
 
@@ -39,7 +51,11 @@ namespace PingPong.Presentation
         private void Awake()
         {
             _roomTemplate.gameObject.SetActive(false);
-            _host.Activated += Host;
+            _host.Activated += ChooseHowToHost;
+            _enterCode.Activated += OpenCodeEntry;
+            _hostPublic.Activated += HostForEveryone;
+            _hostPrivate.Activated += HostForAFriend;
+            _codePanel.Submitted += JoinByCode;
             _cancelHosting.Activated += Leave;
             _statusPrimary.Activated += () => _retry?.Invoke();
             _statusBack.Activated += Leave;
@@ -62,7 +78,13 @@ namespace PingPong.Presentation
 
         private void Subscribe()
         {
-            if (_subscribed != null || Network == null)
+            if (_subscribed == Network)
+            {
+                return;
+            }
+
+            Unsubscribe();
+            if (Network == null)
             {
                 return;
             }
@@ -94,8 +116,9 @@ namespace PingPong.Presentation
                 return;
             }
 
-            if (screen == MenuScreen.WifiLobby)
+            if (screen == MenuScreen.Lobby)
             {
+                DressLobby();
                 Network.Disconnect();
                 Network.StartSearching();
                 RefreshRooms();
@@ -106,9 +129,41 @@ namespace PingPong.Presentation
             }
         }
 
-        private void Host()
+        private void DressLobby()
         {
-            if (!Network.StartHost())
+            var venue = AppServices.Venue;
+            _lobbyEyebrow.text = MenuText.LobbyEyebrow(venue);
+            _lobbyTitle.text = MenuText.LobbyTitle(venue);
+            _lobbyHint.text = MenuText.LobbyHint(venue);
+            _roomsHeading.text = MenuText.RoomsHeading(venue);
+            _enterCode.gameObject.SetActive(Network is IPrivateRoomHost);
+        }
+
+        private void ChooseHowToHost()
+        {
+            if (Network is IPrivateRoomHost)
+            {
+                MoveTo(MenuScreen.LobbyVisibility);
+                return;
+            }
+
+            HostForEveryone();
+        }
+
+        private void HostForEveryone()
+        {
+            Host(Network.StartHost, false, HostForEveryone);
+        }
+
+        private void HostForAFriend()
+        {
+            Host(((IPrivateRoomHost)Network).StartPrivateHost, true, HostForAFriend);
+        }
+
+        private void Host(Func<bool> start, bool isPrivate, Action again)
+        {
+            _hostAgain = again;
+            if (!start())
             {
                 ShowHostFailed();
                 return;
@@ -116,7 +171,15 @@ namespace PingPong.Presentation
 
             _role = OnlineRole.Host;
             _hostingRoom.text = Network.RoomName;
-            MoveTo(MenuScreen.WifiHosting);
+            _hostingEyebrow.text = MenuText.HostingEyebrow(AppServices.Venue, isPrivate);
+            _hostingHint.text = MenuText.HostingHint(AppServices.Venue, isPrivate);
+            MoveTo(MenuScreen.LobbyHosting);
+        }
+
+        private void OpenCodeEntry()
+        {
+            _codePanel.Clear();
+            MoveTo(MenuScreen.LobbyCode);
         }
 
         private void Join(RoomAnnouncement room)
@@ -127,21 +190,32 @@ namespace PingPong.Presentation
                 return;
             }
 
-            _lastRoom = room;
+            Connect(room.Address, "Connecting to " + room.Name, MenuText.CannotJoinHint(AppServices.Venue), () => Join(room));
+        }
+
+        private void JoinByCode(string code)
+        {
+            Connect(code, "Joining room " + code, MenuText.CannotJoinByCodeHint, () => JoinByCode(code));
+        }
+
+        private void Connect(string address, string title, string failureHint, Action again)
+        {
+            _joinAgain = again;
+            _cannotJoinHint = failureHint;
             _role = OnlineRole.Client;
-            if (!Network.StartClient(room.Address))
+            if (!Network.StartClient(address))
             {
                 ShowJoinFailed();
                 return;
             }
 
-            ShowStatus("Connecting to " + room.Name, room.Address, null, null);
+            ShowStatus(title, string.Empty, null, null);
         }
 
         private void Leave()
         {
             Network.Disconnect();
-            if (_switcher.Navigator.Current != MenuScreen.WifiLobby)
+            if (_switcher.Navigator.Current != MenuScreen.Lobby)
             {
                 _switcher.Navigator.Back();
             }
@@ -150,7 +224,7 @@ namespace PingPong.Presentation
         private void OnPeerConnected()
         {
             var screen = _switcher.Navigator.Current;
-            if (screen != MenuScreen.WifiHosting && screen != MenuScreen.WifiStatus)
+            if (screen != MenuScreen.LobbyHosting && screen != MenuScreen.LobbyStatus)
             {
                 return;
             }
@@ -168,11 +242,11 @@ namespace PingPong.Presentation
         private void OnDisconnected()
         {
             var screen = _switcher.Navigator.Current;
-            if (screen == MenuScreen.WifiStatus)
+            if (screen == MenuScreen.LobbyStatus)
             {
                 ShowJoinFailed();
             }
-            else if (screen == MenuScreen.WifiHosting)
+            else if (screen == MenuScreen.LobbyHosting)
             {
                 ShowHostFailed();
             }
@@ -190,29 +264,29 @@ namespace PingPong.Presentation
             }
 
             _statusBack.GetComponentInChildren<TMP_Text>(true).text = retry != null ? "< Back" : "Cancel";
-            MoveTo(MenuScreen.WifiStatus);
+            MoveTo(MenuScreen.LobbyStatus);
         }
 
         private void ShowHostFailed()
         {
-            ShowStatus("Could not host", "check the Wi-Fi", "Try again", Host);
+            ShowStatus("Could not host", MenuText.CannotHostHint(AppServices.Venue), "Try again", _hostAgain);
         }
 
         private void ShowJoinFailed()
         {
-            ShowStatus("Could not connect", "check the room and the Wi-Fi", "Try again", () => Join(_lastRoom));
+            ShowStatus("Could not connect", _cannotJoinHint, "Try again", _joinAgain);
         }
 
         private void MoveTo(MenuScreen screen)
         {
             var navigator = _switcher.Navigator;
-            if (navigator.Current == MenuScreen.WifiHosting || navigator.Current == MenuScreen.WifiStatus)
+            if (navigator.Current == MenuScreen.Lobby)
             {
-                navigator.Replace(screen);
+                navigator.Go(screen);
             }
             else
             {
-                navigator.Go(screen);
+                navigator.Replace(screen);
             }
         }
 

@@ -24,8 +24,9 @@ namespace PingPong.Presentation
         private void Awake()
         {
             _tutorial.Locked = true;
-            _online.Locked = true;
-            _friend.Locked = AppServices.Network == null;
+            _online.Locked = AppServices.NetworkAt(PlayVenue.Online) == null;
+            _online.Activated += PlayOnline;
+            _friend.Locked = AppServices.NetworkAt(PlayVenue.Local) == null;
             _tutorial.Refused += () => _toast.Show("The tutorial is coming soon!");
             _online.Refused += () => _toast.Show("Online play is coming soon!");
             _friend.Refused += () => _toast.Show("Playing with a friend needs the network layer.");
@@ -51,6 +52,12 @@ namespace PingPong.Presentation
             var entry = AppServices.MenuEntry;
             AppServices.MenuEntry = null;
             return entry.HasValue ? MenuNavigator.Entering(entry.Value) : new MenuNavigator(MenuScreen.Main);
+        }
+
+        private void PlayOnline()
+        {
+            AppServices.PlayAt(PlayVenue.Online);
+            _switcher.Navigator.Go(MenuScreen.Lobby);
         }
 
         private void OpenProfileEditor()
@@ -82,6 +89,10 @@ namespace PingPong.Presentation
             if (screen == MenuScreen.Profile)
             {
                 _profile.Open();
+            }
+            else if (screen == MenuScreen.ChooseWho)
+            {
+                AppServices.PlayAt(PlayVenue.Local);
             }
         }
 

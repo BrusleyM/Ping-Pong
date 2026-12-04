@@ -2,7 +2,6 @@ using System.Linq;
 using Fusion;
 using Fusion.Editor;
 using PingPong.Gameplay;
-using PingPong.Platform.Network;
 using PingPong.Platform.Online;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -10,32 +9,21 @@ using UnityEngine;
 
 namespace PingPong.EditorTools.Online
 {
-    public static class MenuNetworkSelector
+    public static class OnlineMenuWiring
     {
         const string MenuScene = "Assets/_Project/Scenes/Menu.unity";
         const string SettingsAsset = "Assets/_Project/Settings/OnlineSettings.asset";
         static readonly string[] AssembliesWithNetworkTypes = { "PingPong.Platform.Online", "Meta.XR.MultiplayerBlocks.Fusion" };
 
-        [MenuItem("Ping Pong/Network/Menu Plays Online (Photon)")]
-        public static void PlayOnline()
+        [MenuItem("Ping Pong/Network/Add Online Play To Menu Scene")]
+        public static void AddOnlinePlay()
         {
             WeaveEveryNetworkAssembly();
-            Select(bootstrap =>
-            {
-                var online = GetOrAdd<PhotonNetworkMatch>(bootstrap.gameObject);
-                Assign(online, "_settings", Settings());
-                return online;
-            });
-        }
-
-        [MenuItem("Ping Pong/Network/Menu Plays On Same Wi-Fi")]
-        public static void PlayOnSameWifi() => Select(bootstrap => GetOrAdd<NgoNetworkMatch>(bootstrap.gameObject));
-
-        static void Select(System.Func<NetworkBootstrap, Component> choose)
-        {
             var scene = EditorSceneManager.OpenScene(MenuScene, OpenSceneMode.Single);
             var bootstrap = scene.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<NetworkBootstrap>(true)).Single();
-            Assign(bootstrap, "_network._component", choose(bootstrap));
+            var online = GetOrAdd<PhotonNetworkMatch>(bootstrap.gameObject);
+            Assign(online, "_settings", Settings());
+            Assign(bootstrap, "_online._component", online);
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
         }
