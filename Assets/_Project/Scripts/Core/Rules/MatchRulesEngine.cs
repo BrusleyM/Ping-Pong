@@ -51,9 +51,17 @@ namespace PingPong.Core
             BeginServe();
         }
 
+        public void SetPaused(bool paused)
+        {
+            if (paused == _s.Paused || (paused && _s.Phase is MatchPhase.FreePlay or MatchPhase.GameOver)) return;
+            _s.Paused = paused;
+            Publish();
+        }
+
         public void Stop()
         {
             _s.Phase = MatchPhase.FreePlay;
+            _s.Paused = false;
             _s.IsServing = false;
             Publish();
         }
@@ -72,7 +80,7 @@ namespace PingPong.Core
         }
 
         /// <summary>Whether this player may strike the ball now.</summary>
-        public bool CanHit(Side player) => _s.Phase.AllowsHits() && _s.Phase switch
+        public bool CanHit(Side player) => !_s.Paused && _s.Phase.AllowsHits() && _s.Phase switch
         {
             MatchPhase.WaitingForServe => player == _s.Server,
             MatchPhase.Rally => player.IsPlayer() && player != _s.LastHitter,

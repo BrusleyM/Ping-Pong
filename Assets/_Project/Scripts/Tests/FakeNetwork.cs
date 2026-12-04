@@ -31,6 +31,10 @@ namespace PingPong.Tests
         public readonly List<int> RematchRequestsSent = new List<int>();
         public void RequestRematch(int finishedMatchNumber) => RematchRequestsSent.Add(finishedMatchNumber);
         public event Action<int> RematchRequested;
+        public readonly List<bool> PauseRequestsSent = new List<bool>();
+        public void RequestPause(bool paused) => PauseRequestsSent.Add(paused);
+        public event Action<bool> PauseRequested;
+        public void ReceivePauseRequest(bool paused) => PauseRequested?.Invoke(paused);
         public void ReceiveRematchRequest(int finishedMatchNumber) => RematchRequested?.Invoke(finishedMatchNumber);
         public void PublishState(MatchSnapshot snapshot, BallState ball) { }
         public void SendStrike(StrikeCommand strike) => Sent.Add(strike);
@@ -52,6 +56,7 @@ namespace PingPong.Tests
         }
         public event Action Disconnected;
         public void Drop() => Disconnected?.Invoke();
-        public event Action<StrikeCommand> StrikeReceived { add { } remove { } }
+        public event Action<StrikeCommand> StrikeReceived;
+        public void ReceiveStrike(StrikeCommand strike) => StrikeReceived?.Invoke(strike);
     }
 }

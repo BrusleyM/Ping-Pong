@@ -22,6 +22,8 @@ namespace PingPong.Gameplay
         bool _baselineReceived;
         bool _viewsFromTheOtherEnd;
         int? _announcedMatch;
+        StrikeCommand? _strikeHeldByThePause;
+        int _heldStrikeMatch;
         FollowedBall _followed;
 
         public event Action HostMatchStarted;
@@ -38,6 +40,7 @@ namespace PingPong.Gameplay
             _baselineReceived = false;
             _viewsFromTheOtherEnd = CourtMirror.SeesTheOtherEnd(network);
             _announcedMatch = null;
+            _strikeHeldByThePause = null;
             _match.IsAuthority = network.IsHost;
             _followed = new FollowedBall(_match.Ball.Model, _maxBallPrediction, _ballCorrectionSharpness, _ballSnapDistance, _ballRestSpeed);
             if (!network.IsHost) _network.StateReceived += OnStateReceived;
@@ -65,7 +68,7 @@ namespace PingPong.Gameplay
 
         void OnDestroy() => Detach();
 
-        void Update() => Tick(Time.deltaTime);
+        void Update() => Tick(_network is { IsHost: true } ? Time.unscaledDeltaTime : Time.deltaTime);
 
         public void Tick(float deltaTime)
         {
@@ -76,6 +79,7 @@ namespace PingPong.Gameplay
                 return;
             }
 
+            PlayTheHeldStrike();
             _sinceBallSent += deltaTime;
             if (_sinceBallSent >= _ballSendInterval) PublishNow();
         }
@@ -124,6 +128,25 @@ namespace PingPong.Gameplay
         }
 
         void OnStrikeReceived(StrikeCommand strike)
+        {
+            if (_match.IsPaused)
+            {
+                _strikeHeldByThePause = strike;
+                _heldStrikeMatch = _match.Snapshot.MatchNumber;
+                return;
+            }
+
+            Play(strike);
+        }
+
+        void PlayTheHeldStrike()
+        {
+            if (_match.IsPaused || !(_strikeHeldByThePause is { } strike)) return;
+            _strikeHeldByThePause = null;
+            if (_heldStrikeMatch == _match.Snapshot.MatchNumber) Play(strike);
+        }
+
+        void Play(StrikeCommand strike)
         {
             Vector3 velocity = Vector3.ClampMagnitude(strike.Velocity, _maxStrikeSpeed);
             _match.Strike(_remoteSide, strike.From, velocity);

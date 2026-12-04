@@ -57,11 +57,17 @@ namespace PingPong.Gameplay
             _grip.DrivenByPhysics = true;
             _match.ContactGrace = _contactGrace;
             _match.PhysicalContacts = true;
+            _match.PauseChanged += OnPauseChanged;
         }
 
         void OnDisable()
         {
-            if (_match != null) _match.PhysicalContacts = false;
+            if (_match != null)
+            {
+                _match.PauseChanged -= OnPauseChanged;
+                _match.PhysicalContacts = false;
+            }
+
             if (_grip != null) _grip.DrivenByPhysics = false;
             if (_hitter != null) _hitter.DetectHits = true;
             Collider ball = _match != null ? _match.Ball.GetComponent<Collider>() : null;
@@ -85,6 +91,14 @@ namespace PingPong.Gameplay
                 _body.MovePosition(pose.position);
                 _body.MoveRotation(pose.rotation);
             }
+        }
+
+        void OnPauseChanged(bool paused)
+        {
+            if (paused || !_body.isKinematic || !_grip.TryGetGripPose(out Pose pose)) return;
+            transform.SetPositionAndRotation(pose.position, pose.rotation);
+            _body.position = pose.position;
+            _body.rotation = pose.rotation;
         }
 
         void OnDestroy()

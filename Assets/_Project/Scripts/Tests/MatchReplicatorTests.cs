@@ -48,6 +48,25 @@ namespace PingPong.Tests
         }
 
         [Test]
+        public void AStrikeThatCrossesThePauseIsPlayedWhenTheHostResumes()
+        {
+            _network.IsHost = true;
+            _replicator.Attach(_network, Side.Near);
+            _match.StartMatch(Side.Far);
+            _match.SetPaused(true);
+            int before = _match.HitCount;
+
+            _network.ReceiveStrike(new StrikeCommand(Side.Far, Frame.PointOnSide(Side.Far, 0f, 1.5f, 0.3f), Frame.Forward * -3f));
+            _replicator.Tick(0f);
+            int whilePaused = _match.HitCount;
+            _match.SetPaused(false);
+            _replicator.Tick(0f);
+
+            Assert.That(whilePaused, Is.EqualTo(before));
+            Assert.That(_match.HitCount, Is.EqualTo(before + 1));
+        }
+
+        [Test]
         public void TheJoiningPlayerReceivesTheHostMatchFromTheirOwnEnd()
         {
             _replicator.Attach(_network, Side.Near);

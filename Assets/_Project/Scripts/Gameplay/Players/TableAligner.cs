@@ -58,7 +58,7 @@ namespace PingPong.Gameplay
 
         public void Mark(Vector3 point)
         {
-            if (!IsMarking || !_match.Phase.AllowsRigMoves()) return;
+            if (!IsMarking || !(_match.IsPaused || _match.Phase.AllowsRigMoves())) return;
             if (Step != TableAlignmentStep.MarkOtherEnd)
             {
                 _ownEnd = point;
