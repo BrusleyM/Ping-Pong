@@ -42,16 +42,38 @@ namespace PingPong.Core
         public void StartMatch(Side firstServer)
         {
             if (!firstServer.IsPlayer()) throw new ArgumentException("A player must serve first.", nameof(firstServer));
+            int tick = _s.Tick;
+            int matchNumber = _s.MatchNumber + 1;
             _s = MatchSnapshot.Idle;
+            _s.Tick = tick;
+            _s.MatchNumber = matchNumber;
             _s.Server = firstServer;
             BeginServe();
+        }
+
+        public void SetPaused(bool paused)
+        {
+            if (paused == _s.Paused || (paused && _s.Phase is MatchPhase.FreePlay or MatchPhase.GameOver)) return;
+            _s.Paused = paused;
+            Publish();
+        }
+
+        public bool OfferRematch(Side player)
+        {
+            if (_s.Phase != MatchPhase.GameOver || !player.IsPlayer() || player == _s.RematchOfferedBy) return false;
+            if (_s.RematchOfferedBy.IsPlayer()) return true;
+            _s.RematchOfferedBy = player;
+            Publish();
+            return false;
         }
 
         public void Stop()
         {
             _s.Phase = MatchPhase.FreePlay;
+            _s.RematchOfferedBy = Side.None;
+            _s.Paused = false;
             _s.IsServing = false;
-            Changed?.Invoke();
+            Publish();
         }
 
         /// <summary>Sets up the next serve (after a point pause, or when a held serve ball is dropped).</summary>
@@ -64,11 +86,11 @@ namespace PingPong.Core
             _s.ServeBounces = 0;
             _s.ServeTouchedNet = false;
             ResetBounces();
-            Changed?.Invoke();
+            Publish();
         }
 
         /// <summary>Whether this player may strike the ball now.</summary>
-        public bool CanHit(Side player) => _s.Phase.AllowsHits() && _s.Phase switch
+        public bool CanHit(Side player) => !_s.Paused && _s.Phase.AllowsHits() && _s.Phase switch
         {
             MatchPhase.WaitingForServe => player == _s.Server,
             MatchPhase.Rally => player.IsPlayer() && player != _s.LastHitter,
@@ -90,7 +112,7 @@ namespace PingPong.Core
                     _s.ServeTouchedNet = false;
                     ResetBounces();
                     _s.LastHitter = player;
-                    Changed?.Invoke();
+                    Publish();
                     return;
 
                 case MatchPhase.Rally:
@@ -107,12 +129,12 @@ namespace PingPong.Core
                     _s.LastHitter = player;
                     _s.IsServing = false;
                     ResetBounces();
-                    Changed?.Invoke();
+                    Publish();
                     return;
 
                 case MatchPhase.FreePlay:
                     _s.LastHitter = player;
-                    Changed?.Invoke();
+                    Publish();
                     return;
             }
         }
@@ -134,12 +156,14 @@ namespace PingPong.Core
                     _s.IsServing = false;
                     SetBounces(other, 1);
                 }
+                Publish();
                 return;
             }
 
             if (side == hitter) { Award(other, PointReason.BouncedOnOwnSide); return; }
             SetBounces(other, _s.Bounces(other) + 1);
             if (_s.Bounces(other) >= 2) Award(hitter, PointReason.DoubleBounce);
+            else Publish();
         }
 
         /// <summary>
@@ -150,7 +174,7 @@ namespace PingPong.Core
         {
             if (_s.Phase != MatchPhase.Rally || !_s.IsServing || _s.ServeTouchedNet) return;
             _s.ServeTouchedNet = true;
-            Changed?.Invoke();
+            Publish();
         }
 
         /// <summary>The ball is out of play: floor, room, out of bounds or rally timeout.</summary>
@@ -167,11 +191,14 @@ namespace PingPong.Core
         /// Replaces the whole state (network clients, replays) and raises the events a local peer would
         /// have seen: <see cref="PointAwarded"/> if the snapshot carries a new point, <see cref="GameWon"/>
         /// if it ends the game, then <see cref="Changed"/>. If several points arrive in one snapshot, only
-        /// the latest is reported (the score is still exact).
+        /// the latest is reported (the score is still exact). A snapshot that is not newer than the current
+        /// state is ignored. An engine that has not yet seen a host state takes the snapshot through
+        /// <see cref="Rebase"/> instead, so nothing is replayed.
         /// </summary>
         public void Restore(MatchSnapshot snapshot)
         {
-            if (snapshot.Equals(_s)) return;
+            if (_s.Tick == 0) { Rebase(snapshot); return; }
+            if (snapshot.Tick <= _s.Tick) return;
             MatchSnapshot previous = _s;
             _s = snapshot;
             bool newPoint = snapshot.PointsPlayed > previous.PointsPlayed && snapshot.LastPointWinner.IsPlayer();
@@ -179,6 +206,20 @@ namespace PingPong.Core
             if (snapshot.LetsPlayed > previous.LetsPlayed) Let?.Invoke();
             if (snapshot.Phase == MatchPhase.GameOver && previous.Phase != MatchPhase.GameOver && snapshot.Winner.IsPlayer())
                 GameWon?.Invoke(snapshot.Winner);
+            Changed?.Invoke();
+        }
+
+        /// <summary>Adopts a host snapshot as the new starting point whatever its tick (joining, reconnecting): no events are replayed.</summary>
+        public void Rebase(MatchSnapshot snapshot)
+        {
+            if (snapshot.Equals(_s)) return;
+            _s = snapshot;
+            Changed?.Invoke();
+        }
+
+        void Publish()
+        {
+            _s.Tick++;
             Changed?.Invoke();
         }
 
@@ -206,7 +247,7 @@ namespace PingPong.Core
 
             PointAwarded?.Invoke(winner, reason);
             if (gameWon) GameWon?.Invoke(winner);
-            Changed?.Invoke();
+            Publish();
         }
 
         void CallLet()
@@ -217,7 +258,7 @@ namespace PingPong.Core
             _s.ServeTouchedNet = false;
             _s.Phase = MatchPhase.PointOver;
             Let?.Invoke();
-            Changed?.Invoke();
+            Publish();
         }
 
         void ResetBounces() => _s.BouncesNear = _s.BouncesFar = 0;

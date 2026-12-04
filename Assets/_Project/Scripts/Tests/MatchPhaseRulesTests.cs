@@ -19,9 +19,15 @@ namespace PingPong.Tests
         [TestCase(MatchPhase.GameOver, false)]
         public void NeedsWatching_PerPhase(MatchPhase phase, bool expected) => Assert.That(phase.NeedsWatching(), Is.EqualTo(expected));
 
-        // The hitter sleeps when AllowsHits is false, so the engine must never allow a hit then.
+        [TestCase(MatchPhase.FreePlay, false)]
+        [TestCase(MatchPhase.WaitingForServe, false)]
+        [TestCase(MatchPhase.Rally, false)]
+        [TestCase(MatchPhase.PointOver, true)]
+        [TestCase(MatchPhase.GameOver, true)]
+        public void FreeHitsAreAllowedOnlyWhenPlayIsOver(MatchPhase phase, bool expected) => Assert.That(phase.AllowsFreeHits(), Is.EqualTo(expected));
+
         [Test]
-        public void TheEngineAllowsNoHitInAPhaseThatSleepsTheHitter()
+        public void TheEngineCountsNoHitOncePlayIsOver()
         {
             var engine = new MatchRulesEngine(MatchRules.Standard);
             foreach (MatchPhase phase in System.Enum.GetValues(typeof(MatchPhase)))
@@ -32,8 +38,25 @@ namespace PingPong.Tests
                 snapshot.LastHitter = Side.Far;
                 engine.Restore(snapshot);
                 bool anyCanHit = engine.CanHit(Side.Near) || engine.CanHit(Side.Far);
-                if (!phase.AllowsHits()) Assert.That(anyCanHit, Is.False, $"{phase}: the hitter sleeps but the engine would allow a hit");
+                if (phase.AllowsFreeHits()) Assert.That(anyCanHit, Is.False, $"{phase}: a free hit would also be counted");
             }
+        }
+
+        [Test]
+        public void TheRigNeverMovesDuringARally()
+        {
+            Assert.That(MatchPhase.Rally.AllowsRigMoves(), Is.False, "the paddle and ball are live");
+            Assert.That(MatchPhase.WaitingForServe.AllowsRigMoves(), Is.True, "between rallies");
+            Assert.That(MatchPhase.GameOver.AllowsRigMoves(), Is.True, "after the game");
+        }
+
+        [Test]
+        public void HoldsServe_OnlyBeforeTheServeAndOnlyWhileHeld()
+        {
+            Assert.That(MatchPhase.WaitingForServe.HoldsServe(true), Is.True, "held before the serve");
+            Assert.That(MatchPhase.WaitingForServe.HoldsServe(false), Is.False, "released");
+            Assert.That(MatchPhase.Rally.HoldsServe(true), Is.False, "a rally already in progress is never held");
+            Assert.That(MatchPhase.PointOver.HoldsServe(true), Is.False, "the pause after a point is not the held serve");
         }
 
         [Test]

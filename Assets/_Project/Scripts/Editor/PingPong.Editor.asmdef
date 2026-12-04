@@ -5,6 +5,7 @@
         "PingPong.Core",
         "PingPong.Gameplay",
         "PingPong.Platform.Meta",
+        "PingPong.Platform.Network",
         "PingPong.Presentation",
         "Unity.TextMeshPro",
         "Oculus.VR",

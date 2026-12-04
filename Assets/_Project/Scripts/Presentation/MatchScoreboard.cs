@@ -27,6 +27,9 @@ namespace PingPong.Presentation
         [Tooltip("How far a score swells when it goes up (1 = no punch).")]
         [SerializeField, Min(1f)] float _punchScale = 1.45f;
         [SerializeField, Min(0.05f)] float _punchSeconds = 0.35f;
+        [SerializeField, Min(1f)] float _maxNameWidth = 300f;
+
+        float _opponentNameSize;
 
         int _shownLocal = -1, _shownOpponent = -1;
         string _shownLocalName, _shownOpponentName, _shownOpponentLevel;
@@ -52,6 +55,11 @@ namespace PingPong.Presentation
         {
             _match.Changed -= Refresh;
             if (_modes != null) _modes.Changed -= Refresh;
+        }
+
+        void Awake()
+        {
+            if (_opponentName != null) _opponentNameSize = _opponentName.fontSize;
         }
 
         void Start()
@@ -81,7 +89,8 @@ namespace PingPong.Presentation
             Side local = Local, other = local.Opponent();
             int l = _match.Score(local), o = _match.Score(other);
             SetName(_localName, MatchText.BoardName(local, local, mode), ref _shownLocalName);
-            SetName(_opponentName, MatchText.BoardName(other, local, mode), ref _shownOpponentName);
+            if (SetName(_opponentName, MatchText.BoardName(other, local, mode, _modes != null ? _modes.OpponentNickname : null), ref _shownOpponentName))
+                FitOpponentName();
             SetName(_opponentLevel, mode == GameMode.Solo ? HudNames.OpponentLevel(_theme, _modes) : string.Empty, ref _shownOpponentLevel);
             ShowScore(_localScore, l, ref _shownLocal, ref _localPunch);
             ShowScore(_opponentScore, o, ref _shownOpponent, ref _opponentPunch);
@@ -89,12 +98,18 @@ namespace PingPong.Presentation
             ShowServe(_opponentServe, other);
         }
 
-        // Names are constants that change only with the mode or the local side.
-        static void SetName(TMP_Text text, string name, ref string shown)
+        static bool SetName(TMP_Text text, string name, ref string shown)
         {
-            if (text == null || ReferenceEquals(name, shown) || name == shown) return;
+            if (text == null || ReferenceEquals(name, shown) || name == shown) return false;
             shown = name;
             text.text = name;
+            return true;
+        }
+
+        void FitOpponentName()
+        {
+            _opponentName.fontSize = _opponentNameSize;
+            _opponentName.fontSize = TextFit.Size(_opponentNameSize, _opponentName.GetPreferredValues(_shownOpponentName).x, _maxNameWidth);
         }
 
         // Text is rewritten only when the score changes; a rise punches the number.

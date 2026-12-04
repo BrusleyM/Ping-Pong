@@ -26,18 +26,21 @@ namespace PingPong.Presentation
             return numbers;
         }
 
-        /// <summary>The label on a side's scoreboard: PLAYER for the local player, AI or OPPONENT for the other side.</summary>
-        public static string BoardName(Side side, Side local, GameMode mode) =>
-            side == local ? PlayerBoardName : mode == GameMode.Solo ? AiBoardName : OpponentBoardName;
+        public static string BoardName(Side side, Side local, GameMode mode, string friend = null) =>
+            side == local ? PlayerBoardName : mode == GameMode.Solo ? AiBoardName : friend?.ToUpperInvariant() ?? OpponentBoardName;
 
-        /// <summary>What to call the other side: the AI and its level in solo play, otherwise "Opponent".</summary>
-        public static string OpponentName(GameMode mode, string aiLevelName) =>
-            mode == GameMode.Solo && !string.IsNullOrEmpty(aiLevelName) ? $"AI ({aiLevelName})" : "Opponent";
+        public static string OpponentName(GameMode mode, string aiLevelName, string friend = null) =>
+            mode == GameMode.Solo && !string.IsNullOrEmpty(aiLevelName) ? $"AI ({aiLevelName})" : friend ?? "Opponent";
 
-        public static string PointTitle(Side winner, Side local, GameMode mode) =>
-            winner == local ? "You score" : $"{(mode == GameMode.Solo ? AiBoardName : "Opponent")} scores";
+        public static string PointTitle(Side winner, Side local, GameMode mode, string friend = null) =>
+            winner == local ? "You score" : $"{(mode == GameMode.Solo ? AiBoardName : friend ?? "Opponent")} scores";
+
+        public static string Result(bool won, string friend) =>
+            won ? "You win!" : friend != null ? $"{friend} wins!" : "You lose";
 
         public const string Let = "Let - serve again";
+
+        public const string YourServe = "Your serve";
 
         public static string Game(Side winner, Side local, string opponentName) =>
             winner == local ? "You win!" : $"{opponentName} wins!";

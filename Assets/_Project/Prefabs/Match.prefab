@@ -689,6 +689,7 @@ MonoBehaviour:
   _popIn: 0.28
   _popOut: 0.2
   _hold: 1.4
+  _serveHold: 0.7
 --- !u!1 &5507006011493871936
 GameObject:
   m_ObjectHideFlags: 0
@@ -1243,6 +1244,7 @@ GameObject:
   - component: {fileID: 6639592493644929245}
   - component: {fileID: 243138589505133618}
   - component: {fileID: 3632498679609705581}
+  - component: {fileID: 1127203516283815438}
   m_Layer: 0
   m_Name: Match
   m_TagString: Untagged
@@ -1320,8 +1322,25 @@ MonoBehaviour:
     _component: {fileID: 0}
   _menuGesture:
     _component: {fileID: 0}
+  _replicator: {fileID: 1127203516283815438}
   _localPlayer: 0
   _physicsPaddle: {fileID: 0}
+--- !u!114 &1127203516283815438
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8670696661728789050}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 00069ba809f5a4123ab1825f060dfa26, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: PingPong.Gameplay::PingPong.Gameplay.MatchReplicator
+  _match: {fileID: 6639592493644929245}
+  _ballSendInterval: 0.033333335
+  _ballFollowPauseAfterStrike: 0.15
+  _maxStrikeSpeed: 30
 --- !u!1 &9106841065161036408
 GameObject:
   m_ObjectHideFlags: 0

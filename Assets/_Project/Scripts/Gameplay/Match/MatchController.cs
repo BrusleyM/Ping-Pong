@@ -63,6 +63,11 @@ namespace PingPong.Gameplay
         }
 
         bool _physicalContacts;
+        bool _serveHeld;
+        bool _starting;
+        bool _announcedPause;
+        Side _announcedRematchOffer = Side.None;
+        ServeOpening _serve;
         PaddleContactJudge _judge = new PaddleContactJudge(0.12f);
 
         /// <summary>Seconds after a counted paddle contact during which the same player's further contacts are the same swing.</summary>
@@ -74,6 +79,36 @@ namespace PingPong.Gameplay
         /// <summary>A serve touched the net and landed legally: replayed, no point.</summary>
         public event Action Let;
         public event Action<Side> PaddleHit;
+        public event Action<Side> ServeOpened;
+        public event Action<StrikeCommand> StrikeForwarded;
+
+        public bool IsServeOpen => _serve.IsOpen;
+        public bool IsPaused => Engine.State.Paused;
+        public event Action<bool> PauseChanged;
+
+        public void SetPaused(bool paused)
+        {
+            if (IsAuthority) Engine.SetPaused(paused);
+        }
+
+        void AnnouncePause()
+        {
+            if (IsPaused == _announcedPause) return;
+            _announcedPause = IsPaused;
+            PauseChanged?.Invoke(_announcedPause);
+        }
+
+        public Side RematchOfferedBy => Engine.State.RematchOfferedBy;
+        public event Action RematchOfferChanged;
+
+        public bool OfferRematch(Side player) => IsAuthority && Engine.OfferRematch(player);
+
+        void AnnounceRematchOffer()
+        {
+            if (RematchOfferedBy == _announcedRematchOffer) return;
+            _announcedRematchOffer = RematchOfferedBy;
+            if (_announcedRematchOffer.IsPlayer()) RematchOfferChanged?.Invoke();
+        }
 
         MatchRulesEngine Engine => _engine ??= CreateEngine();
         MatchPacing Pacing => _profile.Pacing;
@@ -81,7 +116,7 @@ namespace PingPong.Gameplay
         MatchRulesEngine CreateEngine()
         {
             var engine = new MatchRulesEngine(_profile.Rules);
-            engine.Changed += () => { SyncWatching(); Changed?.Invoke(); };
+            engine.Changed += () => { SyncWatching(); AnnouncePause(); AnnounceRematchOffer(); Changed?.Invoke(); AnnounceServe(); };
             engine.PointAwarded += OnPointAwarded;
             engine.GameWon += w => GameWon?.Invoke(w);
             engine.Let += OnLet;
@@ -112,18 +147,31 @@ namespace PingPong.Gameplay
             Validation.Require(_ball, "the Ball", this);
         }
 
-        public void StartMatch(Side firstServer)
+        public void StartMatch(Side firstServer, Action beforeServeOpens = null)
         {
             CancelPendingServe();
             _judge.Reset();
-            Engine.StartMatch(firstServer);
-            PlaceServeBall();
+            _serve = default;
+            _starting = true;
+            try
+            {
+                Engine.StartMatch(firstServer);
+                PlaceServeBall();
+                beforeServeOpens?.Invoke();
+            }
+            finally
+            {
+                _starting = false;
+            }
+
+            AnnounceServe();
         }
 
         public void StopMatch()
         {
             CancelPendingServe();
             Engine.Stop();
+            ServeHeld = false;
         }
 
         public Vector3 ServePosition(Side side)
@@ -132,7 +180,22 @@ namespace PingPong.Gameplay
             return f.PointOnSide(side, 0f, f.HalfLength + Pacing.ServeBehind, Pacing.ServeHeight);
         }
 
-        public bool CanHit(Side player) => Engine.CanHit(player);
+        public bool ServeHeld
+        {
+            get => _serveHeld;
+            set
+            {
+                _serveHeld = value;
+                AnnounceServe();
+            }
+        }
+
+        void AnnounceServe()
+        {
+            if (!_starting && _serve.Opens(Phase, ServeHeld)) ServeOpened?.Invoke(Server);
+        }
+
+        public bool CanHit(Side player) => !Phase.HoldsServe(ServeHeld) && Engine.CanHit(player);
 
         /// <summary>
         /// The one way a player strikes the ball (local paddle, AI, and later the network). On the authority the rules
@@ -142,12 +205,13 @@ namespace PingPong.Gameplay
         /// </summary>
         public bool Strike(Side player, Vector3 from, Vector3 velocity)
         {
-            if (IsAuthority && !Engine.CanHit(player)) return false;
+            if (IsPaused || (IsAuthority && !CanHit(player))) return false;
             _ball.Launch(from, velocity);
             LastHitTime = Time.time;
             HitCount++;
             PaddleHit?.Invoke(player);
             if (IsAuthority) Engine.RegisterHit(player, Table.Frame.IsOverTable(from));
+            else StrikeForwarded?.Invoke(new StrikeCommand(player, from, velocity));
             return true;
         }
 
@@ -159,7 +223,7 @@ namespace PingPong.Gameplay
         {
             // Touches the rules do not care about (point over, game over, the receiver touching the held serve ball) neither
             // count nor use up the swing's grace.
-            if (!IsAuthority || !Phase.ContactMatters(Server, player) || !_judge.ShouldCount(player, Time.time)) return;
+            if (!IsAuthority || IsPaused || Phase.HoldsServe(ServeHeld) || !Phase.ContactMatters(Server, player) || !_judge.ShouldCount(player, Time.time)) return;
             LastHitTime = Time.time;
             HitCount++;
             PaddleHit?.Invoke(player);
@@ -169,6 +233,8 @@ namespace PingPong.Gameplay
 
         /// <summary>Network clients mirror the authority's rules state through this; point and game events fire as on the authority.</summary>
         public void ApplySnapshot(MatchSnapshot snapshot) => Engine.Restore(snapshot);
+
+        public void RebaseSnapshot(MatchSnapshot snapshot) => Engine.Rebase(snapshot);
 
         void OnTableBounce(Side side)
         {

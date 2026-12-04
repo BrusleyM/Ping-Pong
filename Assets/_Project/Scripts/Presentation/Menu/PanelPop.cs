@@ -15,6 +15,18 @@ namespace PingPong.Presentation
 
         public bool IsShown { get; private set; }
 
+        private void OnDisable()
+        {
+            if (_running == null)
+            {
+                return;
+            }
+
+            Stop();
+            Group.alpha = IsShown ? 1f : 0f;
+            transform.localScale = Vector3.one;
+        }
+
         public void ShowNow()
         {
             Stop();

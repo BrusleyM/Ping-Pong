@@ -103,5 +103,31 @@ namespace PingPong.Tests
             Assert.AreEqual(MenuScreen.Main, navigator.Current);
             Assert.IsFalse(navigator.CanGoBack);
         }
+
+        [Test]
+        public void Replacing_the_current_screen_keeps_the_way_back_short()
+        {
+            var navigator = new MenuNavigator(MenuScreen.Main);
+            navigator.Go(MenuScreen.WifiLobby);
+            navigator.Go(MenuScreen.WifiHosting);
+
+            navigator.Replace(MenuScreen.WifiStatus);
+            navigator.Back();
+
+            Assert.AreEqual(MenuScreen.WifiLobby, navigator.Current);
+        }
+
+        [Test]
+        public void Replacing_with_the_current_screen_changes_nothing()
+        {
+            var navigator = new MenuNavigator(MenuScreen.Main);
+            navigator.Go(MenuScreen.WifiLobby);
+            var changes = 0;
+            navigator.Changed += _ => changes++;
+
+            navigator.Replace(MenuScreen.WifiLobby);
+
+            Assert.AreEqual(0, changes);
+        }
     }
 }

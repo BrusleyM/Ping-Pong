@@ -336,6 +336,147 @@ namespace PingPong.Tests
         }
 
         [Test]
+        public void EveryChangeOfTheRulesStateAdvancesTheTick()
+        {
+            int before = S.Tick;
+            _engine.RegisterHit(S.Server, false);
+            Assert.That(S.Tick, Is.GreaterThan(before));
+            int afterHit = S.Tick;
+            _engine.RegisterBallDead();
+            Assert.That(S.Tick, Is.GreaterThan(afterHit));
+        }
+
+        [Test]
+        public void StartingANewMatchKeepsTheTickCountingUp()
+        {
+            WinPoint(Side.Near);
+            int before = S.Tick;
+            _engine.StartMatch(Side.Near);
+            Assert.That(S.Tick, Is.GreaterThan(before));
+            Assert.That(S.PointsPlayed, Is.Zero);
+        }
+
+        [Test]
+        public void Restore_IgnoresASnapshotOlderThanTheCurrentState()
+        {
+            MatchSnapshot older = S;
+            WinPoint(Side.Near);
+            MatchSnapshot newer = S;
+
+            var client = new MatchRulesEngine(MatchRules.Standard);
+            client.Restore(older);
+            client.Restore(newer);
+            client.Restore(older);
+
+            Assert.That(client.State, Is.EqualTo(newer));
+        }
+
+        [Test]
+        public void Restore_TakesTheFirstSnapshotAsABaselineWithoutReplayingEvents()
+        {
+            PlayTo(5, 3);
+            Side server = S.Server;
+            _engine.RegisterHit(server, false);
+            _engine.RegisterTableBounce(server);
+            _engine.RegisterNetTouch();
+            _engine.RegisterTableBounce(server.Opponent());
+            var client = new MatchRulesEngine(MatchRules.Standard);
+            int points = 0, lets = 0, changes = 0;
+            client.PointAwarded += (w, r) => points++;
+            client.Let += () => lets++;
+            client.Changed += () => changes++;
+
+            client.Restore(S);
+
+            Assert.That(client.State, Is.EqualTo(S));
+            Assert.That(S.LetsPlayed, Is.EqualTo(1));
+            Assert.That((points, lets), Is.EqualTo((0, 0)), "a late joiner must not replay the points already played");
+            Assert.That(changes, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void Restore_RaisesEventsForPointsPlayedAfterTheBaseline()
+        {
+            var client = new MatchRulesEngine(MatchRules.Standard);
+            var points = new List<Side>();
+            client.PointAwarded += (w, r) => points.Add(w);
+            client.Restore(S);
+
+            WinPoint(Side.Far);
+            client.Restore(S);
+
+            Assert.That(points, Is.EqualTo(new[] { Side.Far }));
+        }
+
+        [Test]
+        public void EveryTableBounceThatChangesTheStateAdvancesTheTick()
+        {
+            Side server = S.Server;
+            _engine.RegisterHit(server, false);
+            int beforeServeBounce = S.Tick;
+            _engine.RegisterTableBounce(server);
+            Assert.That(S.Tick, Is.GreaterThan(beforeServeBounce));
+            int beforeReturnBounce = S.Tick;
+            _engine.RegisterTableBounce(server.Opponent());
+            Assert.That(S.Tick, Is.GreaterThan(beforeReturnBounce));
+            _engine.RegisterHit(server.Opponent(), true);
+            int beforeRallyBounce = S.Tick;
+            _engine.RegisterTableBounce(server);
+            Assert.That(S.Tick, Is.GreaterThan(beforeRallyBounce));
+        }
+
+        [Test]
+        public void Restore_IgnoresASnapshotWithTheSameTickAsTheCurrentState()
+        {
+            var client = new MatchRulesEngine(MatchRules.Standard);
+            client.Restore(S);
+            MatchSnapshot sameTickOtherContent = S;
+            sameTickOtherContent.ScoreNear = 9;
+
+            client.Restore(sameTickOtherContent);
+
+            Assert.That(client.State, Is.EqualTo(S));
+        }
+
+        [Test]
+        public void Rebase_AdoptsAHostSnapshotWithALowerTickWithoutReplayingEvents()
+        {
+            var client = new MatchRulesEngine(MatchRules.Standard);
+            client.StartMatch(Side.Near);
+            client.RegisterHit(Side.Near, false);
+            client.RegisterBallDead();
+            int points = 0;
+            client.PointAwarded += (w, r) => points++;
+            var host = new MatchRulesEngine(MatchRules.Standard);
+            host.StartMatch(Side.Far);
+            MatchSnapshot hostState = host.State;
+            Assert.That(hostState.Tick, Is.LessThan(client.State.Tick));
+
+            client.Rebase(hostState);
+
+            Assert.That(client.State, Is.EqualTo(hostState));
+            Assert.That(points, Is.Zero);
+        }
+
+        [Test]
+        public void Restore_FollowsAHostThatStartsANewMatchAfterGameOver()
+        {
+            PlayTo(11, 0);
+            var client = new MatchRulesEngine(MatchRules.Standard);
+            int wins = 0, points = 0;
+            client.GameWon += w => wins++;
+            client.PointAwarded += (w, r) => points++;
+            client.Restore(S);
+            Assert.That(client.State.Phase, Is.EqualTo(MatchPhase.GameOver));
+
+            _engine.StartMatch(Side.Near);
+            client.Restore(S);
+
+            Assert.That(client.State.Phase, Is.EqualTo(MatchPhase.WaitingForServe));
+            Assert.That((wins, points), Is.EqualTo((0, 0)));
+        }
+
+        [Test]
         public void InvalidRules_AreRejected()
         {
             Assert.Throws<System.ArgumentException>(() => new MatchRulesEngine(new MatchRules()));

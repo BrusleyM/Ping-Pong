@@ -19,8 +19,10 @@ namespace PingPong.Presentation
         [SerializeField] private TMP_Text _passthroughState;
         [SerializeField] private PopButton _quitToMenu;
         [SerializeField] private PopButton _playAgain;
+        [SerializeField] private TMP_Text _playAgainLabel;
         [SerializeField] private PopButton _changeDifficulty;
         [SerializeField] private PopButton _mainMenu;
+        [SerializeField] private TMP_Text _resultEyebrow;
         [SerializeField] private TMP_Text _resultTitle;
         [SerializeField] private TMP_Text _resultScore;
         [SerializeField] private ConfirmDialog _confirm;
@@ -28,6 +30,8 @@ namespace PingPong.Presentation
         [SerializeField, Min(0f)] private float _gameOverDelay = 2.5f;
 
         private Coroutine _gameOverOpen;
+        private bool _resultIsIn;
+        private bool _waitingForNewGame;
 
         public bool IsOpen => _root.activeSelf;
 
@@ -39,9 +43,9 @@ namespace PingPong.Presentation
 
         private void Awake()
         {
-            _resume.Activated += Close;
+            _resume.Activated += Resume;
             _restart.Activated += RestartMatch;
-            _playAgain.Activated += RestartMatch;
+            _playAgain.Activated += PlayAgain;
             _passthrough.Activated += TogglePassthrough;
             _quitToMenu.Activated += AskToQuit;
             _mainMenu.Activated += () => GoToMenu(null);
@@ -58,25 +62,90 @@ namespace PingPong.Presentation
         {
             _modes.MenuRequested += Toggle;
             _modes.GameEnded += OnGameEnded;
-            _modes.MatchStarted += CancelGameOverOpen;
+            _modes.OnlineEnded += OnOnlineEnded;
+            _modes.MatchStarted += OnMatchStarted;
+            _modes.PauseChanged += OnPauseChanged;
+            _modes.RematchOfferChanged += OnRematchOfferChanged;
         }
 
         private void OnDisable()
         {
             _modes.MenuRequested -= Toggle;
             _modes.GameEnded -= OnGameEnded;
-            _modes.MatchStarted -= CancelGameOverOpen;
+            _modes.OnlineEnded -= OnOnlineEnded;
+            _modes.MatchStarted -= OnMatchStarted;
+            _modes.PauseChanged -= OnPauseChanged;
+            _modes.RematchOfferChanged -= OnRematchOfferChanged;
         }
 
         public void Toggle()
         {
+            if (_waitingForNewGame || (_resultIsIn && !IsOpen))
+            {
+                CancelGameOverOpen();
+                Open(MenuScreen.GameOver);
+                return;
+            }
+
             if (IsOpen)
             {
-                Close();
+                Resume();
                 return;
             }
 
             Open(MenuScreen.Pause);
+            _modes.SetPaused(true);
+        }
+
+        public void Resume()
+        {
+            Close();
+            _modes.SetPaused(false);
+        }
+
+        private void OnPauseChanged(bool paused)
+        {
+            if (_resultIsIn || _waitingForNewGame)
+            {
+                return;
+            }
+
+            if (!paused)
+            {
+                Close();
+            }
+            else if (!IsOpen)
+            {
+                Open(MenuScreen.Pause);
+            }
+        }
+
+        private void PlayAgain()
+        {
+            if (_modes.Mode == GameMode.Online && _resultIsIn && !_waitingForNewGame)
+            {
+                _modes.Restart();
+                return;
+            }
+
+            RestartMatch();
+        }
+
+        private void OnRematchOfferChanged()
+        {
+            if (!_resultIsIn || _waitingForNewGame)
+            {
+                return;
+            }
+
+            var mine = _modes.RematchOfferedBy == _modes.LocalPlayer;
+            var friend = _modes.OpponentNickname;
+            Head(mine ? MenuText.WaitingForTheirAnswer(friend) : MenuText.WantsARematch(friend));
+            OfferAfterMatch(mine ? MenuText.WaitingForTheOtherPlayer : MenuText.PlayAgain, false);
+            if (!IsOpen && _gameOverOpen == null)
+            {
+                Open(MenuScreen.GameOver);
+            }
         }
 
         public void Open(MenuScreen screen)
@@ -89,22 +158,81 @@ namespace PingPong.Presentation
 
         public void Close()
         {
+            _confirm.CloseNow();
             _root.SetActive(false);
+        }
+
+        private void OnMatchStarted()
+        {
+            CancelGameOverOpen();
+            if (_resultIsIn || _waitingForNewGame)
+            {
+                Close();
+            }
+
+            _resultIsIn = false;
+            _waitingForNewGame = false;
         }
 
         private void OnGameEnded()
         {
             CancelGameOverOpen();
+            WriteMatchResult();
+            Head(MenuText.MatchOver);
+            OfferAfterMatch(MenuText.PlayAgain, _modes.Mode == GameMode.Solo);
             _gameOverOpen = StartCoroutine(OpenAfterGameOver());
+        }
+
+        private void OnOnlineEnded()
+        {
+            CancelGameOverOpen();
+            if (_resultIsIn)
+            {
+                Head(MenuText.WaitingHeading(_modes.OpenRoomName));
+            }
+            else
+            {
+                Head(MenuText.FriendDisconnectedHeading);
+                _resultTitle.text = MenuText.WaitingForAPlayer;
+                _resultScore.text = _modes.OpenRoomName;
+            }
+
+            OfferAfterMatch(MenuText.PlayTheComputer, true);
+            _confirm.CloseNow();
+            _waitingForNewGame = true;
+            Open(MenuScreen.GameOver);
+        }
+
+        private void OfferAfterMatch(string playText, bool canChangeDifficulty)
+        {
+            if (_playAgainLabel != null)
+            {
+                _playAgainLabel.text = playText;
+            }
+
+            _changeDifficulty.gameObject.SetActive(canChangeDifficulty);
+        }
+
+        private void Head(string heading)
+        {
+            if (_resultEyebrow != null)
+            {
+                _resultEyebrow.text = heading;
+            }
+        }
+
+        private void WriteMatchResult()
+        {
+            var won = _modes.LastWinner == _modes.LocalPlayer;
+            _resultTitle.text = MatchText.Result(won, _modes.OpponentNickname);
+            _resultScore.text = _modes.ScoreOf(_modes.LocalPlayer) + " : " + _modes.ScoreOf(Opposite(_modes.LocalPlayer));
+            _resultIsIn = true;
         }
 
         private IEnumerator OpenAfterGameOver()
         {
             yield return new WaitForSecondsRealtime(_gameOverDelay);
             _gameOverOpen = null;
-            var won = _modes.LastWinner == _modes.LocalPlayer;
-            _resultTitle.text = won ? "You win!" : "You lose";
-            _resultScore.text = _modes.ScoreOf(_modes.LocalPlayer) + " : " + _modes.ScoreOf(Opposite(_modes.LocalPlayer));
             Open(MenuScreen.GameOver);
         }
 
@@ -151,6 +279,8 @@ namespace PingPong.Presentation
                 return;
             }
 
+            _modes.LeaveOnline();
+            _modes.SetPaused(false);
             AppServices.MenuEntry = entry;
             loader.Load(SceneNames.Menu);
         }

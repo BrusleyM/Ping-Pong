@@ -11,6 +11,7 @@ namespace PingPong.Gameplay
         event System.Action<Hand> GrabPerformed;
         /// <summary>The menu button went down.</summary>
         event System.Action MenuPerformed;
+        event System.Action<Hand> ConfirmPerformed;
     }
 
     public enum InputMode { Controllers, Hands }
@@ -30,6 +31,7 @@ namespace PingPong.Gameplay
     public interface IHeadTracking
     {
         bool IsTracked { get; }
+        float EyeHeight { get; }
         event System.Action Acquired;
         event System.Action Recentered;
         event System.Action PoseUpdated;
@@ -48,6 +50,16 @@ namespace PingPong.Gameplay
     {
         bool IsOn { get; }
         void Set(bool on);
+    }
+
+    public enum RoomAlignmentStatus { Idle, Working, Aligned, Failed }
+
+    public interface IRoomAlignment
+    {
+        event System.Action<RoomAlignmentStatus, string> Changed;
+        void Share();
+        void Find();
+        void Stop();
     }
 
     /// <summary>Decides which collisions end a rally (floor, walls) and which are ignored (hands, paddles).</summary>

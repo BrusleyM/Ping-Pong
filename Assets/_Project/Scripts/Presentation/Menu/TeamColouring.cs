@@ -10,12 +10,18 @@ namespace PingPong.Presentation
         [SerializeField] private UiTheme _theme;
         [SerializeField] private Renderer _playerHandle;
         [SerializeField] private Renderer _opponentHandle;
+        [SerializeField] private Renderer[] _remotePlayerParts = new Renderer[0];
 
         private void Start()
         {
             var team = AppServices.LocalTeam;
             Tint(_playerHandle, _theme.ColourOf(team));
-            Tint(_opponentHandle, _theme.ColourOf(TeamColours.Opposite(team)));
+            var opponentColour = _theme.ColourOf(TeamColours.Opposite(team));
+            Tint(_opponentHandle, opponentColour);
+            foreach (var part in _remotePlayerParts)
+            {
+                Tint(part, opponentColour);
+            }
         }
 
         private static void Tint(Renderer renderer, Color colour)

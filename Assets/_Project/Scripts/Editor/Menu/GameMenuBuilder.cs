@@ -121,7 +121,7 @@ namespace PingPong.EditorTools
             Label(t, "Title", "Paused", 90f, true, Color.white, new Vector2(0f, 255f), new Vector2(1100f, 110f));
             var resume = Button(t, "Resume", "Resume", "ui_button_primary", new Vector2(0f, 110f), new Vector2(560f, 120f), 60f, Color.white);
             var restart = Button(t, "Restart", "Restart", "ui_button_secondary", new Vector2(0f, -25f), new Vector2(460f, 100f), 48f, Color.white);
-            var passthrough = Button(t, "Passthrough", "Passthrough: OFF", "ui_button_secondary", new Vector2(0f, -140f), new Vector2(560f, 100f), 44f, Color.white);
+            var passthrough = Button(t, "Passthrough", "Passthrough: OFF", "ui_button_secondary", new Vector2(-205f, -140f), new Vector2(390f, 100f), 38f, Color.white);
             var settings = Button(t, "Settings", "Settings", "ui_button_secondary", new Vector2(0f, -255f), new Vector2(460f, 100f), 48f, Color.white);
             var quit = Button(t, "QuitToMenu", "Quit to main menu", "ui_button_tertiary", new Vector2(0f, -350f), new Vector2(380f, 64f), 30f, Color.white);
             panels.Add((MenuScreen.Pause, pause));
@@ -133,10 +133,10 @@ namespace PingPong.EditorTools
 
             var over = Panel(rect, "GameOver");
             var o = over.transform;
-            Label(o, "Eyebrow", "MATCH OVER", 30f, false, Theme.Accent, new Vector2(0f, 330f), new Vector2(900f, 44f));
+            var resultEyebrow = Label(o, "Eyebrow", MenuText.MatchOver, 30f, false, Theme.Accent, new Vector2(0f, 330f), new Vector2(900f, 44f));
             var resultTitle = Label(o, "Result", "You win!", 120f, true, Theme.Accent, new Vector2(0f, 230f), new Vector2(1200f, 150f));
             var resultScore = Label(o, "Score", "11 : 7", 90f, true, Color.white, new Vector2(0f, 100f), new Vector2(900f, 110f));
-            var again = Button(o, "PlayAgain", "Play again", "ui_button_primary", new Vector2(0f, -45f), new Vector2(560f, 120f), 60f, Color.white);
+            var again = Button(o, "PlayAgain", MenuText.PlayAgain, "ui_button_primary", new Vector2(0f, -45f), new Vector2(560f, 120f), 60f, Color.white);
             var change = Button(o, "ChangeDifficulty", "Change difficulty", "ui_button_secondary", new Vector2(0f, -185f), new Vector2(520f, 100f), 46f, Color.white);
             var main = Button(o, "MainMenu", "Main menu", "ui_button_tertiary", new Vector2(0f, -310f), new Vector2(320f, 72f), 34f, Color.white);
             panels.Add((MenuScreen.GameOver, over));
@@ -158,14 +158,17 @@ namespace PingPong.EditorTools
             SetF(placer, "_heightOffset", -0.05f);
             SetEnum(placer, "_facing", (int)PlacementFacing.SameAsViewDirection);
             Set(presenter, "_placer", placer);
+            ViewHeightSetup.Wire(canvasObject.scene, modes, canvasObject, placer);
             Set(presenter, "_resume", resume);
             Set(presenter, "_restart", restart);
             Set(presenter, "_passthrough", passthrough);
             Set(presenter, "_passthroughState", passthrough.GetComponentInChildren<TMP_Text>(true));
             Set(presenter, "_quitToMenu", quit);
             Set(presenter, "_playAgain", again);
+            Set(presenter, "_playAgainLabel", again.GetComponentInChildren<TMP_Text>(true));
             Set(presenter, "_changeDifficulty", change);
             Set(presenter, "_mainMenu", main);
+            Set(presenter, "_resultEyebrow", resultEyebrow);
             Set(presenter, "_resultTitle", resultTitle);
             Set(presenter, "_resultScore", resultScore);
             Set(presenter, "_confirm", confirm);

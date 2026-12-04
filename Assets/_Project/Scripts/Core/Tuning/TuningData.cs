@@ -39,6 +39,7 @@ namespace PingPong.Core
         [Tooltip("Aim assist keeps its landing spot inside these margins.")] public LandingMargins AssistMargins;
         [Tooltip("Horizontal speed range the aim assist may use, m/s.")] public Vector2 AssistSpeed;
         [Tooltip("How the aim assist retries a shot that would hit the net.")] public NetClearRetry AssistNetRetry;
+        [Tooltip("Slowest paddle speed towards the opponent that counts as serving, m/s.")] public float MinServeSpeed;
 
         public static PaddleFeel Default => new PaddleFeel
         {
@@ -50,6 +51,7 @@ namespace PingPong.Core
             AssistMargins = new LandingMargins(edge: 0.1f, fromNet: 0.3f, fromEnd: 0.12f),
             AssistSpeed = new Vector2(3f, 12f),
             AssistNetRetry = new NetClearRetry(attempts: 2, speedFalloff: 0.8f),
+            MinServeSpeed = 0.8f,
         };
     }
 

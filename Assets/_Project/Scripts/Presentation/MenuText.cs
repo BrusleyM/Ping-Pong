@@ -7,6 +7,13 @@ namespace PingPong.Presentation
         public const string Online = "Online";
         public const string OnlineUnavailable = "Online (coming soon)";
         public const string Restart = "Restart";
+        public const string PlayAgain = "Play again";
+        public const string PlayTheComputer = "Play the computer";
+        public const string FriendDisconnected = "Friend disconnected";
+        public const string MatchOver = "MATCH OVER";
+        public const string WaitingForAPlayer = "Waiting for a player";
+        public const string WaitingForTheOtherPlayer = "Waiting...";
+        public const string DifferentVersions = "Different game versions";
         public const string ReplayTutorial = "Replay tutorial";
         public const string Close = "Close";
         public const string Hint = "Menu button opens and closes this menu";
@@ -16,6 +23,19 @@ namespace PingPong.Presentation
 
         public static string HitMode(bool physics) => physics ? "Hits: Physics" : "Hits: Script";
         public static string Passthrough(bool on) => on ? "Passthrough: On" : "Passthrough: Off";
+
+        public static string FriendDisconnectedHeading => FriendDisconnected.ToUpperInvariant();
+
+        public static string WaitingHeading(string room) => $"{WaitingForAPlayer} - {room}".ToUpperInvariant();
+
+        public static string WaitingForTheirAnswer(string friend) => $"WAITING FOR {friend}".ToUpperInvariant();
+
+        public static string WantsARematch(string friend) => $"{friend} wants a rematch".ToUpperInvariant();
+
+        public static string RoomLabel(string room, bool sameBuild) => sameBuild ? room : $"{room} - other version";
+
+        public static string UpdateBothHeadsets(string mine, string theirs) =>
+            $"update both headsets (yours {mine}, theirs {(theirs.Length > 0 ? theirs : "older")})";
 
         public static string OnlineButton(bool available) => available ? Online : OnlineUnavailable;
     }
