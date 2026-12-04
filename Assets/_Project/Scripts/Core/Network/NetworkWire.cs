@@ -65,6 +65,11 @@ namespace PingPong.Core
             ball = new BallState(ReadVector(r), ReadVector(r));
         }
 
+        public static byte[] EncodeName(string nickname) => System.Text.Encoding.UTF8.GetBytes(NicknameRules.Clean(nickname));
+
+        public static string DecodeName(byte[] bytes) =>
+            NicknameRules.Clean(System.Text.Encoding.UTF8.GetString(bytes).Replace("<", string.Empty).Replace(">", string.Empty));
+
         public static byte[] EncodePause(bool paused) => BitConverter.GetBytes(paused);
 
         public static bool DecodePause(byte[] bytes) => BitConverter.ToBoolean(bytes, 0);

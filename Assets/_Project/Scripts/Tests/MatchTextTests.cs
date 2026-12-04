@@ -37,6 +37,22 @@ namespace PingPong.Tests
         }
 
         [Test]
+        public void AFriendIsAnnouncedByNameWhenTheyScoreAndWin()
+        {
+            Assert.That(MatchText.BoardName(Side.Far, Side.Near, GameMode.Online, "Thabo"), Is.EqualTo("THABO"));
+            Assert.That(MatchText.PointTitle(Side.Far, Side.Near, GameMode.Online, "Thabo"), Is.EqualTo("Thabo scores"));
+            Assert.That(MatchText.OpponentName(GameMode.Online, null, "Thabo"), Is.EqualTo("Thabo"));
+            Assert.That(MatchText.Result(false, "Thabo"), Is.EqualTo("Thabo wins!"));
+        }
+
+        [Test]
+        public void TheStadiumBoardShortensALongNameToKeepTheWordWins()
+        {
+            Assert.That(BoardLines.Winner("Thabo", 11), Is.EqualTo("Thabo WINS"));
+            Assert.That(BoardLines.Winner("Mahlatse", 11), Is.EqualTo("Mahlat WINS"));
+        }
+
+        [Test]
         public void DescribingNoReason_GivesNoReasonLine()
         {
             Assert.That(MatchText.Describe(PointReason.None), Is.Empty);

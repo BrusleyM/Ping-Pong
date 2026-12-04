@@ -17,6 +17,7 @@ namespace PingPong.Platform.Network
         const string PoseMessage = "pp.pose";
         const string RematchMessage = "pp.rematch";
         const string PauseMessage = "pp.pause";
+        const string NameMessage = "pp.name";
         const int MostPeers = 2;
         const float ReopenRetryDelay = 1f;
 
@@ -37,11 +38,13 @@ namespace PingPong.Platform.Network
         public bool PeerIsReady { get; private set; }
         public string RoomName { get; private set; }
         public string Build => Application.version;
+        public string PeerName { get; private set; }
         public IReadOnlyList<RoomAnnouncement> Rooms => _discovery.Rooms;
 
         public event Action RoomsChanged;
         public event Action PeerConnected;
         public event Action PeerReady;
+        public event Action PeerNamed;
         public event Action Disconnected;
         public event Action<int> RematchRequested;
         public event Action<bool> PauseRequested;
@@ -54,6 +57,7 @@ namespace PingPong.Platform.Network
         public void ReopenRoom()
         {
             PeerIsReady = false;
+            PeerName = null;
             string name = RoomName ?? NewRoomName();
             if (_manager != null && _manager.IsHost && !_manager.ShutdownInProgress)
             {
@@ -132,6 +136,7 @@ namespace PingPong.Platform.Network
             RoomName = null;
             _reopeningAs = null;
             _guest = null;
+            PeerName = null;
             if (_manager == null || !_manager.IsListening) return;
             _leaving = true;
             PeerIsReady = false;
@@ -206,6 +211,7 @@ namespace PingPong.Platform.Network
             _manager.CustomMessagingManager.RegisterNamedMessageHandler(PoseMessage, OnPoseMessage);
             _manager.CustomMessagingManager.RegisterNamedMessageHandler(RematchMessage, OnRematchMessage);
             _manager.CustomMessagingManager.RegisterNamedMessageHandler(PauseMessage, OnPauseMessage);
+            _manager.CustomMessagingManager.RegisterNamedMessageHandler(NameMessage, OnNameMessage);
         }
 
         void OnClientConnected(ulong clientId)
@@ -239,6 +245,19 @@ namespace PingPong.Platform.Network
         {
             if (IsHost || !IsConnected) return;
             SendToTheOtherPlayer(ReadyMessage, new byte[0], NetworkDelivery.Reliable);
+        }
+
+        public void SendName(string nickname)
+        {
+            if (!IsConnected) return;
+            SendToTheOtherPlayer(NameMessage, NetworkWire.EncodeName(nickname), NetworkDelivery.Reliable);
+        }
+
+        void OnNameMessage(ulong sender, FastBufferReader payload)
+        {
+            payload.ReadValueSafe(out byte[] bytes);
+            PeerName = NetworkWire.DecodeName(bytes);
+            PeerNamed?.Invoke();
         }
 
         void OnReadyMessage(ulong sender, FastBufferReader payload)

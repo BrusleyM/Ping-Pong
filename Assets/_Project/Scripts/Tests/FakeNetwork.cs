@@ -13,6 +13,15 @@ namespace PingPong.Tests
         public bool PeerIsReady { get; private set; }
         public string RoomName => "Room 1234";
         public string Build => "0.0.0";
+        public string PeerName { get; private set; }
+        public readonly List<string> NamesSent = new List<string>();
+        public void SendName(string nickname) => NamesSent.Add(nickname);
+        public event Action PeerNamed;
+        public void ReceivePeerName(string name)
+        {
+            PeerName = name;
+            PeerNamed?.Invoke();
+        }
         public IReadOnlyList<RoomAnnouncement> Rooms => Array.Empty<RoomAnnouncement>();
 
         public bool StartHost() => false;

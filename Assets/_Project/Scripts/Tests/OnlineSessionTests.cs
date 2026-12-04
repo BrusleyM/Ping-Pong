@@ -380,6 +380,36 @@ namespace PingPong.Tests
             _match.ApplySnapshot(snapshot);
         }
 
+        [Test]
+        public void JoiningAFriendSendsThemOurName()
+        {
+            _modes.ContinueOnline(OnlineRole.Client);
+
+            Assert.That(_network.NamesSent.Count, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void TheFriendIsCalledByTheNameTheySend()
+        {
+            _modes.ContinueOnline(OnlineRole.Client);
+            int changes = 0;
+            _modes.Changed += () => changes++;
+
+            _network.ReceivePeerName("Thabo");
+
+            Assert.That(_modes.OpponentNickname, Is.EqualTo("Thabo"));
+            Assert.That(changes, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void TheComputerHasNoNickname()
+        {
+            _network.ReceivePeerName("Thabo");
+            _modes.StartSolo(0);
+
+            Assert.That(_modes.OpponentNickname, Is.Null);
+        }
+
         void HostAGameThatHasBeenWon()
         {
             HostAGameWithAPointPlayed();
