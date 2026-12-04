@@ -1,0 +1,23 @@
+{
+    "name": "PingPong.Editor.Online",
+    "rootNamespace": "PingPong.EditorTools.Online",
+    "references": [
+        "PingPong.Core",
+        "PingPong.Gameplay",
+        "PingPong.Platform.Network",
+        "PingPong.Platform.Online",
+        "Fusion.Unity",
+        "Fusion.Unity.Editor"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": ["FUSION2"],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

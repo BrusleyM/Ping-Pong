@@ -1,0 +1,19 @@
+{
+    "name": "PingPong.Platform.Online",
+    "rootNamespace": "PingPong.Platform.Online",
+    "references": [
+        "PingPong.Core",
+        "PingPong.Platform.Network",
+        "Fusion.Unity",
+        "Photon.Realtime"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": true,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": ["FUSION2"],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
