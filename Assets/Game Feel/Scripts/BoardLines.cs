@@ -1,4 +1,4 @@
-namespace PingPong.Core
+namespace PingPong.GameFeel
 {
     public static class BoardLines
     {

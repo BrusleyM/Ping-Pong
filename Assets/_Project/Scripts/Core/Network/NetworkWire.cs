@@ -68,7 +68,9 @@ namespace PingPong.Core
         public static byte[] EncodeName(string nickname) => System.Text.Encoding.UTF8.GetBytes(NicknameRules.Clean(nickname));
 
         public static string DecodeName(byte[] bytes) =>
-            NicknameRules.Clean(System.Text.Encoding.UTF8.GetString(bytes).Replace("<", string.Empty).Replace(">", string.Empty));
+            NicknameRules.Clean(new string(Array.FindAll(System.Text.Encoding.UTF8.GetString(bytes).ToCharArray(), IsShowableInAName)));
+
+        static bool IsShowableInAName(char c) => c == ' ' || (c < 128 && char.IsLetterOrDigit(c));
 
         public static byte[] EncodePause(bool paused) => BitConverter.GetBytes(paused);
 

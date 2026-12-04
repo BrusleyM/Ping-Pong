@@ -71,8 +71,16 @@ namespace PingPong.Tests
         {
             string name = NetworkWire.DecodeName(System.Text.Encoding.UTF8.GetBytes("<size=900>Thabo the Great"));
 
-            Assert.That(name, Does.Not.Contain("<").And.Not.Contain(">"));
+            Assert.That(name, Does.StartWith("size900Tha"));
             Assert.That(name.Length, Is.LessThanOrEqualTo(NicknameRules.MaxLength));
+        }
+
+        [Test]
+        public void LineBreaksAndInvisibleCharactersAreDroppedFromAName()
+        {
+            string name = NetworkWire.DecodeName(System.Text.Encoding.UTF8.GetBytes("\\n\nTha\u202Ebo"));
+
+            Assert.That(name, Is.EqualTo("nThabo"));
         }
 
         [Test]

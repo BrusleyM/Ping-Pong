@@ -46,6 +46,7 @@ namespace PingPong.Tests
         {
             typeof(GameModeController).GetMethod("OnDisable", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(_modes, null);
             AppServices.Network = _previousNetwork;
+            AppServices.Replace(null, null);
             foreach (var created in _created) Object.DestroyImmediate(created);
             _created.Clear();
         }
@@ -383,9 +384,31 @@ namespace PingPong.Tests
         [Test]
         public void JoiningAFriendSendsThemOurName()
         {
+            SaveOurNickname("Lerato");
+
             _modes.ContinueOnline(OnlineRole.Client);
 
-            Assert.That(_network.NamesSent.Count, Is.EqualTo(1));
+            Assert.That(_network.NamesSent, Is.EqualTo(new[] { "Lerato" }));
+        }
+
+        [Test]
+        public void AFriendJoiningTheReopenedRoomIsToldOurNameAgain()
+        {
+            SaveOurNickname("Lerato");
+            HostAGameWithAPointPlayed();
+            _network.Drop();
+
+            _network.ReceivePeerReady();
+
+            Assert.That(_network.NamesSent, Is.EqualTo(new[] { "Lerato", "Lerato" }));
+        }
+
+        [Test]
+        public void AFriendWhoSentNoNameIsStillNotCalledTheComputer()
+        {
+            _modes.ContinueOnline(OnlineRole.Client);
+
+            Assert.That(_modes.OpponentNickname, Is.EqualTo(GameModeController.UnnamedFriend));
         }
 
         [Test]
@@ -408,6 +431,13 @@ namespace PingPong.Tests
             _modes.StartSolo(0);
 
             Assert.That(_modes.OpponentNickname, Is.Null);
+        }
+
+        static void SaveOurNickname(string nickname)
+        {
+            var profile = new ProfileService(new InMemoryStore<PlayerProfile>());
+            profile.TrySave(nickname, TeamColour.Red);
+            AppServices.Replace(profile, null);
         }
 
         void HostAGameThatHasBeenWon()

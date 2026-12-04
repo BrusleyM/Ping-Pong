@@ -28,9 +28,9 @@ namespace PingPong.Presentation
 
         public static string WaitingHeading(string room) => $"{WaitingForAPlayer} - {room}".ToUpperInvariant();
 
-        public static string WaitingForTheirAnswer(string friend) => $"WAITING FOR {(friend ?? "your friend").ToUpperInvariant()}";
+        public static string WaitingForTheirAnswer(string friend) => $"WAITING FOR {friend}".ToUpperInvariant();
 
-        public static string WantsARematch(string friend) => $"{friend ?? "your friend"} wants a rematch".ToUpperInvariant();
+        public static string WantsARematch(string friend) => $"{friend} wants a rematch".ToUpperInvariant();
 
         public static string RoomLabel(string room, bool sameBuild) => sameBuild ? room : $"{room} - other version";
 

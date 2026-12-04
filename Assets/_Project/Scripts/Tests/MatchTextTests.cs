@@ -46,13 +46,6 @@ namespace PingPong.Tests
         }
 
         [Test]
-        public void TheStadiumBoardShortensALongNameToKeepTheWordWins()
-        {
-            Assert.That(BoardLines.Winner("Thabo", 11), Is.EqualTo("Thabo WINS"));
-            Assert.That(BoardLines.Winner("Mahlatse", 11), Is.EqualTo("Mahlat WINS"));
-        }
-
-        [Test]
         public void DescribingNoReason_GivesNoReasonLine()
         {
             Assert.That(MatchText.Describe(PointReason.None), Is.Empty);

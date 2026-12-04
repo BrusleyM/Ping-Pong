@@ -44,8 +44,9 @@ namespace PingPong.Gameplay
         public event Action<bool> PauseChanged;
         public bool IsPaused => _match.IsPaused;
         public Side RematchOfferedBy => _match.RematchOfferedBy;
+        public const string UnnamedFriend = "Opponent";
         public string OpponentNickname =>
-            Mode == GameMode.Online && !string.IsNullOrEmpty(AppServices.Network?.PeerName) ? AppServices.Network.PeerName : null;
+            Mode != GameMode.Online ? null : string.IsNullOrEmpty(AppServices.Network.PeerName) ? UnnamedFriend : AppServices.Network.PeerName;
         public event Action RematchOfferChanged;
 
         /// <summary>Raised when the player presses the menu button.</summary>
