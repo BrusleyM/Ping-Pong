@@ -2,7 +2,7 @@ name: Unity VR Android Build and Deploy
 
 # Release build: push a commit (or merge a PR whose title) contains [Develop], [Staging] or [Production].
 #   The matching BuildScript method moves the version in ProjectSettings (x.y.z: Develop bumps z,
-#   or bumps y and resets z on the first build after a BETA promotion (read from the -beta tags),
+#   or bumps y and resets z on the first build after its x.y was promoted to BETA (read from the -beta tags),
 #   Staging bumps y and resets z, Production bumps x and resets y and z; every build bumps the bundle
 #   code), builds, uploads to Meta ALPHA, tags vX.Y.Z, and commits ProjectSettings back to the pushed
 #   branch ([skip ci]). The version is the same file locally and in CI: no second source.
