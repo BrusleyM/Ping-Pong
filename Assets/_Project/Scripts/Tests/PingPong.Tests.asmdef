@@ -3,6 +3,7 @@
     "rootNamespace": "PingPong.Tests",
     "references": [
         "PingPong.Core",
+        "PingPong.Platform.Network",
         "PingPong.Gameplay",
         "PingPong.Presentation",
         "PingPong.Tutorial",
