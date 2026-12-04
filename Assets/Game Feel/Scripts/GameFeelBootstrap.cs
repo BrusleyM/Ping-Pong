@@ -118,6 +118,7 @@ namespace PingPong.GameFeel
             Effects = GetOrAdd<GameFeelEffects>();
             Effects.Init(this);
 
+            _modes = FindFirstObjectByType<GameModeController>();
             var match = FindFirstObjectByType<MatchController>();
             if (match != null && match.Ball != null) GameFeelTable.Main = match.Ball.Table;
 
@@ -188,7 +189,10 @@ namespace PingPong.GameFeel
         }
 
         public Color TeamColor(int side) => side == GameFeelTable.South ? southColor : northColor;
-        public string TeamName(int side) => side == GameFeelTable.South ? southName : northName;
+        GameModeController _modes;
+
+        public string TeamName(int side) =>
+            side == GameFeelTable.South ? southName : _modes != null && _modes.OpponentNickname != null ? _modes.OpponentNickname : northName;
 
         public static bool NameContains(string name, string fragment)
         {

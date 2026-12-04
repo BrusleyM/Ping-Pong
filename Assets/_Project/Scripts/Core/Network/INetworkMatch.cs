@@ -10,6 +10,7 @@ namespace PingPong.Core
         bool PeerIsReady { get; }
         string RoomName { get; }
         string Build { get; }
+        string PeerName { get; }
         IReadOnlyList<RoomAnnouncement> Rooms { get; }
 
         bool StartHost();
@@ -19,12 +20,14 @@ namespace PingPong.Core
         void StartSearching();
         void StopSearching();
         void SendReady();
+        void SendName(string nickname);
         void RequestRematch(int finishedMatchNumber);
         void RequestPause(bool paused);
 
         event Action RoomsChanged;
         event Action PeerConnected;
         event Action PeerReady;
+        event Action PeerNamed;
         event Action Disconnected;
         event Action<int> RematchRequested;
         event Action<bool> PauseRequested;

@@ -252,7 +252,7 @@ namespace PingPong.GameFeel
             if (_board != null && Live)
             {
                 _showingWinner = true;
-                _board.SetText(winner == GameFeelTable.South ? "YOU WIN" : (_cfg != null ? _cfg.northName : "CPU") + " WINS");
+                _board.SetText(winner == GameFeelTable.South ? "YOU WIN" : BoardLines.Winner(_cfg != null ? _cfg.TeamName(winner) : "CPU", _board.characters));
             }
             if (_cfg == null || _cfg.pointFlash) Flash(TeamColor(winner), winFlashDuration, 8);
             if (_cfg != null && _cfg.confetti && _cfg.Effects != null) _cfg.Effects.Confetti(TableCenter(), 1f);

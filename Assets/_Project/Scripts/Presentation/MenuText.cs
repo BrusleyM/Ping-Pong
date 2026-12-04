@@ -13,8 +13,6 @@ namespace PingPong.Presentation
         public const string MatchOver = "MATCH OVER";
         public const string WaitingForAPlayer = "Waiting for a player";
         public const string WaitingForTheOtherPlayer = "Waiting...";
-        public const string WaitingForYourFriend = "WAITING FOR YOUR FRIEND";
-        public const string YourFriendWantsARematch = "YOUR FRIEND WANTS A REMATCH";
         public const string DifferentVersions = "Different game versions";
         public const string ReplayTutorial = "Replay tutorial";
         public const string Close = "Close";
@@ -29,6 +27,10 @@ namespace PingPong.Presentation
         public static string FriendDisconnectedHeading => FriendDisconnected.ToUpperInvariant();
 
         public static string WaitingHeading(string room) => $"{WaitingForAPlayer} - {room}".ToUpperInvariant();
+
+        public static string WaitingForTheirAnswer(string friend) => $"WAITING FOR {friend}".ToUpperInvariant();
+
+        public static string WantsARematch(string friend) => $"{friend} wants a rematch".ToUpperInvariant();
 
         public static string RoomLabel(string room, bool sameBuild) => sameBuild ? room : $"{room} - other version";
 

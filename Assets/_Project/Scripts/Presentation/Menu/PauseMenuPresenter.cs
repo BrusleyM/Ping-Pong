@@ -139,7 +139,8 @@ namespace PingPong.Presentation
             }
 
             var mine = _modes.RematchOfferedBy == _modes.LocalPlayer;
-            Head(mine ? MenuText.WaitingForYourFriend : MenuText.YourFriendWantsARematch);
+            var friend = _modes.OpponentNickname;
+            Head(mine ? MenuText.WaitingForTheirAnswer(friend) : MenuText.WantsARematch(friend));
             OfferAfterMatch(mine ? MenuText.WaitingForTheOtherPlayer : MenuText.PlayAgain, false);
             if (!IsOpen && _gameOverOpen == null)
             {
@@ -223,7 +224,7 @@ namespace PingPong.Presentation
         private void WriteMatchResult()
         {
             var won = _modes.LastWinner == _modes.LocalPlayer;
-            _resultTitle.text = won ? "You win!" : "You lose";
+            _resultTitle.text = MatchText.Result(won, _modes.OpponentNickname);
             _resultScore.text = _modes.ScoreOf(_modes.LocalPlayer) + " : " + _modes.ScoreOf(Opposite(_modes.LocalPlayer));
             _resultIsIn = true;
         }

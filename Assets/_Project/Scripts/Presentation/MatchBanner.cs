@@ -38,7 +38,9 @@ namespace PingPong.Presentation
 
         GameMode Mode => _modes != null ? _modes.Mode : GameMode.Online;
 
-        string OpponentName => MatchText.OpponentName(Mode, HudNames.OpponentLevel(_theme, _modes));
+        string OpponentName => MatchText.OpponentName(Mode, HudNames.OpponentLevel(_theme, _modes), Friend);
+
+        string Friend => _modes != null ? _modes.OpponentNickname : null;
 
         void OnValidate()
         {
@@ -75,7 +77,7 @@ namespace PingPong.Presentation
         void OnPointWon(Side winner, PointReason reason)
         {
             if (_match.Phase == MatchPhase.GameOver) return;
-            Show(BannerKinds.ForPoint(winner, Local), MatchText.PointTitle(winner, Local, Mode), MatchText.Describe(reason));
+            Show(BannerKinds.ForPoint(winner, Local), MatchText.PointTitle(winner, Local, Mode, Friend), MatchText.Describe(reason));
         }
 
         void OnGameWon(Side winner) => Show(BannerKinds.ForGame(winner, Local), MatchText.Game(winner, Local, OpponentName), string.Empty);

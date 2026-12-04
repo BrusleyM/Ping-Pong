@@ -67,6 +67,23 @@ namespace PingPong.Tests
         }
 
         [Test]
+        public void ANameArrivesWithoutMarkupAndNoLongerThanANickname()
+        {
+            string name = NetworkWire.DecodeName(System.Text.Encoding.UTF8.GetBytes("<size=900>Thabo the Great"));
+
+            Assert.That(name, Does.StartWith("size900Tha"));
+            Assert.That(name.Length, Is.LessThanOrEqualTo(NicknameRules.MaxLength));
+        }
+
+        [Test]
+        public void LineBreaksAndInvisibleCharactersAreDroppedFromAName()
+        {
+            string name = NetworkWire.DecodeName(System.Text.Encoding.UTF8.GetBytes("\\n\nTha\u202Ebo"));
+
+            Assert.That(name, Is.EqualTo("nThabo"));
+        }
+
+        [Test]
         public void AStrikeSurvivesTheWireUnchanged()
         {
             var strike = new StrikeCommand(Side.Far, new Vector3(0.2f, 1f, 1.4f), new Vector3(-1f, 2f, -6f));

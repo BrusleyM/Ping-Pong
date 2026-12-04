@@ -44,6 +44,9 @@ namespace PingPong.Gameplay
         public event Action<bool> PauseChanged;
         public bool IsPaused => _match.IsPaused;
         public Side RematchOfferedBy => _match.RematchOfferedBy;
+        public const string UnnamedFriend = "Opponent";
+        public string OpponentNickname =>
+            Mode != GameMode.Online ? null : string.IsNullOrEmpty(AppServices.Network.PeerName) ? UnnamedFriend : AppServices.Network.PeerName;
         public event Action RematchOfferChanged;
 
         /// <summary>Raised when the player presses the menu button.</summary>
@@ -140,6 +143,7 @@ namespace PingPong.Gameplay
             LeaveOnline();
             EnterOnline();
             _replicator.Attach(network, LocalPlayer);
+            network.SendName(AppServices.Profile.Current?.Nickname);
             if (_poses != null) _poses.Attach(network);
             if (role == OnlineRole.Client)
             {
@@ -167,6 +171,7 @@ namespace PingPong.Gameplay
             network.PeerReady -= StartHostedMatchWhenPeerReady;
             network.RematchRequested -= OnRematchRequested;
             network.PauseRequested -= OnPauseRequested;
+            network.PeerNamed -= OnPeerNamed;
             _replicator.HostMatchStarted -= AnnounceMatchStart;
             _replicator.Detach();
             if (_poses != null) _poses.Detach();
@@ -209,6 +214,7 @@ namespace PingPong.Gameplay
             AppServices.Network.Disconnected += OnNetworkLost;
             AppServices.Network.RematchRequested += OnRematchRequested;
             AppServices.Network.PauseRequested += OnPauseRequested;
+            AppServices.Network.PeerNamed += OnPeerNamed;
             Changed?.Invoke();
         }
 
@@ -237,6 +243,8 @@ namespace PingPong.Gameplay
             else if (AppServices.Network.IsHost) PlayAgainAs(_localPlayer);
             else AppServices.Network.RequestRematch(_match.Snapshot.MatchNumber);
         }
+
+        void OnPeerNamed() => Changed?.Invoke();
 
         void OnPauseRequested(bool paused)
         {

@@ -46,6 +46,7 @@ namespace PingPong.Tests
         {
             typeof(GameModeController).GetMethod("OnDisable", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(_modes, null);
             AppServices.Network = _previousNetwork;
+            AppServices.Replace(null, null);
             foreach (var created in _created) Object.DestroyImmediate(created);
             _created.Clear();
         }
@@ -378,6 +379,65 @@ namespace PingPong.Tests
             snapshot.ScoreNear = 1;
             snapshot.Tick++;
             _match.ApplySnapshot(snapshot);
+        }
+
+        [Test]
+        public void JoiningAFriendSendsThemOurName()
+        {
+            SaveOurNickname("Lerato");
+
+            _modes.ContinueOnline(OnlineRole.Client);
+
+            Assert.That(_network.NamesSent, Is.EqualTo(new[] { "Lerato" }));
+        }
+
+        [Test]
+        public void AFriendJoiningTheReopenedRoomIsToldOurNameAgain()
+        {
+            SaveOurNickname("Lerato");
+            HostAGameWithAPointPlayed();
+            _network.Drop();
+
+            _network.ReceivePeerReady();
+
+            Assert.That(_network.NamesSent, Is.EqualTo(new[] { "Lerato", "Lerato" }));
+        }
+
+        [Test]
+        public void AFriendWhoSentNoNameIsStillNotCalledTheComputer()
+        {
+            _modes.ContinueOnline(OnlineRole.Client);
+
+            Assert.That(_modes.OpponentNickname, Is.EqualTo(GameModeController.UnnamedFriend));
+        }
+
+        [Test]
+        public void TheFriendIsCalledByTheNameTheySend()
+        {
+            _modes.ContinueOnline(OnlineRole.Client);
+            int changes = 0;
+            _modes.Changed += () => changes++;
+
+            _network.ReceivePeerName("Thabo");
+
+            Assert.That(_modes.OpponentNickname, Is.EqualTo("Thabo"));
+            Assert.That(changes, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void TheComputerHasNoNickname()
+        {
+            _network.ReceivePeerName("Thabo");
+            _modes.StartSolo(0);
+
+            Assert.That(_modes.OpponentNickname, Is.Null);
+        }
+
+        static void SaveOurNickname(string nickname)
+        {
+            var profile = new ProfileService(new InMemoryStore<PlayerProfile>());
+            profile.TrySave(nickname, TeamColour.Red);
+            AppServices.Replace(profile, null);
         }
 
         void HostAGameThatHasBeenWon()
