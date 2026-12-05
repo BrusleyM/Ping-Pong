@@ -165,14 +165,16 @@ namespace PingPong.EditorTools
         internal static Slider SliderRow(Transform parent, string name, Vector2 position, float width)
         {
             const float trackHeight = 44f;
+            const float fillInset = 8f;
             var rect = Rect(parent, name, position, new Vector2(width, trackHeight));
             var slider = GetOrAdd<Slider>(rect.gameObject);
             var background = Picture(rect, "Background", "ui_track", Vector2.zero, new Vector2(width, 40f));
             Fill(background.rectTransform, 0f);
             var fillArea = Stretch(rect, "Fill Area");
-            fillArea.offsetMin = new Vector2(8f, 8f);
-            fillArea.offsetMax = new Vector2(-8f, -8f);
+            fillArea.offsetMin = Vector2.one * fillInset;
+            fillArea.offsetMax = -Vector2.one * fillInset;
             var fill = Picture(fillArea, "Fill", "ui_round", Vector2.zero, new Vector2(20f, 24f), Theme.Success);
+            fill.pixelsPerUnitMultiplier = fill.sprite.border.x / (trackHeight * 0.5f - fillInset);
             fill.rectTransform.anchorMin = Vector2.zero;
             fill.rectTransform.anchorMax = new Vector2(0f, 1f);
             fill.rectTransform.sizeDelta = new Vector2(20f, 0f);

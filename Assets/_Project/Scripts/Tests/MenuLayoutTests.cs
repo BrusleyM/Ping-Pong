@@ -106,6 +106,18 @@ namespace PingPong.Tests
         }
 
         [Test]
+        public void SliderFillsHaveEndsNoLargerThanTheirHeightSoTheyStayRound()
+        {
+            foreach (var slider in _canvas.GetComponentsInChildren<Slider>(true))
+            {
+                var fill = slider.fillRect.GetComponent<Image>();
+                var end = fill.sprite.border.x / fill.pixelsPerUnitMultiplier;
+
+                Assert.That(end, Is.LessThanOrEqualTo(slider.fillRect.rect.height * 0.5f + Tolerance), PathOf(slider.transform));
+            }
+        }
+
+        [Test]
         public void ListsFilledAtRuntimeHaveRoomForEveryEntry()
         {
             foreach (var group in _canvas.GetComponentsInChildren<VerticalLayoutGroup>(true))
