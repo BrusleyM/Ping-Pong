@@ -16,6 +16,7 @@ namespace PingPong.Tests
             public readonly List<(PeerMessage Message, bool Reliable)> Sent = new List<(PeerMessage, bool)>();
 
             public override bool PlayersCanPause => true;
+            public override float LateReturnSeconds => 0f;
             public override bool IsHost => Host;
             public override bool IsConnected => Connected;
             public override IReadOnlyList<RoomAnnouncement> Rooms => System.Array.Empty<RoomAnnouncement>();

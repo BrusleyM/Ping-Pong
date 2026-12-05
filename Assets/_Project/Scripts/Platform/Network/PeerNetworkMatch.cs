@@ -12,6 +12,7 @@ namespace PingPong.Platform.Network
         public abstract bool PlayersCanPause { get; }
         public abstract bool IsHost { get; }
         public abstract bool IsConnected { get; }
+        public abstract float LateReturnSeconds { get; }
         public abstract IReadOnlyList<RoomAnnouncement> Rooms { get; }
         public bool PeerIsReady { get; private set; }
         public string PeerName { get; private set; }

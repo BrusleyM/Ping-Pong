@@ -15,6 +15,7 @@ namespace PingPong.Gameplay
         [SerializeField] MatchRulesProfile _profile;
 
         MatchRulesEngine _engine;
+        LateReturnReferee _referee;
         Countdown _nextServe; // the pause after a point, then the next serve
 
         /// <summary>The table the ball plays on (the ball owns the reference).</summary>
@@ -37,6 +38,7 @@ namespace PingPong.Gameplay
             set
             {
                 _isAuthority = value;
+                if (!value) Referee.Forget();
                 SyncWatching();
                 // Only the authority runs the pause. Losing authority drops a pending one, so a stale due time can't
                 // fire later with no pause; becoming the authority in PointOver starts a fresh one.
@@ -111,6 +113,11 @@ namespace PingPong.Gameplay
         }
 
         MatchRulesEngine Engine => _engine ??= CreateEngine();
+        LateReturnReferee Referee => _referee ??= new LateReturnReferee(Engine);
+
+        public void AllowLateReturns(Side from, Func<float> graceSeconds) => Referee.WaitFor(from, graceSeconds);
+
+        public void StopAllowingLateReturns() => Referee.StopWaiting();
         MatchPacing Pacing => _profile.Pacing;
 
         MatchRulesEngine CreateEngine()
@@ -210,7 +217,7 @@ namespace PingPong.Gameplay
             LastHitTime = Time.time;
             HitCount++;
             PaddleHit?.Invoke(player);
-            if (IsAuthority) Engine.RegisterHit(player, Table.Frame.IsOverTable(from));
+            if (IsAuthority) Referee.RegisterHit(player, Table.Frame.IsOverTable(from));
             else StrikeForwarded?.Invoke(new StrikeCommand(player, from, velocity));
             return true;
         }
@@ -223,11 +230,11 @@ namespace PingPong.Gameplay
         {
             // Touches the rules do not care about (point over, game over, the receiver touching the held serve ball) neither
             // count nor use up the swing's grace.
-            if (!IsAuthority || IsPaused || Phase.HoldsServe(ServeHeld) || !Phase.ContactMatters(Server, player) || !_judge.ShouldCount(player, Time.time)) return;
+            if (!IsAuthority || IsPaused || Referee.Ignores(player) || Phase.HoldsServe(ServeHeld) || !Phase.ContactMatters(Server, player) || !_judge.ShouldCount(player, Time.time)) return;
             LastHitTime = Time.time;
             HitCount++;
             PaddleHit?.Invoke(player);
-            Engine.RegisterHit(player, Table.Frame.IsOverTable(at));
+            Referee.RegisterHit(player, Table.Frame.IsOverTable(at));
             if (Phase == MatchPhase.Rally) _ball.EndHover(); // a legal serve: let the ball fly with the velocity it was given
         }
 
@@ -238,7 +245,7 @@ namespace PingPong.Gameplay
 
         void OnTableBounce(Side side)
         {
-            if (IsAuthority) Engine.RegisterTableBounce(side);
+            if (IsAuthority) Referee.RegisterTableBounce(side, Time.time);
         }
 
         void OnOtherContact(BallContact contact)
@@ -246,7 +253,7 @@ namespace PingPong.Gameplay
             if (!IsAuthority) return;
             if (contact == BallContact.Net) { Engine.RegisterNetTouch(); return; }
             if (Phase == MatchPhase.WaitingForServe) PlaceServeBall(); // dropped while serving
-            else Engine.RegisterBallDead();
+            else Referee.RegisterBallDead(Time.time);
         }
 
         void Update()
@@ -257,7 +264,8 @@ namespace PingPong.Gameplay
             {
                 case MatchPhase.Rally:
                     bool lost = local.y < Pacing.DeadBelow || local.sqrMagnitude > Pacing.DeadBeyond * Pacing.DeadBeyond;
-                    if (lost || Time.time - LastHitTime > Pacing.RallyTimeout) Engine.RegisterBallDead();
+                    if (lost || Time.time - LastHitTime > Pacing.RallyTimeout) Referee.RegisterBallDead(Time.time);
+                    Referee.Tick(Time.time);
                     break;
                 case MatchPhase.WaitingForServe when !_ball.Body.isKinematic && local.y < Pacing.ServeResetBelow:
                     PlaceServeBall(); // a tossed serve fell without being hit

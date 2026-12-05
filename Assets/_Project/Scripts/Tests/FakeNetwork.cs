@@ -10,6 +10,7 @@ namespace PingPong.Tests
 
         public bool IsHost { get; set; }
         public bool PlayersCanPause { get; set; } = true;
+        public float LateReturnSeconds { get; set; }
         public readonly List<BallState> PublishedBalls = new List<BallState>();
         public bool IsConnected => true;
         public bool PeerIsReady { get; private set; }
