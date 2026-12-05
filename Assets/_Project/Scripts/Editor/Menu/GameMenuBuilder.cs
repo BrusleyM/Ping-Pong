@@ -18,6 +18,9 @@ namespace PingPong.EditorTools
     {
         private const float CanvasMetres = 0.9f;
 
+        private static readonly string[] PauseMenuParts = { "UI", "SceneLoader", "HeadTracking", "ViewHeight" };
+        private static readonly string[] WiredParts = PauseMenuParts.Concat(new[] { "GameStarter", "SettingsApplier", "TeamColouring" }).ToArray();
+
         internal const string PauseMenuRoot = "PauseMenu";
         internal const string PauseMenuCanvasRoot = "PauseMenuCanvas";
 
@@ -28,12 +31,12 @@ namespace PingPong.EditorTools
             MenuAssetsBuilder.Build();
             Theme = MenuAssetsBuilder.Theme;
             var scene = EditorSceneManager.OpenScene(MenuSceneBuilder.GamePath, OpenSceneMode.Single);
-            LevelPrefabs.Edit(scene, GameLevelLayout.Level, Wire, "UI", "GameStarter", "SettingsApplier", "TeamColouring");
+            LevelPrefabs.Edit(scene, GameLevelLayout.Level, Wire, WiredParts);
             EditorSceneManager.SaveScene(scene, MenuSceneBuilder.GamePath);
             Debug.Log("Ping Pong: Game menus built.");
         }
 
-        internal static void LayoutPauseMenu(Scene scene) => LevelPrefabs.Edit(scene, GameLevelLayout.Level, BuildPauseMenu, "UI");
+        internal static void LayoutPauseMenu(Scene scene) => LevelPrefabs.Edit(scene, GameLevelLayout.Level, BuildPauseMenu, PauseMenuParts);
 
         private static void Wire(Scene scene)
         {

@@ -24,6 +24,12 @@ namespace PingPong.Tests
         public void CloseGameScene() => EditorSceneManager.ClosePreviewScene(_scene);
 
         [Test]
+        public void Editing_a_part_the_layout_does_not_have_is_refused()
+        {
+            Assert.Throws<System.ArgumentException>(() => LevelPrefabs.Edit(default, GameLevelLayout.Level, _ => { }, "Missing"));
+        }
+
+        [Test]
         public void The_game_scene_holds_nothing_but_its_level_prefab()
         {
             Assert.AreEqual(1, _roots.Length);

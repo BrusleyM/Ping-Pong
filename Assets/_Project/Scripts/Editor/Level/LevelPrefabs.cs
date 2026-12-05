@@ -12,6 +12,12 @@ namespace PingPong.EditorTools
     {
         public static void Edit(Scene scene, LevelPart level, Action<Scene> edit, params string[] editedParts)
         {
+            var unknown = editedParts.Where(name => name != level.Name && !level.ContainsAny(new[] { name })).ToArray();
+            if (unknown.Length > 0)
+            {
+                throw new ArgumentException($"{level.Name} has no part named {string.Join(", ", unknown)}", nameof(editedParts));
+            }
+
             var path = scene.path;
             try
             {
@@ -21,6 +27,7 @@ namespace PingPong.EditorTools
             }
             catch
             {
+                Debug.LogError($"Editing {level.Name} failed and the scene was reloaded. Check git for partly written prefabs under {level.Folder}.");
                 EditorSceneManager.OpenScene(path, OpenSceneMode.Single);
                 throw;
             }
