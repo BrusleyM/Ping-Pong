@@ -36,7 +36,7 @@ namespace PingPong.Tests
         {
             Theme = AssetDatabase.LoadAssetAtPath<UiTheme>("Assets/_Project/Settings/UiTheme.asset");
             _scene = EditorSceneManager.OpenPreviewScene(_scenePath);
-            Canvas = (RectTransform)_scene.GetRootGameObjects().Single(root => root.name == _canvasName).transform;
+            Canvas = (RectTransform)_scene.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<Canvas>(true)).Single(canvas => canvas.name == _canvasName).transform;
         }
 
         [OneTimeTearDown]

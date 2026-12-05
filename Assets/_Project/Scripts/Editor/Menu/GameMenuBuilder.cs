@@ -28,12 +28,20 @@ namespace PingPong.EditorTools
             MenuAssetsBuilder.Build();
             Theme = MenuAssetsBuilder.Theme;
             var scene = EditorSceneManager.OpenScene(MenuSceneBuilder.GamePath, OpenSceneMode.Single);
-            var world = FindRoot(scene, "World");
-            var modes = world.transform.Find("Match").GetComponent<GameModeController>();
-            var grip = world.transform.Find("Player/Paddle").GetComponent<PaddleGrip>();
+            LevelPrefabs.Edit(scene, GameLevelLayout.Level, Wire);
+            EditorSceneManager.SaveScene(scene, MenuSceneBuilder.GamePath);
+            Debug.Log("Ping Pong: Game menus built.");
+        }
 
-            Shelve(world, "UI/ModeMenuMeta");
-            Shelve(world, "Tutorial");
+        internal static void LayoutPauseMenu(Scene scene) => LevelPrefabs.Edit(scene, GameLevelLayout.Level, BuildPauseMenu);
+
+        private static void Wire(Scene scene)
+        {
+            var modes = FindOnly<GameModeController>(scene);
+            var grip = SceneObjects.Find(scene, "Paddle").GetComponent<PaddleGrip>();
+
+            Shelve(scene, "ModeMenuMeta");
+            Shelve(scene, "Tutorial");
 
             var starter = GetOrAdd<GameStarter>(GetOrCreate("GameStarter"));
             Set(starter, "_modes", modes);
@@ -42,43 +50,21 @@ namespace PingPong.EditorTools
 
             var colouring = GetOrAdd<TeamColouring>(GetOrCreate("TeamColouring"));
             Set(colouring, "_theme", Theme);
-            Set(colouring, "_playerHandle", HandleOf(world, "Player/Paddle"));
-            Set(colouring, "_opponentHandle", HandleOf(world, "Match/AIPaddle"));
+            Set(colouring, "_playerHandle", HandleOf(grip.transform));
+            Set(colouring, "_opponentHandle", HandleOf(SceneObjects.Find(scene, "AIPaddle")));
 
             BuildPauseMenu(scene);
-            EditorSceneManager.SaveScene(scene, MenuSceneBuilder.GamePath);
-            Debug.Log("Ping Pong: Game menus built.");
         }
 
-        private static Renderer HandleOf(GameObject world, string paddlePath)
+        private static Renderer HandleOf(Transform paddle) =>
+            paddle.GetComponentsInChildren<Renderer>(true).FirstOrDefault(renderer => renderer.name == "HandleMesh");
+
+        private static T FindOnly<T>(Scene scene) where T : Component =>
+            scene.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<T>(true)).Single();
+
+        private static void Shelve(Scene scene, string name)
         {
-            foreach (var renderer in world.transform.Find(paddlePath).GetComponentsInChildren<Renderer>(true))
-            {
-                if (renderer.name == "HandleMesh")
-                {
-                    return renderer;
-                }
-            }
-
-            return null;
-        }
-
-        private static GameObject FindRoot(Scene scene, string name)
-        {
-            foreach (var root in scene.GetRootGameObjects())
-            {
-                if (root.name == name)
-                {
-                    return root;
-                }
-            }
-
-            return null;
-        }
-
-        private static void Shelve(GameObject world, string path)
-        {
-            var target = world.transform.Find(path);
+            var target = SceneObjects.Find(scene, name);
             if (target != null)
             {
                 target.gameObject.SetActive(false);
@@ -89,7 +75,7 @@ namespace PingPong.EditorTools
 
         internal static void BuildPauseMenu(Scene scene)
         {
-            var modes = scene.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<GameModeController>(true)).Single();
+            var modes = FindOnly<GameModeController>(scene);
             var head = MenuSceneBuilder.FindInScene(scene, "CenterEyeAnchor");
             var loader = GetOrAdd<UnitySceneLoader>(GetOrCreate("SceneLoader"));
             var controller = GetOrCreate(PauseMenuRoot);

@@ -34,8 +34,7 @@ namespace PingPong.EditorTools
         {
             Transform found = parent != null ? parent.Find(name) : null;
             if (found == null && parent == null)
-                found = Object.FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None)
-                    .FirstOrDefault(t => t.parent == null && t.name == name);
+                found = SceneObjects.Find(UnityEngine.SceneManagement.SceneManager.GetActiveScene(), name);
             if (found != null) return found.gameObject;
             var go = new GameObject(name);
             if (parent != null) go.transform.SetParent(parent, false);

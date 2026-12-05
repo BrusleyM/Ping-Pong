@@ -17,7 +17,7 @@ namespace PingPong.EditorTools
 
             var openBefore = EditorSceneManager.GetActiveScene().path;
             Rebuild(MenuSceneBuilder.MenuPath, MenuSceneBuilder.LayoutMenu);
-            Rebuild(MenuSceneBuilder.GamePath, GameMenuBuilder.BuildPauseMenu);
+            Rebuild(MenuSceneBuilder.GamePath, GameMenuBuilder.LayoutPauseMenu);
 
             AssetDatabase.SaveAssets();
             if (!string.IsNullOrEmpty(openBefore))
