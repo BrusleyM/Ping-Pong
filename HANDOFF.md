@@ -14,7 +14,7 @@ Repo BrusleyM/Ping-Pong (public). Default branch `main`, work branch `develop`. 
 ## State
 - develop is at version **0.0.8 (code 210)** (the build uploaded to Meta; fixed by PR 66, was wrongly 0.0.7 (217)). PRs 55-65 are merged; PR 66 (scoreboards, banner, restart) and PR 67 (World prefab, stacked on 66) are open.
 - **Scenes:** the build launches `Assets/_Project/Scenes/Menu.unity` and plays in `Game_GameFeel.unity`.
-- Shared objects live in `Assets/_Project/Prefabs/World.prefab` (World > Environment, Match, Player, UI, Platform > leaf prefabs; one shared `Scoreboard.prefab` at both ends). Edit prefabs in Unity and apply overrides to the prefab that owns them; there is no scene setup tool any more (deleted in PR 67; git history has it).
+- `World` is a plain object in both scenes, so edit its hierarchy in the scene. `Assets/_Project/Prefabs/World.prefab` is used by no scene (only `TutorialSceneWiringTests` loads it). There is no scene setup tool.
 - **Menu** (ModeMenuMeta): Meta canvas ray/poke templates; opens at 0.55 m. Start picks a level, starts solo vs AI, paddle goes to the right hand. Only grip (grab paddle) and the left menu button remain on the controllers.
 - Paddle: controllers use the snapped toggle grip (`PaddleGrip`); bare hands keep Meta's free grab.
 - Rules done: let serves, receiver-volley let. AI returns serves and holds the paddle face-on.
