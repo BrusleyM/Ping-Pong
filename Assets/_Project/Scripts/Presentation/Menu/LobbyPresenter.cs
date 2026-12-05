@@ -236,7 +236,7 @@ namespace PingPong.Presentation
             }
 
             AppServices.PendingOnline = _role;
-            loader.Load(SceneNames.PxGame);
+            loader.Load(SceneNames.Game);
         }
 
         private void OnDisconnected()

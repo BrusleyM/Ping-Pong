@@ -3,11 +3,9 @@ using System.Linq;
 using Framework;
 using PingPong.Core;
 using PingPong.Gameplay;
-using PingPong.Platform.Meta;
 using PingPong.Presentation;
 using TMPro;
 using UnityEditor;
-using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
@@ -19,100 +17,8 @@ namespace PingPong.EditorTools
 {
     internal static class MenuSceneBuilder
     {
-        internal const string GamePath = "Assets/_Project/Scenes/" + SceneNames.PxGame + ".unity";
+        internal const string GamePath = "Assets/_Project/Scenes/" + SceneNames.Game + ".unity";
         internal const string MenuPath = "Assets/_Project/Scenes/Menu.unity";
-        private const float CanvasMetres = 1.5f;
-        private static readonly string[] GameOnlyRoots = { GameMenuBuilder.PauseMenuRoot, GameMenuBuilder.PauseMenuCanvasRoot, "GameStarter", "TeamColouring", "SettingsApplier", "Game Feel", "Stadium", "RemotePlayer", "TableAlignment" };
-
-        [MenuItem("Ping Pong/Build Menu Scene")]
-        internal static void Build()
-        {
-            EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
-            MenuAssetsBuilder.Build();
-            Theme = MenuAssetsBuilder.Theme;
-            SplitScenes();
-            var scene = EditorSceneManager.OpenScene(MenuPath, OpenSceneMode.Single);
-            StripGameplay(scene);
-            BuildMenu(scene);
-            EditorSceneManager.SaveScene(scene, MenuPath);
-            SetBuildScenes();
-            AssetDatabase.SaveAssets();
-            Debug.Log("Ping Pong: Menu scene built.");
-        }
-
-        private static void SplitScenes()
-        {
-            if (AssetDatabase.LoadAssetAtPath<SceneAsset>(MenuPath) == null)
-            {
-                AssetDatabase.CopyAsset(GamePath, MenuPath);
-                return;
-            }
-
-            System.IO.File.Copy(GamePath, MenuPath, true);
-            AssetDatabase.ImportAsset(MenuPath, ImportAssetOptions.ForceUpdate);
-        }
-
-        private static void StripGameplay(Scene scene)
-        {
-            foreach (var root in scene.GetRootGameObjects())
-            {
-                if (GameOnlyRoots.Contains(root.name))
-                {
-                    Object.DestroyImmediate(root);
-                    continue;
-                }
-
-                if (root.name != "World")
-                {
-                    continue;
-                }
-
-                if (PrefabUtility.IsPartOfPrefabInstance(root))
-                {
-                    PrefabUtility.UnpackPrefabInstance(root, PrefabUnpackMode.OutermostRoot, InteractionMode.AutomatedAction);
-                }
-
-                foreach (var path in new[] { "Match", "Platform", "Tutorial", "Player/Paddle", "Player/WristGlanceMenu", "Environment/Table_Tennis", "Environment/Table", "UI/ModeMenuMeta" })
-                {
-                    var child = root.transform.Find(path);
-                    if (child != null)
-                    {
-                        Object.DestroyImmediate(child.gameObject);
-                    }
-                }
-            }
-        }
-
-        private static void BuildMenu(Scene scene)
-        {
-            var head = FindInScene(scene, "CenterEyeAnchor");
-            var stage = BuildPreviewStage(out var camera, out var preview);
-            var canvas = BuildCanvas(null);
-            var flow = BuildScreens(canvas, camera, preview);
-
-            GetOrAdd<SettingsApplier>(GetOrCreate("SettingsApplier"));
-
-            var placer = GetOrAdd<EyeHeightPlacer>(canvas.gameObject);
-            Set(placer, "_eyes", head);
-            Set(placer, "_target", canvas);
-            SetF(placer, "_distanceInFront", 1.2f);
-            SetF(placer, "_heightOffset", -0.05f);
-            SetEnum(placer, "_facing", (int)PlacementFacing.SameAsViewDirection);
-            SetBool(placer, "_placeOnEnable", false);
-            var tracking = GetOrAdd<MetaHeadTracking>(GetOrCreate("HeadTracking"));
-            var trigger = GetOrAdd<PlaceOnHeadTracking>(canvas.gameObject);
-            Set(trigger, "_placer", placer);
-            SetSeam(trigger, "_tracking", tracking);
-            ViewHeightSetup.Wire(scene, null, canvas.gameObject, placer);
-
-            var loader = GetOrAdd<UnitySceneLoader>(GetOrCreate("SceneLoader"));
-            var difficulty = canvas.GetComponentInChildren<DifficultyScreenPresenter>(true);
-            SetSeam(difficulty, "_loader", loader);
-            LobbyBuilder.AddTo(canvas);
-
-            Selection.activeObject = flow;
-            stage.name = "PreviewStage";
-        }
 
         internal static void LayoutMenu(Scene scene)
         {
@@ -137,79 +43,6 @@ namespace PingPong.EditorTools
             }
 
             return null;
-        }
-
-        private static GameObject BuildPreviewStage(out Camera camera, out CharacterPreview preview)
-        {
-            var stage = GetOrCreate("PreviewStage");
-            stage.transform.position = new Vector3(0f, -300f, 0f);
-            var character = stage.transform.Find("Character");
-            if (character == null)
-            {
-                var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(MenuAssetsBuilder.CharacterPrefabPath);
-                var instance = (GameObject)PrefabUtility.InstantiatePrefab(prefab, stage.transform);
-                instance.name = "Character";
-                character = instance.transform;
-            }
-
-            character.localPosition = Vector3.zero;
-            character.localRotation = Quaternion.Euler(0f, 160f, 0f);
-            foreach (var controller in character.GetComponentsInChildren<CharacterController>(true))
-            {
-                Object.DestroyImmediate(controller);
-            }
-
-            var cameraObject = GetOrCreate("Camera", stage.transform);
-            cameraObject.transform.localPosition = new Vector3(0f, 1f, 3.2f);
-            cameraObject.transform.localRotation = Quaternion.Euler(0f, 180f, 0f);
-            camera = GetOrAdd<Camera>(cameraObject);
-            camera.clearFlags = CameraClearFlags.SolidColor;
-            camera.backgroundColor = new Color(0f, 0f, 0f, 0f);
-            camera.fieldOfView = 28f;
-            camera.nearClipPlane = 0.3f;
-            camera.farClipPlane = 12f;
-            camera.targetTexture = AssetDatabase.LoadAssetAtPath<RenderTexture>(MenuAssetsBuilder.PreviewTexturePath);
-            camera.enabled = false;
-            var listener = cameraObject.GetComponent<AudioListener>();
-            if (listener != null)
-            {
-                Object.DestroyImmediate(listener);
-            }
-
-            var light = GetOrCreate("Light", stage.transform);
-            light.transform.localPosition = new Vector3(1.2f, 2.6f, 2.2f);
-            var lightComponent = GetOrAdd<Light>(light);
-            lightComponent.type = LightType.Point;
-            lightComponent.range = 9f;
-            lightComponent.intensity = 6f;
-
-            preview = GetOrAdd<CharacterPreview>(stage);
-            var renderers = character.GetComponentsInChildren<Renderer>(true);
-            SetArray(preview, "_renderers", renderers);
-            Set(preview, "_red", AssetDatabase.LoadAssetAtPath<Material>(MenuAssetsBuilder.RedMaterialPath));
-            Set(preview, "_blue", AssetDatabase.LoadAssetAtPath<Material>(MenuAssetsBuilder.BlueMaterialPath));
-            Set(preview, "_turntable", character);
-            return stage;
-        }
-
-        private static RectTransform BuildCanvas(Transform root)
-        {
-            var canvasObject = GetOrCreate("MenuCanvas", root);
-            var canvas = GetOrAdd<Canvas>(canvasObject);
-            canvas.renderMode = RenderMode.WorldSpace;
-            canvas.additionalShaderChannels = AdditionalCanvasShaderChannels.TexCoord1 | AdditionalCanvasShaderChannels.Normal | AdditionalCanvasShaderChannels.Tangent;
-            GetOrAdd<GraphicRaycaster>(canvasObject);
-            var rect = (RectTransform)canvasObject.transform;
-            rect.sizeDelta = new Vector2(1600f, 900f);
-            rect.position = new Vector3(0f, 1.5f, 1.2f);
-            rect.localRotation = Quaternion.identity;
-            rect.localScale = Vector3.one * (CanvasMetres / 1600f);
-
-            Cover(rect, "Backdrop");
-
-            ModeMenuBuilder.AddCanvasTemplate(canvas, "ISDK_RayCanvasInteraction", ModeMenuBuilder.RayCanvasTemplateGuid);
-            ModeMenuBuilder.AddCanvasTemplate(canvas, "ISDK_PokeCanvasInteraction", ModeMenuBuilder.PokeCanvasTemplateGuid);
-            return rect;
         }
 
         private static MenuFlowPresenter BuildScreens(RectTransform canvas, Camera previewCamera, CharacterPreview preview)
@@ -572,15 +405,6 @@ namespace PingPong.EditorTools
             }
 
             so.ApplyModifiedPropertiesWithoutUndo();
-        }
-
-        private static void SetBuildScenes()
-        {
-            EditorBuildSettings.scenes = new[]
-            {
-                new EditorBuildSettingsScene(MenuPath, true),
-                new EditorBuildSettingsScene(GamePath, true)
-            };
         }
     }
 }
