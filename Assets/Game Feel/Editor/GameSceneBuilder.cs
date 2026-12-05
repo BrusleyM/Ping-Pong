@@ -26,6 +26,11 @@ namespace PingPong.GameFeel.EditorTools
                 Debug.LogError("[Game Feel] Can't find the game scene at " + SourceScenePath);
                 return;
             }
+            if (AssetDatabase.LoadAssetAtPath<GameObject>(StadiumPrefabs.StadiumPath) == null)
+            {
+                Debug.LogError("[Game Feel] Can't find the shared stadium prefab at " + StadiumPrefabs.StadiumPath);
+                return;
+            }
             Selection.activeObject = null;
             if (AssetDatabase.LoadAssetAtPath<SceneAsset>(ScenePath) != null) AssetDatabase.DeleteAsset(ScenePath);
             AssetDatabase.CopyAsset(SourceScenePath, ScenePath);
@@ -37,8 +42,7 @@ namespace PingPong.GameFeel.EditorTools
             boot.confettiMaterial = AssetDatabase.LoadAssetAtPath<Material>(StadiumGenerator.ConfettiMaterialPath);
             boot.popupFont = AssetDatabase.LoadAssetAtPath<TMPro.TMP_FontAsset>(PopupFontPath);
 
-            var stadium = new GameObject("Stadium").AddComponent<StadiumBuilder>();
-            StadiumGenerator.Build(stadium);
+            StadiumPrefabs.Instantiate(scene);
 
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
