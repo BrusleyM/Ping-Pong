@@ -157,7 +157,7 @@ namespace PingPong.EditorTools
             var icon = Picture(card.transform, "Icon", "ui_round", new Vector2(0f, 90f), new Vector2(170f, 170f));
             Label(icon.transform, "Glyph", glyph, 72f, true, Theme.Ink, Vector2.zero, new Vector2(170f, 170f));
             Label(card.transform, "Name", title, 54f, true, Color.white, new Vector2(0f, -70f), new Vector2(340f, 70f));
-            Label(card.transform, "Note", note, 30f, false, new Color(1f, 1f, 1f, 0.85f), new Vector2(0f, -135f), new Vector2(320f, 70f));
+            Label(card.transform, "Note", note, 30f, false, new Color(1f, 1f, 1f, 0.85f), new Vector2(0f, -142f), new Vector2(320f, 84f));
             card.transform.Find("Label").gameObject.SetActive(false);
             return card;
         }
@@ -184,7 +184,11 @@ namespace PingPong.EditorTools
             var handle = Picture(handleArea, "Handle", "ui_round", Vector2.zero, new Vector2(trackHeight, 0f), Theme.Accent);
             handle.rectTransform.anchorMin = Vector2.zero;
             handle.rectTransform.anchorMax = new Vector2(0f, 1f);
+            var reach = (Theme.MinTargetSize - trackHeight) * 0.5f;
             handle.raycastTarget = true;
+            handle.raycastPadding = Vector4.one * -reach;
+            background.raycastTarget = true;
+            background.raycastPadding = new Vector4(0f, -reach, 0f, -reach);
             slider.fillRect = fill.rectTransform;
             slider.handleRect = handle.rectTransform;
             slider.targetGraphic = handle;

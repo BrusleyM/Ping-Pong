@@ -29,6 +29,7 @@ MonoBehaviour:
   CardPadding: 48
   RowGap: 32
   SmallGap: 24
+  MinTargetSize: 64
   HoverScale: 1.08
   PressScale: 0.94
   SelectPeak: 1.2

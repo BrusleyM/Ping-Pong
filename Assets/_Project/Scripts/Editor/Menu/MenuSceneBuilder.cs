@@ -125,7 +125,8 @@ namespace PingPong.EditorTools
         internal static void LayoutMenu(Scene scene)
         {
             var stage = FindInScene(scene, "PreviewStage");
-            var canvas = BuildCanvas(null);
+            var canvas = (RectTransform)FindInScene(scene, "MenuCanvas");
+            Cover(canvas, "Backdrop");
             BuildScreens(canvas, stage.GetComponentInChildren<Camera>(true), stage.GetComponent<CharacterPreview>());
             LobbyBuilder.AddTo(canvas);
         }
@@ -285,8 +286,8 @@ namespace PingPong.EditorTools
             Picture(t, "Dot4", "ui_round", new Vector2(520f, 120f), new Vector2(52f, 52f), Theme.Primary);
             Picture(t, "Ball", "ui_round", new Vector2(360f, 215f), new Vector2(84f, 84f));
             Picture(t, "Paddle", "ui_round", new Vector2(-380f, 215f), new Vector2(130f, 130f), Theme.Primary);
-            Label(t, "TitleTop", "Ping Pong", 130f, true, Color.white, new Vector2(0f, 230f), new Vector2(900f, 150f));
-            var mania = Label(t, "TitleMania", "MANIA!", 150f, true, Theme.Accent, new Vector2(0f, 95f), new Vector2(900f, 170f));
+            Label(t, "TitleTop", "Ping Pong", 130f, true, Color.white, new Vector2(0f, 230f), new Vector2(900f, 160f));
+            var mania = Label(t, "TitleMania", "MANIA!", 150f, true, Theme.Accent, new Vector2(0f, 95f), new Vector2(900f, 182f));
             mania.rectTransform.localRotation = Quaternion.Euler(0f, 0f, -3f);
             play = Button(t, "Play", "Play", "ui_button_primary", new Vector2(0f, -70f), new Vector2(560f, 150f), 70f, Color.white);
             tutorial = Button(t, "Tutorial", "Tutorial", "ui_button_secondary", new Vector2(0f, Under(RectOf(play.gameObject), Theme.RowGap, 110f)), new Vector2(460f, 110f), 48f, Color.white, true, true);
@@ -295,7 +296,7 @@ namespace PingPong.EditorTools
             chip = Button(t, "ProfileChip", string.Empty, "ui_button_white", TopLeftCorner(chipSize), chipSize, 10f, Theme.Ink);
             chip.transform.Find("Label").gameObject.SetActive(false);
             chipDot = Picture(chip.transform, "Dot", "ui_round", new Vector2(-120f, 4f), new Vector2(60f, 60f), Theme.TeamRed);
-            Label(chip.transform, "Caption", "PLAYER", 22f, false, new Color(0.45f, 0.35f, 0.65f, 1f), new Vector2(30f, 24f), new Vector2(200f, 28f), TextAlignmentOptions.Left);
+            Label(chip.transform, "Caption", "PLAYER", 22f, false, new Color(0.45f, 0.35f, 0.65f, 1f), new Vector2(30f, 24f), new Vector2(200f, 32f), TextAlignmentOptions.Left);
             chipName = Label(chip.transform, "Name", "Loading…", 34f, true, Theme.Ink, new Vector2(30f, -10f), new Vector2(200f, 44f), TextAlignmentOptions.Left);
             var settingsSize = new Vector2(250f, 84f);
             settings = Button(t, "Settings", "Settings", "ui_button_secondary", TopRightCorner(settingsSize), settingsSize, 36f, Color.white);
@@ -328,8 +329,8 @@ namespace PingPong.EditorTools
             layout.childForceExpandWidth = layout.childForceExpandHeight = false;
             var template = Button(list, "LevelTemplate", string.Empty, "ui_button_white", Vector2.zero, new Vector2(780f, 108f), 10f, Theme.Ink);
             template.transform.Find("Label").gameObject.SetActive(false);
-            Label(template.transform, "Name", "Level", 56f, true, Theme.Ink, new Vector2(0f, 14f), new Vector2(740f, 64f));
-            Label(template.transform, "Note", "Note", 30f, false, new Color(0.14f, 0.07f, 0.25f, 0.75f), new Vector2(0f, -30f), new Vector2(740f, 40f));
+            Label(template.transform, "Name", "Level", 56f, true, Theme.Ink, new Vector2(0f, 14f), new Vector2(740f, 68f));
+            Label(template.transform, "Note", "Note", 30f, false, new Color(0.14f, 0.07f, 0.25f, 0.75f), new Vector2(0f, -30f), new Vector2(740f, 42f));
             template.gameObject.SetActive(false);
 
             var loading = Cover(t, "Loading", new Color(0.1f, 0.04f, 0.25f, 0.92f));
@@ -523,8 +524,9 @@ namespace PingPong.EditorTools
             var root = GetOrCreate("Toast", canvas);
             var rect = RectOf(root);
             rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.5f);
-            rect.anchoredPosition = new Vector2(0f, OnBottomMargin(96f));
-            rect.sizeDelta = new Vector2(620f, 96f);
+            var size = new Vector2(620f, 96f);
+            rect.anchoredPosition = new Vector2(0f, -(Theme.PanelSize.y + size.y) * 0.5f - Theme.SmallGap);
+            rect.sizeDelta = size;
             rect.localScale = Vector3.one;
             var panel = GetOrCreate("Panel", rect);
             var panelRect = RectOf(panel);

@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
 using PingPong.Presentation;
+using TMPro;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -10,52 +11,91 @@ using UnityEngine.UI;
 
 namespace PingPong.Tests
 {
-    [TestFixture("Assets/_Project/Scenes/Menu.unity", "MenuCanvas")]
-    [TestFixture("Assets/_Project/Scenes/Game.unity", "PauseMenuCanvas")]
-    [TestFixture("Assets/_Project/Scenes/Game_GameFeel.unity", "PauseMenuCanvas")]
-    [TestFixture("Assets/_Project/Scenes/Game_Online.unity", "PauseMenuCanvas")]
-    public sealed class MenuLayoutTests
+    public abstract class MenuCanvasFixture
     {
-        const float Tolerance = 0.5f;
+        protected const float Tolerance = 0.5f;
         const string CardSprite = "ui_panel_inner";
+        const string CoverSprite = "ui_panel_large";
 
         readonly string _scenePath;
         readonly string _canvasName;
         Scene _scene;
-        RectTransform _canvas;
-        UiTheme _theme;
 
-        public MenuLayoutTests(string scenePath, string canvasName)
+        protected MenuCanvasFixture(string scenePath, string canvasName)
         {
             _scenePath = scenePath;
             _canvasName = canvasName;
         }
 
+        protected RectTransform Canvas { get; private set; }
+
+        protected UiTheme Theme { get; private set; }
+
         [OneTimeSetUp]
         public void OpenScene()
         {
-            _theme = AssetDatabase.LoadAssetAtPath<UiTheme>("Assets/_Project/Settings/UiTheme.asset");
+            Theme = AssetDatabase.LoadAssetAtPath<UiTheme>("Assets/_Project/Settings/UiTheme.asset");
             _scene = EditorSceneManager.OpenPreviewScene(_scenePath);
-            _canvas = (RectTransform)_scene.GetRootGameObjects().Single(root => root.name == _canvasName).transform;
+            Canvas = (RectTransform)_scene.GetRootGameObjects().Single(root => root.name == _canvasName).transform;
         }
 
         [OneTimeTearDown]
         public void CloseScene() => EditorSceneManager.ClosePreviewScene(_scene);
 
+        protected bool CoversThePanel(Graphic graphic) => graphic is Image image && image.sprite != null && image.sprite.name == CoverSprite && image.rectTransform.rect.size == Theme.PanelSize && BoundsOf(image.rectTransform).center == Vector2.zero;
+
+        protected bool IsArrangedAtRuntime(RectTransform rect) => rect.parent.GetComponentInParent<LayoutGroup>(true) != null;
+
+        protected RectTransform CardAround(RectTransform rect)
+        {
+            for (var parent = rect.parent; parent != Canvas; parent = parent.parent)
+            {
+                if (parent.TryGetComponent(out Image image) && image.sprite != null && image.sprite.name == CardSprite)
+                {
+                    return (RectTransform)parent;
+                }
+            }
+
+            return null;
+        }
+
+        protected Rect BoundsOf(RectTransform rect)
+        {
+            var corners = new Vector3[4];
+            rect.GetWorldCorners(corners);
+            var local = corners.Select(corner => (Vector2)Canvas.InverseTransformPoint(corner)).ToList();
+            return Rect.MinMaxRect(local.Min(p => p.x), local.Min(p => p.y), local.Max(p => p.x), local.Max(p => p.y));
+        }
+
+        protected static Rect Shrink(Rect rect, float by) => Rect.MinMaxRect(rect.xMin + by, rect.yMin + by, rect.xMax - by, rect.yMax - by);
+
+        protected string PathOf(Transform part) => part == Canvas ? _canvasName : PathOf(part.parent) + "/" + part.name;
+    }
+
+    [TestFixture("Assets/_Project/Scenes/Menu.unity", "MenuCanvas")]
+    [TestFixture("Assets/_Project/Scenes/Game.unity", "PauseMenuCanvas")]
+    [TestFixture("Assets/_Project/Scenes/Game_GameFeel.unity", "PauseMenuCanvas")]
+    [TestFixture("Assets/_Project/Scenes/Game_Online.unity", "PauseMenuCanvas")]
+    public sealed class MenuLayoutTests : MenuCanvasFixture
+    {
+        public MenuLayoutTests(string scenePath, string canvasName) : base(scenePath, canvasName)
+        {
+        }
+
         [Test]
         public void EveryElementStaysInsideItsPanelByTheMinimumMargin()
         {
             var offenders = new List<string>();
-            foreach (var graphic in _canvas.GetComponentsInChildren<Graphic>(true))
+            foreach (var graphic in Canvas.GetComponentsInChildren<Graphic>(true))
             {
                 var rect = graphic.rectTransform;
-                if (CoversThePanel(rect) || IsArrangedAtRuntime(rect) || rect.GetComponentsInParent<Slider>(true).Any(slider => slider.transform != rect))
+                if (CoversThePanel(graphic) || IsArrangedAtRuntime(rect) || rect.GetComponentInParent<ToastPresenter>(true) != null || rect.GetComponentsInParent<Slider>(true).Any(slider => slider.transform != rect))
                 {
                     continue;
                 }
 
                 var card = CardAround(rect);
-                var allowed = card != null ? Shrink(BoundsOf(card), _theme.CardPadding) : Shrink(new Rect(_theme.PanelSize * -0.5f, _theme.PanelSize), _theme.OuterMargin);
+                var allowed = card != null ? Shrink(BoundsOf(card), Theme.CardPadding) : Shrink(new Rect(Theme.PanelSize * -0.5f, Theme.PanelSize), Theme.OuterMargin);
                 var bounds = BoundsOf(rect);
                 if (bounds.xMin < allowed.xMin - Tolerance || bounds.xMax > allowed.xMax + Tolerance || bounds.yMin < allowed.yMin - Tolerance || bounds.yMax > allowed.yMax + Tolerance)
                 {
@@ -70,7 +110,7 @@ namespace PingPong.Tests
         public void InteractablesOnTheSameScreenAreAtLeastTheSmallGapApart()
         {
             var offenders = new List<string>();
-            var screens = _canvas.GetComponentsInChildren<Selectable>(true)
+            var screens = Canvas.GetComponentsInChildren<Selectable>(true)
                 .Where(selectable => !IsArrangedAtRuntime((RectTransform)selectable.transform))
                 .GroupBy(selectable => selectable.GetComponentInParent<PanelPop>(true));
             foreach (var screen in screens)
@@ -83,7 +123,7 @@ namespace PingPong.Tests
                         var a = BoundsOf(all[i]);
                         var b = BoundsOf(all[j]);
                         var gap = Mathf.Max(b.xMin - a.xMax, a.xMin - b.xMax, Mathf.Max(b.yMin - a.yMax, a.yMin - b.yMax));
-                        if (gap < _theme.SmallGap - Tolerance)
+                        if (gap < Theme.SmallGap - Tolerance)
                         {
                             offenders.Add($"{PathOf(all[i])} and {PathOf(all[j])} are {gap} apart");
                         }
@@ -97,7 +137,7 @@ namespace PingPong.Tests
         [Test]
         public void SliderHandlesAreAsTallAndWideAsTheirTrack()
         {
-            foreach (var slider in _canvas.GetComponentsInChildren<Slider>(true))
+            foreach (var slider in Canvas.GetComponentsInChildren<Slider>(true))
             {
                 var track = ((RectTransform)slider.transform).rect.height;
 
@@ -108,7 +148,7 @@ namespace PingPong.Tests
         [Test]
         public void SliderFillsHaveEndsNoLargerThanTheirHeightSoTheyStayRound()
         {
-            foreach (var slider in _canvas.GetComponentsInChildren<Slider>(true))
+            foreach (var slider in Canvas.GetComponentsInChildren<Slider>(true))
             {
                 var fill = slider.fillRect.GetComponent<Image>();
                 var end = fill.sprite.border.x / fill.pixelsPerUnitMultiplier;
@@ -118,13 +158,64 @@ namespace PingPong.Tests
         }
 
         [Test]
+        public void EveryRaycastTargetOfAnInteractableIsAtLeastTheMinimumTargetSize()
+        {
+            foreach (var selectable in Canvas.GetComponentsInChildren<Selectable>(true))
+            {
+                var targets = selectable.GetComponentsInChildren<Graphic>(true).Where(graphic => graphic.raycastTarget).ToList();
+
+                Assert.That(targets, Is.Not.Empty, PathOf(selectable.transform));
+                foreach (var target in targets)
+                {
+                    var size = target.rectTransform.rect.size - new Vector2(target.raycastPadding.x + target.raycastPadding.z, target.raycastPadding.y + target.raycastPadding.w);
+                    Assert.That(Mathf.Min(size.x, size.y), Is.GreaterThanOrEqualTo(Theme.MinTargetSize - Tolerance), PathOf(target.transform));
+                }
+            }
+        }
+
+        [Test]
+        public void EveryWrittenTextFitsInsideItsBox()
+        {
+            var offenders = new List<string>();
+            foreach (var text in Canvas.GetComponentsInChildren<TMP_Text>(true))
+            {
+                var box = text.rectTransform.rect.size;
+                var needed = text.GetPreferredValues(text.text, box.x, 0f);
+                if (needed.x > box.x + Tolerance || needed.y > box.y + Tolerance)
+                {
+                    offenders.Add($"{PathOf(text.transform)} needs {needed} in {box}");
+                }
+            }
+
+            Assert.That(offenders, Is.Empty, string.Join("\n", offenders));
+        }
+    }
+
+    public sealed class MainMenuScreenLayoutTests : MenuCanvasFixture
+    {
+        public MainMenuScreenLayoutTests() : base("Assets/_Project/Scenes/Menu.unity", "MenuCanvas")
+        {
+        }
+
+        [Test]
+        public void TheToastSitsOutsideThePanelSoItNeverCoversAButton()
+        {
+            var toast = (RectTransform)Canvas.GetComponentInChildren<ToastPresenter>(true).transform;
+
+            Assert.That(BoundsOf(toast).yMax, Is.LessThanOrEqualTo(Theme.PanelSize.y * -0.5f - Theme.SmallGap + Tolerance));
+        }
+
+        [Test]
         public void ListsFilledAtRuntimeHaveRoomForEveryEntry()
         {
-            foreach (var group in _canvas.GetComponentsInChildren<VerticalLayoutGroup>(true))
+            var groups = Canvas.GetComponentsInChildren<VerticalLayoutGroup>(true);
+
+            Assert.That(groups.Select(group => group.name), Is.SupersetOf(new[] { "Levels", "Rooms", "Actions" }));
+            foreach (var group in groups)
             {
                 var heights = group.name switch
                 {
-                    "Levels" => Enumerable.Repeat(HeightOf(group, "LevelTemplate"), _theme.Difficulties.Length),
+                    "Levels" => Enumerable.Repeat(HeightOf(group, "LevelTemplate"), Theme.Difficulties.Length),
                     "Rooms" => Enumerable.Repeat(HeightOf(group, "RoomTemplate"), LobbyPresenter.MostRooms),
                     _ => group.transform.Cast<RectTransform>().Select(child => child.rect.height)
                 };
@@ -137,7 +228,10 @@ namespace PingPong.Tests
         [Test]
         public void TheKeyboardGridHoldsEveryKeyInsideItsArea()
         {
-            foreach (var keyboard in _canvas.GetComponentsInChildren<NicknameKeyboard>(true))
+            var keyboards = Canvas.GetComponentsInChildren<NicknameKeyboard>(true);
+
+            Assert.That(keyboards, Is.Not.Empty);
+            foreach (var keyboard in keyboards)
             {
                 var grid = keyboard.GetComponent<GridLayoutGroup>();
                 var keys = new SerializedObject(keyboard).FindProperty("_letters").stringValue.Length + 2;
@@ -148,39 +242,10 @@ namespace PingPong.Tests
 
                 Assert.That(needed.x, Is.LessThanOrEqualTo(area.x + Tolerance));
                 Assert.That(needed.y, Is.LessThanOrEqualTo(area.y + Tolerance));
-                Assert.That(Mathf.Min(grid.spacing.x, grid.spacing.y), Is.GreaterThanOrEqualTo(_theme.SmallGap));
+                Assert.That(Mathf.Min(grid.spacing.x, grid.spacing.y), Is.GreaterThanOrEqualTo(Theme.SmallGap));
             }
         }
 
         static float HeightOf(Component list, string template) => ((RectTransform)list.transform.Find(template)).rect.height;
-
-        bool CoversThePanel(RectTransform rect) => rect.rect.size == _theme.PanelSize;
-
-        bool IsArrangedAtRuntime(RectTransform rect) => rect.parent.GetComponentInParent<LayoutGroup>(true) != null;
-
-        RectTransform CardAround(RectTransform rect)
-        {
-            for (var parent = rect.parent; parent != _canvas; parent = parent.parent)
-            {
-                if (parent.TryGetComponent(out Image image) && image.sprite != null && image.sprite.name == CardSprite)
-                {
-                    return (RectTransform)parent;
-                }
-            }
-
-            return null;
-        }
-
-        Rect BoundsOf(RectTransform rect)
-        {
-            var corners = new Vector3[4];
-            rect.GetWorldCorners(corners);
-            var local = corners.Select(corner => (Vector2)_canvas.InverseTransformPoint(corner)).ToList();
-            return Rect.MinMaxRect(local.Min(p => p.x), local.Min(p => p.y), local.Max(p => p.x), local.Max(p => p.y));
-        }
-
-        static Rect Shrink(Rect rect, float by) => Rect.MinMaxRect(rect.xMin + by, rect.yMin + by, rect.xMax - by, rect.yMax - by);
-
-        string PathOf(Transform part) => part == _canvas ? _canvasName : PathOf(part.parent) + "/" + part.name;
     }
 }

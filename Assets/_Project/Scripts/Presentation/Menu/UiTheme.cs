@@ -37,6 +37,7 @@ namespace PingPong.Presentation
         [Min(0f)] public float CardPadding = 48f;
         [Min(0f)] public float RowGap = 32f;
         [Min(0f)] public float SmallGap = 24f;
+        [Min(0f)] public float MinTargetSize = 64f;
 
         [Header("Button motion")]
         [Min(1f)] public float HoverScale = 1.08f;

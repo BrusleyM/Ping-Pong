@@ -22,6 +22,7 @@ namespace PingPong.EditorTools
                 return;
             }
 
+            var openBefore = EditorSceneManager.GetActiveScene().path;
             Rebuild(MenuSceneBuilder.MenuPath, MenuSceneBuilder.LayoutMenu);
             foreach (var path in GameScenes)
             {
@@ -29,6 +30,11 @@ namespace PingPong.EditorTools
             }
 
             AssetDatabase.SaveAssets();
+            if (!string.IsNullOrEmpty(openBefore))
+            {
+                EditorSceneManager.OpenScene(openBefore, OpenSceneMode.Single);
+            }
+
             Debug.Log("Ping Pong: Menu layout applied.");
         }
 

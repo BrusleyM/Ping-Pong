@@ -111,21 +111,25 @@ namespace PingPong.EditorTools
 
             var pause = Panel(rect, "Pause");
             var t = pause.transform;
-            var pauseEyebrow = Label(t, "Eyebrow", MenuText.PauseEyebrow(true), 30f, false, Theme.Accent, new Vector2(0f, 330f), new Vector2(900f, 44f));
-            var pauseHeading = Label(t, "Title", MenuText.PauseHeading(true), 90f, true, Color.white, new Vector2(0f, 255f), new Vector2(1100f, 110f));
-            var resume = Button(t, "Resume", "Resume", "ui_button_primary", new Vector2(0f, 121f), new Vector2(560f, 110f), 60f, Color.white);
-            var restart = Button(t, "Restart", "Restart", "ui_button_secondary", Below(resume, 92f), new Vector2(460f, 92f), 48f, Color.white);
+            var heading = Heading(t, MenuText.PauseEyebrow(true), MenuText.PauseHeading(true), string.Empty);
+            var pauseEyebrow = t.Find("Eyebrow").GetComponent<TMP_Text>();
+            var pauseHeading = heading.GetComponent<TMP_Text>();
+            const float resumeHeight = 110f;
+            const float rowHeight = 92f;
+            const float quitHeight = 64f;
+            var resume = Button(t, "Resume", "Resume", "ui_button_primary", new Vector2(0f, Under(heading, Theme.SmallGap, resumeHeight)), new Vector2(560f, resumeHeight), 60f, Color.white);
+            var restart = Button(t, "Restart", "Restart", "ui_button_secondary", Below(resume, rowHeight), new Vector2(460f, rowHeight), 48f, Color.white);
             var hasAlignTable = t.Find("AlignTable") != null;
-            var toggleSize = new Vector2(hasAlignTable ? 390f : 460f, 92f);
+            var toggleSize = new Vector2(hasAlignTable ? 390f : 460f, rowHeight);
             var toggleOffset = Vector2.right * (hasAlignTable ? (toggleSize.x + Theme.SmallGap) * 0.5f : 0f);
-            var passthrough = Button(t, "Passthrough", "Passthrough: OFF", "ui_button_secondary", Below(restart, toggleSize.y) - toggleOffset, toggleSize, 38f, Color.white);
+            var passthrough = Button(t, "Passthrough", "Passthrough: OFF", "ui_button_secondary", Below(restart, rowHeight) - toggleOffset, toggleSize, 38f, Color.white);
             if (hasAlignTable)
             {
-                Rect(t, "AlignTable", Below(restart, toggleSize.y) + toggleOffset, toggleSize);
+                Rect(t, "AlignTable", Below(restart, rowHeight) + toggleOffset, toggleSize);
             }
 
-            var settings = Button(t, "Settings", "Settings", "ui_button_secondary", Below(passthrough, 92f), new Vector2(460f, 92f), 48f, Color.white);
-            var quit = Button(t, "QuitToMenu", "Quit to main menu", "ui_button_tertiary", Below(settings, 64f), new Vector2(380f, 64f), 30f, Color.white);
+            var settings = Button(t, "Settings", "Settings", "ui_button_secondary", Below(passthrough, rowHeight), new Vector2(460f, rowHeight), 48f, Color.white);
+            var quit = Button(t, "QuitToMenu", "Quit to main menu", "ui_button_tertiary", Below(settings, quitHeight), new Vector2(380f, quitHeight), 30f, Color.white);
             panels.Add((MenuScreen.Pause, pause));
             links.Add((settings, MenuScreen.Settings, false));
 
@@ -136,11 +140,11 @@ namespace PingPong.EditorTools
             var over = Panel(rect, "GameOver");
             var o = over.transform;
             var resultEyebrow = Label(o, "Eyebrow", MenuText.MatchOver, 30f, false, Theme.Accent, new Vector2(0f, 330f), new Vector2(900f, 44f));
-            var resultTitle = Label(o, "Result", "You win!", 120f, true, Theme.Accent, new Vector2(0f, 230f), new Vector2(1200f, 150f));
-            var resultScore = Label(o, "Score", "11 : 7", 90f, true, Color.white, new Vector2(0f, 100f), new Vector2(900f, 110f));
-            var again = Button(o, "PlayAgain", MenuText.PlayAgain, "ui_button_primary", new Vector2(0f, -45f), new Vector2(560f, 120f), 60f, Color.white);
-            var change = Button(o, "ChangeDifficulty", "Change difficulty", "ui_button_secondary", new Vector2(0f, -185f), new Vector2(520f, 100f), 46f, Color.white);
-            var main = Button(o, "MainMenu", "Main menu", "ui_button_tertiary", new Vector2(0f, -310f), new Vector2(320f, 72f), 34f, Color.white);
+            var resultTitle = Label(o, "Result", "You win!", 120f, true, Theme.Accent, new Vector2(0f, Under(resultEyebrow.rectTransform, Theme.SmallGap, 150f)), new Vector2(1200f, 150f));
+            var resultScore = Label(o, "Score", "11 : 7", 90f, true, Color.white, new Vector2(0f, Under(resultTitle.rectTransform, Theme.SmallGap, 110f)), new Vector2(900f, 110f));
+            var again = Button(o, "PlayAgain", MenuText.PlayAgain, "ui_button_primary", new Vector2(0f, Under(resultScore.rectTransform, Theme.SmallGap, 120f)), new Vector2(560f, 120f), 60f, Color.white);
+            var change = Button(o, "ChangeDifficulty", "Change difficulty", "ui_button_secondary", Below(again, 100f), new Vector2(520f, 100f), 46f, Color.white);
+            var main = Button(o, "MainMenu", "Main menu", "ui_button_tertiary", Below(change, 72f), new Vector2(320f, 72f), 34f, Color.white);
             panels.Add((MenuScreen.GameOver, over));
 
             var confirm = MenuSceneBuilder.BuildConfirm(rect);
