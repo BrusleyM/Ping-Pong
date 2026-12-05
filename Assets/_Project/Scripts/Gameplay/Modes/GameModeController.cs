@@ -89,8 +89,11 @@ namespace PingPong.Gameplay
 
         void OnMenuPerformed() => MenuRequested?.Invoke();
 
+        public bool CanPause => Mode != GameMode.Online || AppServices.Network.PlayersCanPause;
+
         public void SetPaused(bool paused)
         {
+            if (paused && !CanPause) return;
             if (_match.IsAuthority) _match.SetPaused(paused);
             else AppServices.Network.RequestPause(paused);
         }
@@ -248,7 +251,7 @@ namespace PingPong.Gameplay
 
         void OnPauseRequested(bool paused)
         {
-            if (AppServices.Network.IsHost) _match.SetPaused(paused);
+            if (AppServices.Network.IsHost && (CanPause || !paused)) _match.SetPaused(paused);
         }
 
         void OnRematchRequested(int finishedMatchNumber)

@@ -297,6 +297,21 @@ namespace PingPong.Tests
         }
 
         [Test]
+        public void A_match_whose_network_forbids_pausing_keeps_running()
+        {
+            _network.PlayersCanPause = false;
+            _modes.ContinueOnline(OnlineRole.Client);
+            Receive(MatchPhase.Rally, 1, 1);
+
+            _modes.SetPaused(true);
+            _network.ReceivePauseRequest(true);
+
+            Assert.That(_network.PauseRequestsSent, Is.Empty);
+            Assert.That(_modes.IsPaused, Is.False);
+            Assert.That(_modes.CanPause, Is.False);
+        }
+
+        [Test]
         public void TheJoiningPlayerAsksTheHostInsteadOfPausingAlone()
         {
             _modes.ContinueOnline(OnlineRole.Client);

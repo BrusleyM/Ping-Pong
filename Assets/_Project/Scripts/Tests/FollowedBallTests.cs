@@ -73,6 +73,16 @@ namespace PingPong.Tests
         }
 
         [Test]
+        public void A_bounce_the_shown_ball_missed_is_not_replayed_above_the_table()
+        {
+            ReceiveWhereShown(new BallState(Above(0.3f), new Vector3(0f, -2f, 3f)));
+
+            _ball.Receive(new BallState(Above(0.05f), new Vector3(0f, 1.5f, 3f)), Above(0.25f));
+
+            Assert.That(_ball.Shown.Position.y, Is.EqualTo(Above(0.05f).y).Within(0.001f));
+        }
+
+        [Test]
         public void ALargeJumpByTheHostIsShownAtOnce()
         {
             ReceiveWhereShown(new BallState(Above(0.5f), Vector3.forward * 4f));

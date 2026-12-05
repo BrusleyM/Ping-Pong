@@ -13,6 +13,7 @@ namespace PingPong.Presentation
         [SerializeField] private MenuScreenSwitcher _switcher;
         [SerializeField] private GameObject _root;
         [SerializeField] private EyeHeightPlacer _placer;
+        [SerializeField] private TMP_Text _pauseHeading;
         [SerializeField] private PopButton _resume;
         [SerializeField] private PopButton _restart;
         [SerializeField] private PopButton _passthrough;
@@ -91,6 +92,11 @@ namespace PingPong.Presentation
             {
                 Resume();
                 return;
+            }
+
+            if (_pauseHeading != null)
+            {
+                _pauseHeading.text = MenuText.PauseHeading(_modes.CanPause);
             }
 
             Open(MenuScreen.Pause);
