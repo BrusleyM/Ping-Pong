@@ -102,6 +102,15 @@ jobs:
           # A release builds the branch's latest commit, which includes the previous release's version commit.
           ref: ${{ needs.plan.outputs.kind != 'Check' && github.ref_name || '' }}
 
+      - name: Fetch the Photon SDK from its private repository
+        uses: actions/checkout@v4
+        with:
+          repository: BrusleyM/pingpong-photon-sdk
+          ref: fusion-2.1.3
+          ssh-key: ${{ secrets.PHOTON_SDK_DEPLOY_KEY }}
+          path: Assets/Photon
+          persist-credentials: false
+
       # Fails the build if any LFS-tracked file was left as pointer text (the checkout fetched the objects but did not
       # replace the pointers, e.g. an attribute pattern that does not match on Linux): such a build would silently
       # miss models (the table was missing from the 0.0.9 build this way).
