@@ -31,6 +31,14 @@ namespace PingPong.Presentation
         public Color TeamRed = new Color32(0xFF, 0x3F, 0x5E, 0xFF);
         public Color TeamBlue = new Color32(0x2E, 0x8B, 0xFF, 0xFF);
 
+        [Header("Layout")]
+        public Vector2 PanelSize = new Vector2(1520f, 860f);
+        [Min(0f)] public float OuterMargin = 48f;
+        [Min(0f)] public float CardPadding = 48f;
+        [Min(0f)] public float RowGap = 32f;
+        [Min(0f)] public float SmallGap = 24f;
+        [Min(0f)] public float MinTargetSize = 64f;
+
         [Header("Button motion")]
         [Min(1f)] public float HoverScale = 1.08f;
         [Range(0.5f, 1f)] public float PressScale = 0.94f;

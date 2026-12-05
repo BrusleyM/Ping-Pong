@@ -16,6 +16,7 @@ namespace PingPong.EditorTools
 {
     internal static class LobbyBuilder
     {
+        private static readonly Vector2 KeySize = new Vector2(190f, 90f);
         private static readonly MenuScreen[] OwnScreens = { MenuScreen.Lobby, MenuScreen.LobbyHosting, MenuScreen.LobbyStatus, MenuScreen.LobbyVisibility, MenuScreen.LobbyCode };
 
         [MenuItem("Ping Pong/Add Lobby To Menu Scene")]
@@ -23,7 +24,7 @@ namespace PingPong.EditorTools
         {
             var scene = EditorSceneManager.GetActiveScene();
             var canvas = (RectTransform)MenuSceneBuilder.FindInScene(scene, "MenuCanvas");
-            Theme = MenuAssetsBuilder.Theme != null ? MenuAssetsBuilder.Theme : AssetDatabase.LoadAssetAtPath<UiTheme>(MenuAssetsBuilder.ThemePath);
+            LoadTheme();
             AddTo(canvas);
             EditorSceneManager.MarkSceneDirty(scene);
         }
@@ -101,24 +102,26 @@ namespace PingPong.EditorTools
 
         private static PopButton BuildLobby(Transform t, out PopButton host, out PopButton enterCode, out PopButton roomTemplate, out TMP_Text noRooms)
         {
-            Heading(t, "SAME WI-FI", "Play a friend", "Host a room, or join one nearby.");
+            var heading = Heading(t, "SAME WI-FI", "Play a friend", "Host a room, or join one nearby.");
             var back = BackButton(t);
-            var actions = Rect(t, "Actions", new Vector2(-340f, -150f), new Vector2(520f, 400f));
+            var rooms = Label(t, "RoomsLabel", "ROOMS NEARBY", 30f, false, Theme.Accent, new Vector2(340f, Under(heading, Theme.SmallGap, 44f)), new Vector2(560f, 44f)).rectTransform;
+            var listHeight = BottomOf(rooms) - Theme.SmallGap + InnerHalf.y;
+            var listY = Under(rooms, Theme.SmallGap, listHeight);
+            var actions = Rect(t, "Actions", new Vector2(-340f, listY), new Vector2(520f, listHeight));
             var column = GetOrAdd<VerticalLayoutGroup>(actions.gameObject);
-            column.spacing = 28f;
+            column.spacing = Theme.RowGap;
             column.childAlignment = TextAnchor.MiddleCenter;
             column.childControlWidth = column.childControlHeight = false;
             column.childForceExpandWidth = column.childForceExpandHeight = false;
             host = Button(actions, "Host", "Host a game", "ui_button_primary", Vector2.zero, new Vector2(520f, 180f), 62f, Color.white);
             enterCode = Button(actions, "EnterCode", "Enter code", "ui_button_secondary", Vector2.zero, new Vector2(520f, 140f), 52f, Color.white);
-            Label(t, "RoomsLabel", "ROOMS NEARBY", 30f, false, Theme.Accent, new Vector2(340f, 60f), new Vector2(560f, 44f));
-            var list = Rect(t, "Rooms", new Vector2(340f, -150f), new Vector2(560f, 400f));
+            var list = Rect(t, "Rooms", new Vector2(340f, listY), new Vector2(560f, listHeight));
             var layout = GetOrAdd<VerticalLayoutGroup>(list.gameObject);
-            layout.spacing = 16f;
+            layout.spacing = Theme.SmallGap;
             layout.childAlignment = TextAnchor.UpperCenter;
             layout.childControlWidth = layout.childControlHeight = false;
             layout.childForceExpandWidth = layout.childForceExpandHeight = false;
-            roomTemplate = Button(list, "RoomTemplate", "Room", "ui_button_secondary", Vector2.zero, new Vector2(560f, 96f), 44f, Color.white);
+            roomTemplate = Button(list, "RoomTemplate", "Room", "ui_button_secondary", Vector2.zero, new Vector2(560f, 92f), 44f, Color.white);
             roomTemplate.gameObject.SetActive(false);
             noRooms = Label(list, "NoRooms", "Looking for rooms...", 40f, false, new Color(1f, 1f, 1f, 0.75f), Vector2.zero, new Vector2(560f, 80f));
             return back;
@@ -127,26 +130,29 @@ namespace PingPong.EditorTools
         private static PopButton BuildVisibility(Transform t, out PopButton everyone, out PopButton friendOnly)
         {
             Heading(t, "HOST ONLINE", "Who can join?", string.Empty);
-            everyone = Button(t, "Public", "Public", "ui_button_primary", new Vector2(-280f, -60f), new Vector2(480f, 190f), 66f, Color.white);
-            Label(t, "PublicNote", "Listed for anyone to join", 36f, false, new Color(1f, 1f, 1f, 0.8f), new Vector2(-280f, -200f), new Vector2(500f, 60f));
-            friendOnly = Button(t, "Private", "Private", "ui_button_secondary", new Vector2(280f, -60f), new Vector2(480f, 190f), 66f, Color.white);
-            Label(t, "PrivateNote", "Friends join with your code", 36f, false, new Color(1f, 1f, 1f, 0.8f), new Vector2(280f, -200f), new Vector2(500f, 60f));
+            var choice = new Vector2(480f, 190f);
+            everyone = Button(t, "Public", "Public", "ui_button_primary", new Vector2(-280f, -60f), choice, 66f, Color.white);
+            friendOnly = Button(t, "Private", "Private", "ui_button_secondary", new Vector2(280f, -60f), choice, 66f, Color.white);
+            var noteY = Under(RectOf(everyone.gameObject), Theme.SmallGap, 60f);
+            Label(t, "PublicNote", "Listed for anyone to join", 36f, false, new Color(1f, 1f, 1f, 0.8f), new Vector2(-280f, noteY), new Vector2(500f, 60f));
+            Label(t, "PrivateNote", "Friends join with your code", 36f, false, new Color(1f, 1f, 1f, 0.8f), new Vector2(280f, noteY), new Vector2(500f, 60f));
             return BackButton(t);
         }
 
         private static PopButton BuildCodeEntry(Transform t, RoomCodePanel panel)
         {
-            Heading(t, "PRIVATE ROOM", "Enter code", string.Empty);
-            var slots = Label(t, "Slots", MenuText.CodeSlots(string.Empty), 80f, true, Theme.Accent, new Vector2(0f, 145f), new Vector2(900f, 100f));
+            var heading = Heading(t, "PRIVATE ROOM", "Enter code", string.Empty);
+            var slots = Label(t, "Slots", MenuText.CodeSlots(string.Empty), 80f, true, Theme.Accent, new Vector2(0f, Under(heading, Theme.SmallGap, 98f)), new Vector2(900f, 98f));
+            var firstRow = Under(slots.rectTransform, Theme.SmallGap, KeySize.y);
             var digits = new PopButton[10];
             for (var digit = 1; digit <= 9; digit++)
             {
-                digits[digit] = Key(t, digit.ToString(), (digit - 1) % 3, (digit - 1) / 3, "ui_button_secondary");
+                digits[digit] = Key(t, digit.ToString(), (digit - 1) % 3, (digit - 1) / 3, firstRow, "ui_button_secondary");
             }
 
-            var erase = Key(t, "Del", 0, 3, "ui_button_tertiary");
-            digits[0] = Key(t, "0", 1, 3, "ui_button_secondary");
-            var join = Key(t, "Join", 2, 3, "ui_button_primary");
+            var erase = Key(t, "Del", 0, 3, firstRow, "ui_button_tertiary");
+            digits[0] = Key(t, "0", 1, 3, firstRow, "ui_button_secondary");
+            var join = Key(t, "Join", 2, 3, firstRow, "ui_button_primary");
 
             Set(panel, "_slots", slots);
             Set(panel, "_erase", erase);
@@ -163,10 +169,10 @@ namespace PingPong.EditorTools
             return BackButton(t);
         }
 
-        private static PopButton Key(Transform t, string label, int column, int row, string sprite)
+        private static PopButton Key(Transform t, string label, int column, int row, float firstRow, string sprite)
         {
-            var position = new Vector2((column - 1) * 210f, 35f - row * 108f);
-            return Button(t, "Key " + label, label, sprite, position, new Vector2(190f, 92f), 48f, Color.white);
+            var position = new Vector2((column - 1) * (KeySize.x + Theme.SmallGap), firstRow - row * (KeySize.y + Theme.SmallGap));
+            return Button(t, "Key " + label, label, sprite, position, KeySize, 48f, Color.white);
         }
 
         private static TMP_Text TextOf(Transform panel, string name) => panel.GetComponentsInChildren<TMP_Text>(true).First(text => text.name == name);

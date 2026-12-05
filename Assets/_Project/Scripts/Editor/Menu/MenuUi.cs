@@ -1,5 +1,6 @@
 using PingPong.Presentation;
 using TMPro;
+using UnityEditor;
 using UnityEngine;
 using UnityEngine.UI;
 using static PingPong.EditorTools.SetupHelpers;
@@ -9,6 +10,29 @@ namespace PingPong.EditorTools
     internal static class MenuUi
     {
         internal static UiTheme Theme;
+
+        internal static Vector2 InnerHalf => Theme.PanelSize * 0.5f - Vector2.one * Theme.OuterMargin;
+
+        internal static void LoadTheme() => Theme = AssetDatabase.LoadAssetAtPath<UiTheme>(MenuAssetsBuilder.ThemePath);
+
+        internal static float TopOf(RectTransform rect) => rect.anchoredPosition.y + rect.sizeDelta.y * 0.5f;
+
+        internal static float BottomOf(RectTransform rect) => rect.anchoredPosition.y - rect.sizeDelta.y * 0.5f;
+
+        internal static float Under(RectTransform above, float gap, float height) => BottomOf(above) - gap - height * 0.5f;
+
+        internal static float OnBottomMargin(float height) => -InnerHalf.y + height * 0.5f;
+
+        internal static Vector2 TopLeftCorner(Vector2 size) => new Vector2(-InnerHalf.x + size.x * 0.5f, InnerHalf.y - size.y * 0.5f);
+
+        internal static Vector2 TopRightCorner(Vector2 size) => new Vector2(InnerHalf.x - size.x * 0.5f, InnerHalf.y - size.y * 0.5f);
+
+        internal static Image Cover(Transform parent, string name, Color? tint = null)
+        {
+            var cover = Picture(parent, name, "ui_panel_large", Vector2.zero, Theme.PanelSize, tint);
+            cover.raycastTarget = true;
+            return cover;
+        }
 
         internal static RectTransform RectOf(GameObject go)
         {
@@ -108,19 +132,22 @@ namespace PingPong.EditorTools
             rect.offsetMax = new Vector2(-inset, -inset);
         }
 
-        internal static void Heading(Transform parent, string eyebrow, string title, string sub)
+        internal static RectTransform Heading(Transform parent, string eyebrow, string title, string sub)
         {
             Label(parent, "Eyebrow", eyebrow, 30f, false, Theme.Accent, new Vector2(0f, 330f), new Vector2(900f, 44f));
-            Label(parent, "Title", title, 86f, true, Color.white, new Vector2(0f, 255f), new Vector2(1100f, 110f));
+            var heading = Label(parent, "Title", title, 86f, true, Color.white, new Vector2(0f, 255f), new Vector2(1100f, 110f));
             if (!string.IsNullOrEmpty(sub))
             {
-                Label(parent, "Sub", sub, 38f, false, new Color(1f, 1f, 1f, 0.8f), new Vector2(0f, 180f), new Vector2(1100f, 56f));
+                return Label(parent, "Sub", sub, 38f, false, new Color(1f, 1f, 1f, 0.8f), new Vector2(0f, 180f), new Vector2(1100f, 56f)).rectTransform;
             }
+
+            return heading.rectTransform;
         }
 
         internal static PopButton BackButton(Transform parent, string label = "< Back")
         {
-            return Button(parent, "Back", label, "ui_button_tertiary", new Vector2(-590f, 330f), new Vector2(230f, 84f), 36f, Color.white);
+            var size = new Vector2(230f, 84f);
+            return Button(parent, "Back", label, "ui_button_tertiary", TopLeftCorner(size), size, 36f, Color.white);
         }
 
         internal static PopButton ModeCard(Transform parent, string name, string title, string note, string glyph, Vector2 position, Color tint, bool soon)
@@ -130,29 +157,38 @@ namespace PingPong.EditorTools
             var icon = Picture(card.transform, "Icon", "ui_round", new Vector2(0f, 90f), new Vector2(170f, 170f));
             Label(icon.transform, "Glyph", glyph, 72f, true, Theme.Ink, Vector2.zero, new Vector2(170f, 170f));
             Label(card.transform, "Name", title, 54f, true, Color.white, new Vector2(0f, -70f), new Vector2(340f, 70f));
-            Label(card.transform, "Note", note, 30f, false, new Color(1f, 1f, 1f, 0.85f), new Vector2(0f, -135f), new Vector2(320f, 70f));
+            Label(card.transform, "Note", note, 30f, false, new Color(1f, 1f, 1f, 0.85f), new Vector2(0f, -142f), new Vector2(320f, 84f));
             card.transform.Find("Label").gameObject.SetActive(false);
             return card;
         }
 
         internal static Slider SliderRow(Transform parent, string name, Vector2 position, float width)
         {
-            var rect = Rect(parent, name, position, new Vector2(width, 44f));
+            const float trackHeight = 44f;
+            const float fillInset = 8f;
+            var rect = Rect(parent, name, position, new Vector2(width, trackHeight));
             var slider = GetOrAdd<Slider>(rect.gameObject);
             var background = Picture(rect, "Background", "ui_track", Vector2.zero, new Vector2(width, 40f));
             Fill(background.rectTransform, 0f);
             var fillArea = Stretch(rect, "Fill Area");
-            fillArea.offsetMin = new Vector2(8f, 8f);
-            fillArea.offsetMax = new Vector2(-8f, -8f);
+            fillArea.offsetMin = Vector2.one * fillInset;
+            fillArea.offsetMax = -Vector2.one * fillInset;
             var fill = Picture(fillArea, "Fill", "ui_round", Vector2.zero, new Vector2(20f, 24f), Theme.Success);
+            fill.pixelsPerUnitMultiplier = fill.sprite.border.x / (trackHeight * 0.5f - fillInset);
             fill.rectTransform.anchorMin = Vector2.zero;
             fill.rectTransform.anchorMax = new Vector2(0f, 1f);
             fill.rectTransform.sizeDelta = new Vector2(20f, 0f);
             var handleArea = Stretch(rect, "Handle Slide Area");
-            handleArea.offsetMin = new Vector2(22f, 0f);
-            handleArea.offsetMax = new Vector2(-22f, 0f);
-            var handle = Picture(handleArea, "Handle", "ui_round", Vector2.zero, new Vector2(54f, 54f), Theme.Accent);
+            handleArea.offsetMin = new Vector2(trackHeight * 0.5f, 0f);
+            handleArea.offsetMax = new Vector2(-trackHeight * 0.5f, 0f);
+            var handle = Picture(handleArea, "Handle", "ui_round", Vector2.zero, new Vector2(trackHeight, 0f), Theme.Accent);
+            handle.rectTransform.anchorMin = Vector2.zero;
+            handle.rectTransform.anchorMax = new Vector2(0f, 1f);
+            var reach = (Theme.MinTargetSize - trackHeight) * 0.5f;
             handle.raycastTarget = true;
+            handle.raycastPadding = Vector4.one * -reach;
+            background.raycastTarget = true;
+            background.raycastPadding = new Vector4(0f, -reach, 0f, -reach);
             slider.fillRect = fill.rectTransform;
             slider.handleRect = handle.rectTransform;
             slider.targetGraphic = handle;

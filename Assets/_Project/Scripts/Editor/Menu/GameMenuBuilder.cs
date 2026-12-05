@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using Framework;
 using PingPong.Core;
 using PingPong.Gameplay;
@@ -30,12 +31,10 @@ namespace PingPong.EditorTools
             var world = FindRoot(scene, "World");
             var modes = world.transform.Find("Match").GetComponent<GameModeController>();
             var grip = world.transform.Find("Player/Paddle").GetComponent<PaddleGrip>();
-            var head = MenuSceneBuilder.FindInScene(scene, "CenterEyeAnchor");
 
             Shelve(world, "UI/ModeMenuMeta");
             Shelve(world, "Tutorial");
 
-            var loader = GetOrAdd<UnitySceneLoader>(GetOrCreate("SceneLoader"));
             var starter = GetOrAdd<GameStarter>(GetOrCreate("GameStarter"));
             Set(starter, "_modes", modes);
             var applier = GetOrAdd<SettingsApplier>(GetOrCreate("SettingsApplier"));
@@ -46,16 +45,7 @@ namespace PingPong.EditorTools
             Set(colouring, "_playerHandle", HandleOf(world, "Player/Paddle"));
             Set(colouring, "_opponentHandle", HandleOf(world, "Match/AIPaddle"));
 
-            foreach (var name in new[] { PauseMenuRoot, PauseMenuCanvasRoot })
-            {
-                var existing = FindRoot(scene, name);
-                if (existing != null)
-                {
-                    Object.DestroyImmediate(existing);
-                }
-            }
-
-            BuildPauseMenu(modes, head, loader);
+            BuildPauseMenu(scene);
             EditorSceneManager.SaveScene(scene, MenuSceneBuilder.GamePath);
             Debug.Log("Ping Pong: Game menus built.");
         }
@@ -95,20 +85,24 @@ namespace PingPong.EditorTools
             }
         }
 
-        private static void BuildPauseMenu(GameModeController modes, Transform head, UnitySceneLoader loader)
+        private static Vector2 Below(PopButton above, float height) => new Vector2(0f, Under(RectOf(above.gameObject), Theme.SmallGap, height));
+
+        internal static void BuildPauseMenu(Scene scene)
         {
-            var controller = new GameObject(PauseMenuRoot);
-            var canvasObject = new GameObject(PauseMenuCanvasRoot);
-            var canvas = canvasObject.AddComponent<Canvas>();
+            var modes = scene.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<GameModeController>(true)).Single();
+            var head = MenuSceneBuilder.FindInScene(scene, "CenterEyeAnchor");
+            var loader = GetOrAdd<UnitySceneLoader>(GetOrCreate("SceneLoader"));
+            var controller = GetOrCreate(PauseMenuRoot);
+            var canvasObject = GetOrCreate(PauseMenuCanvasRoot);
+            var canvas = GetOrAdd<Canvas>(canvasObject);
             canvas.renderMode = RenderMode.WorldSpace;
             canvas.additionalShaderChannels = AdditionalCanvasShaderChannels.TexCoord1 | AdditionalCanvasShaderChannels.Normal | AdditionalCanvasShaderChannels.Tangent;
-            canvasObject.AddComponent<UnityEngine.UI.GraphicRaycaster>();
+            GetOrAdd<UnityEngine.UI.GraphicRaycaster>(canvasObject);
             var rect = (RectTransform)canvasObject.transform;
             rect.sizeDelta = new Vector2(1600f, 900f);
             rect.localScale = Vector3.one * (CanvasMetres / 1600f);
 
-            var backdrop = Picture(rect, "Backdrop", "ui_panel_large", Vector2.zero, new Vector2(1472f, 772f));
-            backdrop.raycastTarget = true;
+            Cover(rect, "Backdrop");
             ModeMenuBuilder.AddCanvasTemplate(canvas, "ISDK_RayCanvasInteraction", ModeMenuBuilder.RayCanvasTemplateGuid);
             ModeMenuBuilder.AddCanvasTemplate(canvas, "ISDK_PokeCanvasInteraction", ModeMenuBuilder.PokeCanvasTemplateGuid);
 
@@ -117,13 +111,25 @@ namespace PingPong.EditorTools
 
             var pause = Panel(rect, "Pause");
             var t = pause.transform;
-            var pauseEyebrow = Label(t, "Eyebrow", MenuText.PauseEyebrow(true), 30f, false, Theme.Accent, new Vector2(0f, 330f), new Vector2(900f, 44f));
-            var pauseHeading = Label(t, "Title", MenuText.PauseHeading(true), 90f, true, Color.white, new Vector2(0f, 255f), new Vector2(1100f, 110f));
-            var resume = Button(t, "Resume", "Resume", "ui_button_primary", new Vector2(0f, 110f), new Vector2(560f, 120f), 60f, Color.white);
-            var restart = Button(t, "Restart", "Restart", "ui_button_secondary", new Vector2(0f, -25f), new Vector2(460f, 100f), 48f, Color.white);
-            var passthrough = Button(t, "Passthrough", "Passthrough: OFF", "ui_button_secondary", new Vector2(-205f, -140f), new Vector2(390f, 100f), 38f, Color.white);
-            var settings = Button(t, "Settings", "Settings", "ui_button_secondary", new Vector2(0f, -255f), new Vector2(460f, 100f), 48f, Color.white);
-            var quit = Button(t, "QuitToMenu", "Quit to main menu", "ui_button_tertiary", new Vector2(0f, -350f), new Vector2(380f, 64f), 30f, Color.white);
+            var heading = Heading(t, MenuText.PauseEyebrow(true), MenuText.PauseHeading(true), string.Empty);
+            var pauseEyebrow = t.Find("Eyebrow").GetComponent<TMP_Text>();
+            var pauseHeading = heading.GetComponent<TMP_Text>();
+            const float resumeHeight = 110f;
+            const float rowHeight = 92f;
+            const float quitHeight = 64f;
+            var resume = Button(t, "Resume", "Resume", "ui_button_primary", new Vector2(0f, Under(heading, Theme.SmallGap, resumeHeight)), new Vector2(560f, resumeHeight), 60f, Color.white);
+            var restart = Button(t, "Restart", "Restart", "ui_button_secondary", Below(resume, rowHeight), new Vector2(460f, rowHeight), 48f, Color.white);
+            var hasAlignTable = t.Find("AlignTable") != null;
+            var toggleSize = new Vector2(hasAlignTable ? 390f : 460f, rowHeight);
+            var toggleOffset = Vector2.right * (hasAlignTable ? (toggleSize.x + Theme.SmallGap) * 0.5f : 0f);
+            var passthrough = Button(t, "Passthrough", "Passthrough: OFF", "ui_button_secondary", Below(restart, rowHeight) - toggleOffset, toggleSize, 38f, Color.white);
+            if (hasAlignTable)
+            {
+                Rect(t, "AlignTable", Below(restart, rowHeight) + toggleOffset, toggleSize);
+            }
+
+            var settings = Button(t, "Settings", "Settings", "ui_button_secondary", Below(passthrough, rowHeight), new Vector2(460f, rowHeight), 48f, Color.white);
+            var quit = Button(t, "QuitToMenu", "Quit to main menu", "ui_button_tertiary", Below(settings, quitHeight), new Vector2(380f, quitHeight), 30f, Color.white);
             panels.Add((MenuScreen.Pause, pause));
             links.Add((settings, MenuScreen.Settings, false));
 
@@ -134,24 +140,24 @@ namespace PingPong.EditorTools
             var over = Panel(rect, "GameOver");
             var o = over.transform;
             var resultEyebrow = Label(o, "Eyebrow", MenuText.MatchOver, 30f, false, Theme.Accent, new Vector2(0f, 330f), new Vector2(900f, 44f));
-            var resultTitle = Label(o, "Result", "You win!", 120f, true, Theme.Accent, new Vector2(0f, 230f), new Vector2(1200f, 150f));
-            var resultScore = Label(o, "Score", "11 : 7", 90f, true, Color.white, new Vector2(0f, 100f), new Vector2(900f, 110f));
-            var again = Button(o, "PlayAgain", MenuText.PlayAgain, "ui_button_primary", new Vector2(0f, -45f), new Vector2(560f, 120f), 60f, Color.white);
-            var change = Button(o, "ChangeDifficulty", "Change difficulty", "ui_button_secondary", new Vector2(0f, -185f), new Vector2(520f, 100f), 46f, Color.white);
-            var main = Button(o, "MainMenu", "Main menu", "ui_button_tertiary", new Vector2(0f, -310f), new Vector2(320f, 72f), 34f, Color.white);
+            var resultTitle = Label(o, "Result", "You win!", 120f, true, Theme.Accent, new Vector2(0f, Under(resultEyebrow.rectTransform, Theme.SmallGap, 150f)), new Vector2(1200f, 150f));
+            var resultScore = Label(o, "Score", "11 : 7", 90f, true, Color.white, new Vector2(0f, Under(resultTitle.rectTransform, Theme.SmallGap, 110f)), new Vector2(900f, 110f));
+            var again = Button(o, "PlayAgain", MenuText.PlayAgain, "ui_button_primary", new Vector2(0f, Under(resultScore.rectTransform, Theme.SmallGap, 120f)), new Vector2(560f, 120f), 60f, Color.white);
+            var change = Button(o, "ChangeDifficulty", "Change difficulty", "ui_button_secondary", Below(again, 100f), new Vector2(520f, 100f), 46f, Color.white);
+            var main = Button(o, "MainMenu", "Main menu", "ui_button_tertiary", Below(change, 72f), new Vector2(320f, 72f), 34f, Color.white);
             panels.Add((MenuScreen.GameOver, over));
 
             var confirm = MenuSceneBuilder.BuildConfirm(rect);
 
-            var switcher = controller.AddComponent<MenuScreenSwitcher>();
+            var switcher = GetOrAdd<MenuScreenSwitcher>(controller);
             MenuSceneBuilder.WriteScreenPanels(switcher, panels);
             MenuSceneBuilder.WriteLinks(switcher, links);
 
-            var presenter = controller.AddComponent<PauseMenuPresenter>();
+            var presenter = GetOrAdd<PauseMenuPresenter>(controller);
             Set(presenter, "_modes", modes);
             Set(presenter, "_switcher", switcher);
             Set(presenter, "_root", canvasObject);
-            var placer = canvasObject.AddComponent<EyeHeightPlacer>();
+            var placer = GetOrAdd<EyeHeightPlacer>(canvasObject);
             Set(placer, "_eyes", head);
             Set(placer, "_target", canvasObject.transform);
             SetF(placer, "_distanceInFront", 0.75f);

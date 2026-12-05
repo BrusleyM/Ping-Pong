@@ -9,7 +9,7 @@ namespace PingPong.Presentation
 {
     public sealed class LobbyPresenter : MonoBehaviour
     {
-        private const int MostRooms = 4;
+        public const int MostRooms = 4;
 
         [SerializeField] private MenuScreenSwitcher _switcher;
         [SerializeField] private Seam<ISceneLoader> _loader;

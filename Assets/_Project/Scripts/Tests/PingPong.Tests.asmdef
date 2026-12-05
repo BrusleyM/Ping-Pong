@@ -11,7 +11,9 @@
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner",
         "PingPong.Editor.Build",
-        "Framework.Tools"
+        "Framework.Tools",
+        "UnityEngine.UI",
+        "Unity.TextMeshPro"
     ],
     "includePlatforms": [
         "Editor"
