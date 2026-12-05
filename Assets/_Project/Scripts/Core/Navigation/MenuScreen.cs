@@ -10,8 +10,10 @@ namespace PingPong.Core
         Settings,
         Pause,
         GameOver,
-        WifiLobby,
-        WifiHosting,
-        WifiStatus
+        Lobby,
+        LobbyHosting,
+        LobbyStatus,
+        LobbyVisibility,
+        LobbyCode
     }
 }

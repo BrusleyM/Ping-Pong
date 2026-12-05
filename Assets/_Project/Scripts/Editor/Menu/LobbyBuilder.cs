@@ -14,11 +14,11 @@ using static PingPong.EditorTools.SetupHelpers;
 
 namespace PingPong.EditorTools
 {
-    internal static class WifiLobbyBuilder
+    internal static class LobbyBuilder
     {
-        private static readonly MenuScreen[] OwnScreens = { MenuScreen.WifiLobby, MenuScreen.WifiHosting, MenuScreen.WifiStatus };
+        private static readonly MenuScreen[] OwnScreens = { MenuScreen.Lobby, MenuScreen.LobbyHosting, MenuScreen.LobbyStatus, MenuScreen.LobbyVisibility, MenuScreen.LobbyCode };
 
-        [MenuItem("Ping Pong/Add Wi-Fi Lobby To Menu Scene")]
+        [MenuItem("Ping Pong/Add Lobby To Menu Scene")]
         internal static void AddToOpenMenuScene()
         {
             var scene = EditorSceneManager.GetActiveScene();
@@ -37,18 +37,25 @@ namespace PingPong.EditorTools
             var networkObject = GetOrCreate("Network");
             var network = GetOrAdd<NgoNetworkMatch>(networkObject);
             var bootstrap = GetOrAdd<NetworkBootstrap>(networkObject);
-            SetSeam(bootstrap, "_network", network);
+            SetSeam(bootstrap, "_local", network);
+            MenuNetworkWiring.AnnounceLocalPlayWired(bootstrap);
 
-            var lobby = Panel(canvas, "WifiLobby");
-            var lobbyBack = BuildLobby(lobby.transform, out var host, out var roomTemplate, out var noRooms);
-            var hosting = Panel(canvas, "WifiHosting");
+            var lobby = Panel(canvas, "Lobby");
+            var lobbyBack = BuildLobby(lobby.transform, out var host, out var enterCode, out var roomTemplate, out var noRooms);
+            var hosting = Panel(canvas, "LobbyHosting");
             BuildHosting(hosting.transform, out var hostingRoom, out var cancel);
-            var status = Panel(canvas, "WifiStatus");
+            var status = Panel(canvas, "LobbyStatus");
             BuildStatus(status.transform, out var statusTitle, out var statusDetail, out var statusPrimary, out var statusBack);
+            var visibility = Panel(canvas, "LobbyVisibility");
+            var visibilityBack = BuildVisibility(visibility.transform, out var hostPublic, out var hostPrivate);
 
-            var presenterObject = GetOrCreate("WifiLobbyPresenter", canvas);
+            var presenterObject = GetOrCreate("LobbyPresenter", canvas);
             RectOf(presenterObject);
-            var presenter = GetOrAdd<WifiLobbyPresenter>(presenterObject);
+            var presenter = GetOrAdd<LobbyPresenter>(presenterObject);
+            var codePanel = GetOrAdd<RoomCodePanel>(presenterObject);
+            var code = Panel(canvas, "LobbyCode");
+            var codeBack = BuildCodeEntry(code.transform, codePanel);
+
             Set(presenter, "_switcher", switcher);
             var loader = MenuSceneBuilder.FindInScene(canvas.gameObject.scene, "SceneLoader");
             if (loader != null)
@@ -65,24 +72,45 @@ namespace PingPong.EditorTools
             Set(presenter, "_statusDetail", statusDetail);
             Set(presenter, "_statusPrimary", statusPrimary);
             Set(presenter, "_statusBack", statusBack);
+            Set(presenter, "_lobbyEyebrow", TextOf(lobby.transform, "Eyebrow"));
+            Set(presenter, "_lobbyTitle", TextOf(lobby.transform, "Title"));
+            Set(presenter, "_lobbyHint", TextOf(lobby.transform, "Sub"));
+            Set(presenter, "_roomsHeading", TextOf(lobby.transform, "RoomsLabel"));
+            Set(presenter, "_enterCode", enterCode);
+            Set(presenter, "_hostPublic", hostPublic);
+            Set(presenter, "_hostPrivate", hostPrivate);
+            Set(presenter, "_codePanel", codePanel);
+            Set(presenter, "_hostingEyebrow", TextOf(hosting.transform, "Eyebrow"));
+            Set(presenter, "_hostingHint", TextOf(hosting.transform, "Sub"));
 
             var panels = ReadPanels(switcher).Where(p => !OwnScreens.Contains(p.screen)).ToList();
-            panels.Add((MenuScreen.WifiLobby, lobby));
-            panels.Add((MenuScreen.WifiHosting, hosting));
-            panels.Add((MenuScreen.WifiStatus, status));
+            panels.Add((MenuScreen.Lobby, lobby));
+            panels.Add((MenuScreen.LobbyVisibility, visibility));
+            panels.Add((MenuScreen.LobbyCode, code));
+            panels.Add((MenuScreen.LobbyHosting, hosting));
+            panels.Add((MenuScreen.LobbyStatus, status));
             MenuSceneBuilder.WriteScreenPanels(switcher, panels);
 
-            var links = ReadLinks(switcher).Where(l => l.button != null && l.button != friend && l.button != lobbyBack).ToList();
-            links.Add((friend, MenuScreen.WifiLobby, false));
+            var links = ReadLinks(switcher).Where(l => l.button != null && l.button != friend && l.button != lobbyBack && l.button != visibilityBack && l.button != codeBack).ToList();
+            links.Add((friend, MenuScreen.Lobby, false));
             links.Add((lobbyBack, MenuScreen.ChooseWho, true));
+            links.Add((visibilityBack, MenuScreen.Lobby, true));
+            links.Add((codeBack, MenuScreen.Lobby, true));
             MenuSceneBuilder.WriteLinks(switcher, links);
         }
 
-        private static PopButton BuildLobby(Transform t, out PopButton host, out PopButton roomTemplate, out TMP_Text noRooms)
+        private static PopButton BuildLobby(Transform t, out PopButton host, out PopButton enterCode, out PopButton roomTemplate, out TMP_Text noRooms)
         {
             Heading(t, "SAME WI-FI", "Play a friend", "Host a room, or join one nearby.");
             var back = BackButton(t);
-            host = Button(t, "Host", "Host a game", "ui_button_primary", new Vector2(-340f, -110f), new Vector2(520f, 220f), 62f, Color.white);
+            var actions = Rect(t, "Actions", new Vector2(-340f, -150f), new Vector2(520f, 400f));
+            var column = GetOrAdd<VerticalLayoutGroup>(actions.gameObject);
+            column.spacing = 28f;
+            column.childAlignment = TextAnchor.MiddleCenter;
+            column.childControlWidth = column.childControlHeight = false;
+            column.childForceExpandWidth = column.childForceExpandHeight = false;
+            host = Button(actions, "Host", "Host a game", "ui_button_primary", Vector2.zero, new Vector2(520f, 180f), 62f, Color.white);
+            enterCode = Button(actions, "EnterCode", "Enter code", "ui_button_secondary", Vector2.zero, new Vector2(520f, 140f), 52f, Color.white);
             Label(t, "RoomsLabel", "ROOMS NEARBY", 30f, false, Theme.Accent, new Vector2(340f, 60f), new Vector2(560f, 44f));
             var list = Rect(t, "Rooms", new Vector2(340f, -150f), new Vector2(560f, 400f));
             var layout = GetOrAdd<VerticalLayoutGroup>(list.gameObject);
@@ -95,6 +123,53 @@ namespace PingPong.EditorTools
             noRooms = Label(list, "NoRooms", "Looking for rooms...", 40f, false, new Color(1f, 1f, 1f, 0.75f), Vector2.zero, new Vector2(560f, 80f));
             return back;
         }
+
+        private static PopButton BuildVisibility(Transform t, out PopButton everyone, out PopButton friendOnly)
+        {
+            Heading(t, "HOST ONLINE", "Who can join?", string.Empty);
+            everyone = Button(t, "Public", "Public", "ui_button_primary", new Vector2(-280f, -60f), new Vector2(480f, 190f), 66f, Color.white);
+            Label(t, "PublicNote", "Listed for anyone to join", 36f, false, new Color(1f, 1f, 1f, 0.8f), new Vector2(-280f, -200f), new Vector2(500f, 60f));
+            friendOnly = Button(t, "Private", "Private", "ui_button_secondary", new Vector2(280f, -60f), new Vector2(480f, 190f), 66f, Color.white);
+            Label(t, "PrivateNote", "Friends join with your code", 36f, false, new Color(1f, 1f, 1f, 0.8f), new Vector2(280f, -200f), new Vector2(500f, 60f));
+            return BackButton(t);
+        }
+
+        private static PopButton BuildCodeEntry(Transform t, RoomCodePanel panel)
+        {
+            Heading(t, "PRIVATE ROOM", "Enter code", string.Empty);
+            var slots = Label(t, "Slots", MenuText.CodeSlots(string.Empty), 80f, true, Theme.Accent, new Vector2(0f, 145f), new Vector2(900f, 100f));
+            var digits = new PopButton[10];
+            for (var digit = 1; digit <= 9; digit++)
+            {
+                digits[digit] = Key(t, digit.ToString(), (digit - 1) % 3, (digit - 1) / 3, "ui_button_secondary");
+            }
+
+            var erase = Key(t, "Del", 0, 3, "ui_button_tertiary");
+            digits[0] = Key(t, "0", 1, 3, "ui_button_secondary");
+            var join = Key(t, "Join", 2, 3, "ui_button_primary");
+
+            Set(panel, "_slots", slots);
+            Set(panel, "_erase", erase);
+            Set(panel, "_join", join);
+            var serialized = new SerializedObject(panel);
+            var keys = serialized.FindProperty("_digitKeys");
+            keys.arraySize = digits.Length;
+            for (var i = 0; i < digits.Length; i++)
+            {
+                keys.GetArrayElementAtIndex(i).objectReferenceValue = digits[i];
+            }
+
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+            return BackButton(t);
+        }
+
+        private static PopButton Key(Transform t, string label, int column, int row, string sprite)
+        {
+            var position = new Vector2((column - 1) * 210f, 35f - row * 108f);
+            return Button(t, "Key " + label, label, sprite, position, new Vector2(190f, 92f), 48f, Color.white);
+        }
+
+        private static TMP_Text TextOf(Transform panel, string name) => panel.GetComponentsInChildren<TMP_Text>(true).First(text => text.name == name);
 
         private static void BuildHosting(Transform t, out TMP_Text room, out PopButton cancel)
         {

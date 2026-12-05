@@ -114,3 +114,7 @@ Assets/StreamingAssets/RuntimeActionBindings.json*
 
 # JetBrains Rider IDE settings (per developer)
 /.idea/
+
+# Photon SDK and app ids: not published here, fetched from the private pingpong-photon-sdk repository
+/Assets/Photon/
+/Assets/Photon.meta

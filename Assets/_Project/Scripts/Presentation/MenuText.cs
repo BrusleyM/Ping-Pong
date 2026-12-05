@@ -1,3 +1,5 @@
+using PingPong.Core;
+
 namespace PingPong.Presentation
 {
     /// <summary>Every player-facing string on the mode menu, in one place (and testable without a scene).</summary>
@@ -36,6 +38,46 @@ namespace PingPong.Presentation
 
         public static string UpdateBothHeadsets(string mine, string theirs) =>
             $"update both headsets (yours {mine}, theirs {(theirs.Length > 0 ? theirs : "older")})";
+
+        public static string LobbyEyebrow(PlayVenue venue) => venue == PlayVenue.Online ? "ONLINE" : "SAME WI-FI";
+
+        public static string LobbyTitle(PlayVenue venue) => venue == PlayVenue.Online ? "Find a match" : "Play a friend";
+
+        public static string LobbyHint(PlayVenue venue) =>
+            venue == PlayVenue.Online ? "Host a room, join one, or enter a code." : "Host a room, or join one nearby.";
+
+        public static string RoomsHeading(PlayVenue venue) => venue == PlayVenue.Online ? "OPEN ROOMS" : "ROOMS NEARBY";
+
+        public static string HostingEyebrow(PlayVenue venue, bool isPrivate)
+        {
+            if (venue == PlayVenue.Local)
+            {
+                return "HOSTING ON SAME WI-FI";
+            }
+
+            return isPrivate ? "HOSTING A PRIVATE ROOM" : "HOSTING ONLINE";
+        }
+
+        public static string HostingHint(PlayVenue venue, bool isPrivate)
+        {
+            if (venue == PlayVenue.Local)
+            {
+                return "Your friend picks this room";
+            }
+
+            return isPrivate ? "Give your friend this code" : "Anyone can join from the room list";
+        }
+
+        public static string CannotHostHint(PlayVenue venue) =>
+            venue == PlayVenue.Online ? "check your internet connection" : "check the Wi-Fi";
+
+        public static string CannotJoinHint(PlayVenue venue) =>
+            venue == PlayVenue.Online ? "check the room and your internet connection" : "check the room and the Wi-Fi";
+
+        public static string CannotJoinByCodeHint => "check the code, your internet and both game versions";
+
+        public static string CodeSlots(string digits) =>
+            string.Join(" ", digits.PadRight(RoomCode.Length, '_').ToCharArray());
 
         public static string OnlineButton(bool available) => available ? Online : OnlineUnavailable;
     }
