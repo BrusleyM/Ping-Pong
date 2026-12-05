@@ -42,6 +42,15 @@ namespace PingPong.Tests
         [OneTimeTearDown]
         public void CloseScene() => EditorSceneManager.ClosePreviewScene(_scene);
 
+        protected void AssertFits(TMP_Text label, string text)
+        {
+            var box = label.rectTransform.rect.size;
+            var needed = label.GetPreferredValues(text, box.x, 0f);
+
+            Assert.That(needed.x, Is.LessThanOrEqualTo(box.x + Tolerance), text);
+            Assert.That(needed.y, Is.LessThanOrEqualTo(box.y + Tolerance), text);
+        }
+
         protected bool CoversThePanel(Graphic graphic) => graphic is Image image && image.sprite != null && image.sprite.name == CoverSprite && image.rectTransform.rect.size == Theme.PanelSize && BoundsOf(image.rectTransform).center == Vector2.zero;
 
         protected bool IsArrangedAtRuntime(RectTransform rect) => rect.parent.GetComponentInParent<LayoutGroup>(true) != null;
@@ -174,6 +183,20 @@ namespace PingPong.Tests
         }
 
         [Test]
+        public void TheHeadingsOfAMatchThatCannotPauseFitInsideTheirBoxes()
+        {
+            var pause = Canvas.Find("Pause");
+            if (pause == null)
+            {
+                Assert.That(Canvas.name, Is.EqualTo("MenuCanvas"));
+                return;
+            }
+
+            AssertFits(pause.Find("Eyebrow").GetComponent<TMP_Text>(), MenuText.PauseEyebrow(false));
+            AssertFits(pause.Find("Title").GetComponent<TMP_Text>(), MenuText.PauseHeading(false));
+        }
+
+        [Test]
         public void EveryWrittenTextFitsInsideItsBox()
         {
             var offenders = new List<string>();
@@ -195,6 +218,17 @@ namespace PingPong.Tests
     {
         public MainMenuScreenLayoutTests() : base("Assets/_Project/Scenes/Menu.unity", "MenuCanvas")
         {
+        }
+
+        [Test]
+        public void EveryToastMessageFitsInsideTheToast()
+        {
+            var label = Canvas.GetComponentInChildren<ToastPresenter>(true).GetComponentInChildren<TMP_Text>(true);
+
+            foreach (var message in MenuText.ToastMessages)
+            {
+                AssertFits(label, message);
+            }
         }
 
         [Test]

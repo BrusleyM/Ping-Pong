@@ -27,9 +27,9 @@ namespace PingPong.Presentation
             _online.Locked = AppServices.NetworkAt(PlayVenue.Online) == null;
             _online.Activated += PlayOnline;
             _friend.Locked = AppServices.NetworkAt(PlayVenue.Local) == null;
-            _tutorial.Refused += () => _toast.Show("The tutorial is coming soon!");
-            _online.Refused += () => _toast.Show("Online play is coming soon!");
-            _friend.Refused += () => _toast.Show("Playing with a friend needs the network layer.");
+            _tutorial.Refused += () => _toast.Show(MenuText.TutorialComingSoon);
+            _online.Refused += () => _toast.Show(MenuText.OnlineComingSoon);
+            _friend.Refused += () => _toast.Show(MenuText.FriendNeedsTheNetwork);
             _editProfile.Activated += OpenProfileEditor;
             _quit.Activated += AskToQuit;
             _profile.Saved += OnProfileSaved;
@@ -68,7 +68,7 @@ namespace PingPong.Presentation
         private void OnProfileSaved()
         {
             RefreshChip();
-            _toast.Show("Profile saved!");
+            _toast.Show(MenuText.ProfileSaved);
             if (_switcher.Navigator.CanGoBack)
             {
                 _switcher.Navigator.Back();

@@ -524,7 +524,7 @@ namespace PingPong.EditorTools
             var root = GetOrCreate("Toast", canvas);
             var rect = RectOf(root);
             rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.5f);
-            var size = new Vector2(620f, 96f);
+            var size = new Vector2(620f, 140f);
             rect.anchoredPosition = new Vector2(0f, -(Theme.PanelSize.y + size.y) * 0.5f - Theme.SmallGap);
             rect.sizeDelta = size;
             rect.localScale = Vector3.one;
@@ -541,7 +541,7 @@ namespace PingPong.EditorTools
             image.sprite = MenuAssetsBuilder.SpriteAt("ui_toast");
             image.type = Image.Type.Sliced;
             image.raycastTarget = false;
-            var label = Label(panel.transform, "Label", "Saved!", 40f, true, Theme.Ink, Vector2.zero, new Vector2(580f, 70f));
+            var label = Label(panel.transform, "Label", "Saved!", 40f, true, Theme.Ink, Vector2.zero, new Vector2(580f, 110f));
             panel.SetActive(false);
 
             var toast = GetOrAdd<ToastPresenter>(root);
