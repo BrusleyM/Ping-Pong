@@ -95,6 +95,17 @@ namespace PingPong.Tests
         }
 
         [Test]
+        public void SliderHandlesAreAsTallAndWideAsTheirTrack()
+        {
+            foreach (var slider in _canvas.GetComponentsInChildren<Slider>(true))
+            {
+                var track = ((RectTransform)slider.transform).rect.height;
+
+                Assert.That(slider.handleRect.rect.size, Is.EqualTo(new Vector2(track, track)), PathOf(slider.transform));
+            }
+        }
+
+        [Test]
         public void ListsFilledAtRuntimeHaveRoomForEveryEntry()
         {
             foreach (var group in _canvas.GetComponentsInChildren<VerticalLayoutGroup>(true))
