@@ -38,6 +38,7 @@ namespace PingPong.EditorTools
             var network = GetOrAdd<NgoNetworkMatch>(networkObject);
             var bootstrap = GetOrAdd<NetworkBootstrap>(networkObject);
             SetSeam(bootstrap, "_local", network);
+            MenuNetworkWiring.AnnounceLocalPlayWired(bootstrap);
 
             var lobby = Panel(canvas, "Lobby");
             var lobbyBack = BuildLobby(lobby.transform, out var host, out var enterCode, out var roomTemplate, out var noRooms);

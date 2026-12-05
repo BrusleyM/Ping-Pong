@@ -33,6 +33,15 @@ namespace PingPong.Tests
         }
 
         [Test]
+        public void Switching_venue_disconnects_the_network_being_left()
+        {
+            AppServices.PlayAt(PlayVenue.Online);
+
+            Assert.AreEqual(1, _local.Disconnects);
+            Assert.AreEqual(0, _online.Disconnects);
+        }
+
+        [Test]
         public void Choosing_a_venue_switches_the_network_without_losing_the_other()
         {
             AppServices.PlayAt(PlayVenue.Online);

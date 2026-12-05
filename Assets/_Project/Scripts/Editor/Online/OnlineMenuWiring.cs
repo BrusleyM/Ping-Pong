@@ -18,14 +18,23 @@ namespace PingPong.EditorTools.Online
         [MenuItem("Ping Pong/Network/Add Online Play To Menu Scene")]
         public static void AddOnlinePlay()
         {
-            WeaveEveryNetworkAssembly();
+            if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
             var scene = EditorSceneManager.OpenScene(MenuScene, OpenSceneMode.Single);
             var bootstrap = scene.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<NetworkBootstrap>(true)).Single();
+            Wire(bootstrap);
+            EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene);
+        }
+
+        [InitializeOnLoadMethod]
+        static void WireOnlinePlayWheneverTheMenuIsBuilt() => MenuNetworkWiring.LocalPlayWired += Wire;
+
+        static void Wire(NetworkBootstrap bootstrap)
+        {
+            WeaveEveryNetworkAssembly();
             var online = GetOrAdd<PhotonNetworkMatch>(bootstrap.gameObject);
             Assign(online, "_settings", Settings());
             Assign(bootstrap, "_online._component", online);
-            EditorSceneManager.MarkSceneDirty(scene);
-            EditorSceneManager.SaveScene(scene);
         }
 
         static T GetOrAdd<T>(GameObject owner) where T : Component => owner.TryGetComponent(out T existing) ? existing : owner.AddComponent<T>();

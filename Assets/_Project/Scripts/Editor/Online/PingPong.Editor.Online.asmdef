@@ -7,7 +7,8 @@
         "PingPong.Platform.Network",
         "PingPong.Platform.Online",
         "Fusion.Unity",
-        "Fusion.Unity.Editor"
+        "Fusion.Unity.Editor",
+        "PingPong.Editor"
     ],
     "includePlatforms": [
         "Editor"
@@ -17,7 +18,9 @@
     "overrideReferences": false,
     "precompiledReferences": [],
     "autoReferenced": true,
-    "defineConstraints": ["FUSION2"],
+    "defineConstraints": [
+        "FUSION2"
+    ],
     "versionDefines": [],
     "noEngineReferences": false
 }

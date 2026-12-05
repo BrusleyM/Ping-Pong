@@ -100,7 +100,7 @@ namespace PingPong.Platform.Network
             PeerName = null;
         }
 
-        protected static string NewRoomName() => $"Room {UnityEngine.Random.Range(1000, 10000)}";
+        protected static readonly System.Random Randomness = new System.Random();
 
         protected void AnnounceRoomsChanged() => RoomsChanged?.Invoke();
 

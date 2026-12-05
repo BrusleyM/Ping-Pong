@@ -29,12 +29,12 @@ namespace PingPong.Platform.Network
         public override bool IsConnected => _manager != null && _manager.IsListening && (_manager.IsHost ? _manager.ConnectedClientsIds.Count >= MostPlayers : _manager.IsConnectedClient);
         public override IReadOnlyList<RoomAnnouncement> Rooms => _discovery.Rooms;
 
-        public override bool StartHost() => StartHostAs(NewRoomName());
+        public override bool StartHost() => StartHostAs(RoomNames.NewPublic(Randomness));
 
         public override void ReopenRoom()
         {
             ForgetPeer();
-            string name = RoomName ?? NewRoomName();
+            string name = RoomName ?? RoomNames.NewPublic(Randomness);
             if (_manager != null && _manager.IsHost && !_manager.ShutdownInProgress)
             {
                 Announce(name);

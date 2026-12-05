@@ -18,6 +18,30 @@ namespace PingPong.Tests
         }
 
         [Test]
+        public void A_host_reopens_its_own_room_under_the_same_name()
+        {
+            Assert.AreEqual("483920", RoomNames.ForReopening("483920", true, new Random(1)));
+        }
+
+        [Test]
+        public void A_guest_who_lost_a_private_room_opens_a_new_private_one()
+        {
+            var reopened = RoomNames.ForReopening("483920", false, new Random(1));
+
+            Assert.IsTrue(RoomNames.IsPrivate(reopened));
+            Assert.AreNotEqual("483920", reopened);
+        }
+
+        [Test]
+        public void A_guest_who_lost_a_public_room_opens_a_new_public_one()
+        {
+            var reopened = RoomNames.ForReopening("Room 1234", false, new Random(1));
+
+            Assert.IsFalse(RoomNames.IsPrivate(reopened));
+            Assert.AreNotEqual("Room 1234", reopened);
+        }
+
+        [Test]
         public void Typing_stops_when_the_code_is_complete()
         {
             var entry = new RoomCodeEntry();

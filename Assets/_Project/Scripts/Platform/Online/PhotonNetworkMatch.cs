@@ -15,15 +15,12 @@ namespace PingPong.Platform.Online
 
         [SerializeField] OnlineSettings _settings;
 
-        static readonly System.Random Codes = new System.Random();
-
         readonly List<RoomAnnouncement> _rooms = new List<RoomAnnouncement>();
 
         NetworkRunner _session;
         NetworkRunner _lobby;
         PlayerRef? _guest;
         bool _hosting;
-        bool _hidesTheRoom;
         bool _joinedTheHost;
         bool _reopening;
         string _roomToReopen;
@@ -36,14 +33,13 @@ namespace PingPong.Platform.Online
 
         static bool HasAppId => PhotonAppSettings.TryGetGlobal(out PhotonAppSettings settings) && !string.IsNullOrEmpty(settings.AppSettings.AppIdFusion);
 
-        public override bool StartHost() => HostRoom(NewRoomName(), hidden: false);
+        public override bool StartHost() => HostRoom(RoomNames.NewPublic(Randomness));
 
-        public bool StartPrivateHost() => HostRoom(RoomCode.New(Codes), hidden: true);
+        public bool StartPrivateHost() => HostRoom(RoomCode.New(Randomness));
 
-        bool HostRoom(string room, bool hidden)
+        bool HostRoom(string room)
         {
             if (!CanGoOnline()) return false;
-            _hidesTheRoom = hidden;
             Open(room, hosting: true, reopening: false);
             return true;
         }
@@ -59,7 +55,7 @@ namespace PingPong.Platform.Online
         {
             ForgetPeer();
             if (_hosting && _session != null) return;
-            string room = RoomName ?? NewRoomName();
+            string room = RoomNames.ForReopening(RoomName, _hosting, Randomness);
             Disconnect();
             _hosting = true;
             RoomName = _roomToReopen = room;
@@ -163,7 +159,7 @@ namespace PingPong.Platform.Online
             };
             if (!hosting) return arguments;
             arguments.PlayerCount = MostPlayers;
-            arguments.IsVisible = !_hidesTheRoom;
+            arguments.IsVisible = !RoomNames.IsPrivate(room);
             arguments.SessionProperties = new Dictionary<string, SessionProperty> { { BuildProperty, Build } };
             return arguments;
         }
@@ -252,7 +248,8 @@ namespace PingPong.Platform.Online
             {
                 if (!session.IsOpen || !session.IsVisible || session.PlayerCount >= session.MaxPlayers) continue;
                 string build = session.Properties.TryGetValue(BuildProperty, out SessionProperty property) ? (string)property : string.Empty;
-                _rooms.Add(new RoomAnnouncement(session.Name, session.Name, 0, build));
+                int joinableFirst = BuildGate.Matches(Build, build) ? 0 : _rooms.Count;
+                _rooms.Insert(joinableFirst, new RoomAnnouncement(session.Name, session.Name, 0, build));
             }
 
             AnnounceRoomsChanged();
