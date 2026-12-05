@@ -19,11 +19,10 @@ namespace PingPong.EditorTools
 {
     internal static class MenuSceneBuilder
     {
-        internal const string GamePath = "Assets/_Project/Scenes/Game.unity";
+        internal const string GamePath = "Assets/_Project/Scenes/" + SceneNames.PxGame + ".unity";
         internal const string MenuPath = "Assets/_Project/Scenes/Menu.unity";
-        private const string OldMainPath = "Assets/_Project/Scenes/Main.unity";
         private const float CanvasMetres = 1.5f;
-        private static readonly string[] GameOnlyRoots = { GameMenuBuilder.PauseMenuRoot, GameMenuBuilder.PauseMenuCanvasRoot, "GameStarter", "TeamColouring", "SettingsApplier" };
+        private static readonly string[] GameOnlyRoots = { GameMenuBuilder.PauseMenuRoot, GameMenuBuilder.PauseMenuCanvasRoot, "GameStarter", "TeamColouring", "SettingsApplier", "Game Feel", "Stadium", "RemotePlayer", "TableAlignment" };
 
         [MenuItem("Ping Pong/Build Menu Scene")]
         internal static void Build()
@@ -43,13 +42,6 @@ namespace PingPong.EditorTools
 
         private static void SplitScenes()
         {
-            if (AssetDatabase.LoadAssetAtPath<SceneAsset>(GamePath) == null && AssetDatabase.LoadAssetAtPath<SceneAsset>(OldMainPath) != null)
-            {
-                AssetDatabase.CopyAsset(OldMainPath, MenuPath);
-                AssetDatabase.MoveAsset(OldMainPath, GamePath);
-                return;
-            }
-
             if (AssetDatabase.LoadAssetAtPath<SceneAsset>(MenuPath) == null)
             {
                 AssetDatabase.CopyAsset(GamePath, MenuPath);

@@ -82,9 +82,7 @@ namespace PingPong.Tests
     }
 
     [TestFixture("Assets/_Project/Scenes/Menu.unity", "MenuCanvas")]
-    [TestFixture("Assets/_Project/Scenes/Game.unity", "PauseMenuCanvas")]
     [TestFixture("Assets/_Project/Scenes/Game_GameFeel.unity", "PauseMenuCanvas")]
-    [TestFixture("Assets/_Project/Scenes/Game_Online.unity", "PauseMenuCanvas")]
     public sealed class MenuLayoutTests : MenuCanvasFixture
     {
         public MenuLayoutTests(string scenePath, string canvasName) : base(scenePath, canvasName)

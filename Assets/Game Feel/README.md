@@ -29,10 +29,9 @@ With `hitPoints` off nothing counts points and high scores keep only the longest
 
 ## Scenes
 
-Both are made from the **Tools > Game Feel** menu:
+The game itself is `Assets/_Project/Scenes/Game_GameFeel.unity`, with the Game Feel object and the cube stadium.
+The test scene is made from the **Tools > Game Feel** menu:
 
-- **Create Game Feel Game Scene** copies `Assets/_Project/Scenes/Game.unity` to `Scenes/Game_GameFeel.unity`
-  and adds the Game Feel object and the cube stadium. Press Play for a solo match with everything on.
 - **Create Test Stations Scene** builds `Scenes/GameFeel_TestStations.unity`: eight stations in a line, each
   showing one feature on its own. No headset needed.
 

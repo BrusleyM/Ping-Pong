@@ -17,7 +17,6 @@ namespace PingPong.GameFeel.Tests
         public void UnloadStadium() => PrefabUtility.UnloadPrefabContents(_stadium);
 
         [TestCase("Assets/_Project/Scenes/Game_GameFeel.unity")]
-        [TestCase("Assets/_Project/Scenes/Game_Online.unity")]
         public void The_game_scene_uses_the_shared_stadium_prefab(string scenePath)
         {
             CollectionAssert.Contains(AssetDatabase.GetDependencies(scenePath, false), StadiumPrefabs.StadiumPath);
