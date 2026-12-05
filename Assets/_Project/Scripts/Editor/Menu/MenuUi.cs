@@ -1,5 +1,6 @@
 using PingPong.Presentation;
 using TMPro;
+using UnityEditor;
 using UnityEngine;
 using UnityEngine.UI;
 using static PingPong.EditorTools.SetupHelpers;
@@ -9,6 +10,29 @@ namespace PingPong.EditorTools
     internal static class MenuUi
     {
         internal static UiTheme Theme;
+
+        internal static Vector2 InnerHalf => Theme.PanelSize * 0.5f - Vector2.one * Theme.OuterMargin;
+
+        internal static void LoadTheme() => Theme = AssetDatabase.LoadAssetAtPath<UiTheme>(MenuAssetsBuilder.ThemePath);
+
+        internal static float TopOf(RectTransform rect) => rect.anchoredPosition.y + rect.sizeDelta.y * 0.5f;
+
+        internal static float BottomOf(RectTransform rect) => rect.anchoredPosition.y - rect.sizeDelta.y * 0.5f;
+
+        internal static float Under(RectTransform above, float gap, float height) => BottomOf(above) - gap - height * 0.5f;
+
+        internal static float OnBottomMargin(float height) => -InnerHalf.y + height * 0.5f;
+
+        internal static Vector2 TopLeftCorner(Vector2 size) => new Vector2(-InnerHalf.x + size.x * 0.5f, InnerHalf.y - size.y * 0.5f);
+
+        internal static Vector2 TopRightCorner(Vector2 size) => new Vector2(InnerHalf.x - size.x * 0.5f, InnerHalf.y - size.y * 0.5f);
+
+        internal static Image Cover(Transform parent, string name, Color? tint = null)
+        {
+            var cover = Picture(parent, name, "ui_panel_large", Vector2.zero, Theme.PanelSize, tint);
+            cover.raycastTarget = true;
+            return cover;
+        }
 
         internal static RectTransform RectOf(GameObject go)
         {
@@ -108,19 +132,22 @@ namespace PingPong.EditorTools
             rect.offsetMax = new Vector2(-inset, -inset);
         }
 
-        internal static void Heading(Transform parent, string eyebrow, string title, string sub)
+        internal static RectTransform Heading(Transform parent, string eyebrow, string title, string sub)
         {
             Label(parent, "Eyebrow", eyebrow, 30f, false, Theme.Accent, new Vector2(0f, 330f), new Vector2(900f, 44f));
-            Label(parent, "Title", title, 86f, true, Color.white, new Vector2(0f, 255f), new Vector2(1100f, 110f));
+            var heading = Label(parent, "Title", title, 86f, true, Color.white, new Vector2(0f, 255f), new Vector2(1100f, 110f));
             if (!string.IsNullOrEmpty(sub))
             {
-                Label(parent, "Sub", sub, 38f, false, new Color(1f, 1f, 1f, 0.8f), new Vector2(0f, 180f), new Vector2(1100f, 56f));
+                return Label(parent, "Sub", sub, 38f, false, new Color(1f, 1f, 1f, 0.8f), new Vector2(0f, 180f), new Vector2(1100f, 56f)).rectTransform;
             }
+
+            return heading.rectTransform;
         }
 
         internal static PopButton BackButton(Transform parent, string label = "< Back")
         {
-            return Button(parent, "Back", label, "ui_button_tertiary", new Vector2(-590f, 330f), new Vector2(230f, 84f), 36f, Color.white);
+            var size = new Vector2(230f, 84f);
+            return Button(parent, "Back", label, "ui_button_tertiary", TopLeftCorner(size), size, 36f, Color.white);
         }
 
         internal static PopButton ModeCard(Transform parent, string name, string title, string note, string glyph, Vector2 position, Color tint, bool soon)
