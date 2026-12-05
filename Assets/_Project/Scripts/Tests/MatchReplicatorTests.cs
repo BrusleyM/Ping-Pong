@@ -66,6 +66,44 @@ namespace PingPong.Tests
             Assert.That(_match.HitCount, Is.EqualTo(before + 1));
         }
 
+        [TestCase(5f, 0)]
+        [TestCase(0f, 1)]
+        public void The_host_waits_for_a_late_return_only_when_the_network_asks_for_it(float grace, int pointsPlayed)
+        {
+            _network.IsHost = true;
+            _network.LateReturnSeconds = grace;
+            _replicator.Attach(_network, Side.Near);
+            _match.StartMatch(Side.Near);
+            _match.Strike(Side.Near, Frame.PointOnSide(Side.Near, 0f, 1.5f, 0.3f), Frame.Forward * 3f);
+            BounceOn(Side.Near);
+            BounceOn(Side.Far);
+
+            BounceOn(Side.Far);
+
+            Assert.That(_match.Snapshot.PointsPlayed, Is.EqualTo(pointsPlayed));
+        }
+
+        [Test]
+        public void A_late_strike_from_the_joining_player_keeps_the_rally_alive()
+        {
+            _network.IsHost = true;
+            _network.LateReturnSeconds = 5f;
+            _replicator.Attach(_network, Side.Near);
+            _match.StartMatch(Side.Near);
+            _match.Strike(Side.Near, Frame.PointOnSide(Side.Near, 0f, 1.5f, 0.3f), Frame.Forward * 3f);
+            BounceOn(Side.Near);
+            BounceOn(Side.Far);
+            BounceOn(Side.Far);
+
+            _network.ReceiveStrike(new StrikeCommand(Side.Far, Frame.PointOnSide(Side.Far, 0f, 1.5f, 0.3f), Frame.Forward * -3f));
+
+            Assert.That(_match.LastHitter, Is.EqualTo(Side.Far));
+            Assert.That(_match.Snapshot.PointsPlayed, Is.Zero);
+        }
+
+        void BounceOn(Side side) =>
+            typeof(MatchController).GetMethod("OnTableBounce", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(_match, new object[] { side });
+
         [Test]
         public void TheJoiningPlayerReceivesTheHostMatchFromTheirOwnEnd()
         {

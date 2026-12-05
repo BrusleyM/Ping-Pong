@@ -28,6 +28,7 @@ namespace PingPong.Platform.Online
         float _nextLatencyReport;
 
         public override bool PlayersCanPause => false;
+        public override float LateReturnSeconds => _hosting && IsConnected ? _settings.LateReturnSeconds(_session.GetPlayerRtt(_guest.Value)) : 0f;
         public override bool IsHost => _hosting && (_session != null || _roomToReopen != null);
         public override bool IsConnected => _session != null && (_hosting ? _guest.HasValue : _joinedTheHost);
         public override IReadOnlyList<RoomAnnouncement> Rooms => _rooms;

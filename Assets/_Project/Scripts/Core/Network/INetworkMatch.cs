@@ -9,6 +9,7 @@ namespace PingPong.Core
         bool IsConnected { get; }
         bool PeerIsReady { get; }
         bool PlayersCanPause { get; }
+        float LateReturnSeconds { get; }
         string RoomName { get; }
         string Build { get; }
         string PeerName { get; }

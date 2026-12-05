@@ -15,3 +15,5 @@ MonoBehaviour:
   _region: za
   _reopenRetrySeconds: 2
   _latencyReportSeconds: 5
+  _lateReturnMargin: 0.12
+  _longestLateReturn: 0.4

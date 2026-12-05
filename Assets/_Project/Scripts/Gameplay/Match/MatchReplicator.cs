@@ -47,7 +47,8 @@ namespace PingPong.Gameplay
             _lastRemoteStrike = 0;
             _match.IsAuthority = network.IsHost;
             _followed = new FollowedBall(_match.Ball.Model, _maxBallPrediction, _ballCorrectionSharpness, _ballSnapDistance, _answeredEaseDistance, _ballRestSpeed);
-            if (!network.IsHost) _network.StateReceived += OnStateReceived;
+            if (network.IsHost) _match.AllowLateReturns(_remoteSide, () => network.LateReturnSeconds);
+            else _network.StateReceived += OnStateReceived;
             _network.StrikeReceived += OnStrikeReceived;
             _network.PeerConnected += PublishNow;
             _match.StrikeForwarded += OnStrikeForwarded;
@@ -67,6 +68,7 @@ namespace PingPong.Gameplay
             enabled = false;
             _followed.Stop();
             _match.Ball.StopFollowing();
+            _match.StopAllowingLateReturns();
             _match.IsAuthority = true;
         }
 
