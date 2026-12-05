@@ -18,6 +18,11 @@ namespace PingPong.EditorTools
                 throw new ArgumentException($"{level.Name} has no part named {string.Join(", ", unknown)}", nameof(editedParts));
             }
 
+            if (SceneObjects.Find(scene, level.Name) == null)
+            {
+                throw new ArgumentException($"{scene.name} has no {level.Name} to edit", nameof(scene));
+            }
+
             var path = scene.path;
             try
             {
@@ -96,6 +101,11 @@ namespace PingPong.EditorTools
 
             if (part.HasItsOwnPrefabAlready)
             {
+                if (!PrefabUtility.IsAnyPrefabInstanceRoot(target.gameObject))
+                {
+                    throw new InvalidOperationException($"{part.Name} must be placed from its existing prefab");
+                }
+
                 return;
             }
 
