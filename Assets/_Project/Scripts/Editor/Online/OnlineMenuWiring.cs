@@ -6,6 +6,7 @@ using PingPong.Platform.Online;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace PingPong.EditorTools.Online
 {
@@ -20,11 +21,12 @@ namespace PingPong.EditorTools.Online
         {
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
             var scene = EditorSceneManager.OpenScene(MenuScene, OpenSceneMode.Single);
-            var bootstrap = scene.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<NetworkBootstrap>(true)).Single();
-            Wire(bootstrap);
+            LevelPrefabs.Edit(scene, MenuLevelLayout.Network, edited => Wire(OnlyBootstrapIn(edited)), MenuLevelLayout.Network.Name);
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
         }
+
+        static NetworkBootstrap OnlyBootstrapIn(Scene scene) => scene.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<NetworkBootstrap>(true)).Single();
 
         [InitializeOnLoadMethod]
         static void WireOnlinePlayWheneverTheMenuIsBuilt() => MenuNetworkWiring.LocalPlayWired += Wire;

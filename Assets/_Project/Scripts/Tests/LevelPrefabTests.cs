@@ -84,6 +84,11 @@ namespace PingPong.Tests
             if (part.HasItsOwnPrefabAlready)
             {
                 Assert.IsTrue(PrefabUtility.IsAnyPrefabInstanceRoot(found.gameObject), part.Name);
+                if (part.SharedPath != null)
+                {
+                    Assert.AreEqual(part.SharedPath, PrefabUtility.GetPrefabAssetPathOfNearestInstanceRoot(found.gameObject), part.Name);
+                }
+
                 return;
             }
 

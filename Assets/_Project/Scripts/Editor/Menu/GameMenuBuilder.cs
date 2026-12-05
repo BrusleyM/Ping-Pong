@@ -18,7 +18,7 @@ namespace PingPong.EditorTools
     {
         private const float CanvasMetres = 0.9f;
 
-        private static readonly string[] PauseMenuParts = { "UI" };
+        private static readonly string[] PauseMenuParts = { "UI", "PlayerSpace", "Systems" };
         private static readonly string[] WiredParts = PauseMenuParts.Concat(new[] { "GameStarter", "TeamColouring" }).ToArray();
 
         internal const string PauseMenuRoot = "PauseMenu";
