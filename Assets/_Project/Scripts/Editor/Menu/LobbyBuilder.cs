@@ -23,7 +23,7 @@ namespace PingPong.EditorTools
         internal static void AddToOpenMenuScene()
         {
             var scene = EditorSceneManager.GetActiveScene();
-            var canvas = (RectTransform)MenuSceneBuilder.FindInScene(scene, "MenuCanvas");
+            var canvas = (RectTransform)SceneObjects.Find(scene, "MenuCanvas");
             LoadTheme();
             AddTo(canvas);
             EditorSceneManager.MarkSceneDirty(scene);
@@ -58,7 +58,7 @@ namespace PingPong.EditorTools
             var codeBack = BuildCodeEntry(code.transform, codePanel);
 
             Set(presenter, "_switcher", switcher);
-            var loader = MenuSceneBuilder.FindInScene(canvas.gameObject.scene, "SceneLoader");
+            var loader = SceneObjects.Find(canvas.gameObject.scene, "SceneLoader");
             if (loader != null)
             {
                 SetSeam(presenter, "_loader", loader.GetComponent<UnitySceneLoader>());

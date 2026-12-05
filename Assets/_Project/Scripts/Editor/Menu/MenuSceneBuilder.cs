@@ -21,27 +21,11 @@ namespace PingPong.EditorTools
 
         internal static void LayoutMenu(Scene scene)
         {
-            var stage = FindInScene(scene, "PreviewStage");
-            var canvas = (RectTransform)FindInScene(scene, "MenuCanvas");
+            var stage = SceneObjects.Find(scene, "PreviewStage");
+            var canvas = (RectTransform)SceneObjects.Find(scene, "MenuCanvas");
             Cover(canvas, "Backdrop");
             BuildScreens(canvas, stage.GetComponentInChildren<Camera>(true), stage.GetComponent<CharacterPreview>());
             LobbyBuilder.AddTo(canvas);
-        }
-
-        internal static Transform FindInScene(Scene scene, string name)
-        {
-            foreach (var root in scene.GetRootGameObjects())
-            {
-                foreach (var t in root.GetComponentsInChildren<Transform>(true))
-                {
-                    if (t.name == name)
-                    {
-                        return t;
-                    }
-                }
-            }
-
-            return null;
         }
 
         private static MenuFlowPresenter BuildScreens(RectTransform canvas, Camera previewCamera, CharacterPreview preview)

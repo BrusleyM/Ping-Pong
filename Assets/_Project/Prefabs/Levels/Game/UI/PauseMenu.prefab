@@ -1,0 +1,95 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &1424871078841584370
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 40740777648635958}
+  - component: {fileID: 6431127415542621824}
+  - component: {fileID: 1281376374822183033}
+  m_Layer: 0
+  m_Name: PauseMenu
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &40740777648635958
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1424871078841584370}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &6431127415542621824
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1424871078841584370}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ab619f2acc0aa49a39c5c258b9867e4e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: PingPong.Presentation::PingPong.Presentation.MenuScreenSwitcher
+  _panels:
+  - Screen: 6
+    Panel: {fileID: 0}
+  - Screen: 5
+    Panel: {fileID: 0}
+  - Screen: 7
+    Panel: {fileID: 0}
+  _links:
+  - Button: {fileID: 0}
+    Target: 5
+    GoesBack: 0
+  - Button: {fileID: 0}
+    Target: 6
+    GoesBack: 1
+--- !u!114 &1281376374822183033
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1424871078841584370}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a04061d1d5225448791ff562398de359, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: PingPong.Presentation::PingPong.Presentation.PauseMenuPresenter
+  _modes: {fileID: 0}
+  _switcher: {fileID: 6431127415542621824}
+  _root: {fileID: 0}
+  _placer: {fileID: 0}
+  _pauseEyebrow: {fileID: 0}
+  _pauseHeading: {fileID: 0}
+  _resume: {fileID: 0}
+  _restart: {fileID: 0}
+  _passthrough: {fileID: 0}
+  _passthroughState: {fileID: 0}
+  _quitToMenu: {fileID: 0}
+  _playAgain: {fileID: 0}
+  _playAgainLabel: {fileID: 0}
+  _changeDifficulty: {fileID: 0}
+  _mainMenu: {fileID: 0}
+  _resultEyebrow: {fileID: 0}
+  _resultTitle: {fileID: 0}
+  _resultScore: {fileID: 0}
+  _confirm: {fileID: 0}
+  _loader:
+    _component: {fileID: 0}
+  _gameOverDelay: 2.5

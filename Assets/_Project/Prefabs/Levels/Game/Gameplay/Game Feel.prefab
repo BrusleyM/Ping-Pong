@@ -1,0 +1,115 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &2083562875345150416
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 820075979887633337}
+  - component: {fileID: 8126605306331103889}
+  - component: {fileID: 3583876880229782829}
+  m_Layer: 0
+  m_Name: Game Feel
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &820075979887633337
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2083562875345150416}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &8126605306331103889
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2083562875345150416}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4b060ca28c0648578bf519be0b4d0eee, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: PingPong.GameFeel::PingPong.GameFeel.GameFeelBootstrap
+  ballVisuals: 1
+  squashAndFlash: 1
+  tableMarkers: 1
+  crowdReactions: 1
+  bigHitImpact: 1
+  confetti: 1
+  pointFlash: 1
+  liveScoreboard: 1
+  crowdSounds: 1
+  hitPoints: 0
+  hitPointPopups: 0
+  landingPredictor: 1
+  practiceMode: 1
+  targetGame: 1
+  highScores: 1
+  effectMaterial: {fileID: 2100000, guid: 7d2dad595cde4534a131a49cdec1a02b, type: 2}
+  confettiMaterial: {fileID: 2100000, guid: 5dee7946dc184c7d90b10c772dda0387, type: 2}
+  popupFont: {fileID: 11400000, guid: 87239e400466f4e67b06a747a79485f8, type: 2}
+  minImpactSpeed: 0.4
+  maxImpactSpeed: 8
+  sparkColor: {r: 1, g: 0.75, b: 0.35, a: 1}
+  paddleSparkColor: {r: 1, g: 0.4, b: 0.3, a: 1}
+  ballStreak: 1
+  streakMinSpeed: 0.3
+  streakTime: {x: 0.22, y: 0.45}
+  streakWidth: 1.1
+  streakTeamColors: 1
+  streakColor: {r: 1, g: 0.85, b: 0.45, a: 1}
+  streakCore: 1
+  smashThreshold: 0.75
+  impactColor: {r: 1, g: 0.9, b: 0.6, a: 1}
+  southName: YOU
+  southColor: {r: 0.15, g: 0.45, b: 1, a: 1}
+  northName: CPU
+  northColor: {r: 1, g: 0.18, b: 0.2, a: 1}
+  confettiColors:
+  - {r: 1, g: 0.2, b: 0.25, a: 1}
+  - {r: 0.2, g: 0.5, b: 1, a: 1}
+  - {r: 1, g: 0.85, b: 0.1, a: 1}
+  - {r: 0.2, g: 0.9, b: 0.45, a: 1}
+  - {r: 1, g: 1, b: 1, a: 1}
+  - {r: 0.95, g: 0.35, b: 0.9, a: 1}
+  maxSquash: 0.35
+  flashColor: {r: 1, g: 1, b: 1, a: 1}
+  markerColor: {r: 0.45, g: 0.9, b: 1, a: 1}
+  paddleNameContains: paddle
+--- !u!114 &3583876880229782829
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2083562875345150416}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7bd3c0d6cc8e49049ab82721cfedc7a6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: PingPong.GameFeel::PingPong.GameFeel.CrowdAudio
+  ambienceClip: {fileID: 8300000, guid: 53f1d8e71c2a94d7cbc86a4a0b2bddb7, type: 3}
+  roarClip: {fileID: 8300000, guid: 9af25bdc262494924870c55aebc1fb7c, type: 3}
+  applauseClip: {fileID: 8300000, guid: b5eea8c39dd3345299422fd12cf5b057, type: 3}
+  oohClip: {fileID: 8300000, guid: 834ec3bfd511a46519563823725ac145, type: 3}
+  ambienceVolume: 0.18
+  attentiveVolume: 0.1
+  settleSeconds: 3
+  roarVolume: 0.7
+  applauseVolume: 0.5
+  oohVolume: 0.6

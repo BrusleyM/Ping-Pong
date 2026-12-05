@@ -19,7 +19,7 @@ namespace PingPong.GameFeel.Tests
         [TestCase("Assets/_Project/Scenes/Game_GameFeel.unity")]
         public void The_game_scene_uses_the_shared_stadium_prefab(string scenePath)
         {
-            CollectionAssert.Contains(AssetDatabase.GetDependencies(scenePath, false), StadiumPrefabs.StadiumPath);
+            CollectionAssert.Contains(AssetDatabase.GetDependencies(scenePath, true), StadiumPrefabs.StadiumPath);
         }
 
         [Test]

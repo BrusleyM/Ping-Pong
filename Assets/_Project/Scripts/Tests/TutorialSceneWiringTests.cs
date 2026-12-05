@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using NUnit.Framework;
+using PingPong.EditorTools;
 using PingPong.Presentation;
 using PingPong.Tutorial;
 using UnityEditor;
@@ -9,20 +10,18 @@ namespace PingPong.Tests
 {
     public class TutorialSceneWiringTests
     {
-        private const string WorldPath = "Assets/_Project/Prefabs/World.prefab";
-
-        private GameObject _world;
+        private GameObject _level;
 
         [SetUp]
         public void SetUp()
         {
-            _world = PrefabUtility.LoadPrefabContents(WorldPath);
+            _level = PrefabUtility.LoadPrefabContents(GameLevelLayout.Level.PrefabPath);
         }
 
         [TearDown]
         public void TearDown()
         {
-            PrefabUtility.UnloadPrefabContents(_world);
+            PrefabUtility.UnloadPrefabContents(_level);
         }
 
         private static List<string> UnassignedReferences(Object component)
@@ -43,23 +42,23 @@ namespace PingPong.Tests
         }
 
         [Test]
-        public void The_world_contains_exactly_one_tutorial_director()
+        public void The_level_contains_exactly_one_tutorial_director()
         {
-            Assert.AreEqual(1, _world.GetComponentsInChildren<TutorialDirector>(true).Length);
+            Assert.AreEqual(1, _level.GetComponentsInChildren<TutorialDirector>(true).Length);
         }
 
         [Test]
-        public void Every_reference_of_the_tutorial_director_in_the_world_is_assigned()
+        public void Every_reference_of_the_tutorial_director_in_the_level_is_assigned()
         {
-            var director = _world.GetComponentInChildren<TutorialDirector>(true);
+            var director = _level.GetComponentInChildren<TutorialDirector>(true);
 
             CollectionAssert.IsEmpty(UnassignedReferences(director));
         }
 
         [Test]
-        public void Every_reference_of_the_tutorial_prompt_view_in_the_world_is_assigned()
+        public void Every_reference_of_the_tutorial_prompt_view_in_the_level_is_assigned()
         {
-            var view = _world.GetComponentInChildren<TutorialPromptView>(true);
+            var view = _level.GetComponentInChildren<TutorialPromptView>(true);
 
             CollectionAssert.IsEmpty(UnassignedReferences(view));
         }
@@ -67,7 +66,7 @@ namespace PingPong.Tests
         [Test]
         public void The_mode_menu_offers_replaying_the_tutorial()
         {
-            var menu = _world.GetComponentInChildren<ModeMenuPresenter>(true);
+            var menu = _level.GetComponentInChildren<ModeMenuPresenter>(true);
 
             Assert.IsNotNull(new SerializedObject(menu).FindProperty("_replayTutorial").objectReferenceValue);
         }
@@ -75,7 +74,7 @@ namespace PingPong.Tests
         [Test]
         public void The_mode_menu_does_not_open_by_itself_because_the_tutorial_opens_it_at_the_end()
         {
-            var menu = _world.GetComponentInChildren<ModeMenuPresenter>(true);
+            var menu = _level.GetComponentInChildren<ModeMenuPresenter>(true);
 
             Assert.IsFalse(new SerializedObject(menu).FindProperty("_openOnStart").boolValue);
         }
