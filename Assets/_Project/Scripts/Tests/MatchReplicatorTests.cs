@@ -174,6 +174,34 @@ namespace PingPong.Tests
             Assert.That(_network.PublishedBalls[_network.PublishedBalls.Count - 1].AnsweredStrike, Is.EqualTo(7));
         }
 
+        [Test]
+        public void An_older_host_state_arriving_after_the_answer_does_not_move_the_ball()
+        {
+            var struckFrom = ServeAsTheJoiningPlayer();
+            _network.Receive(Serving(Side.Far, 1), WaitingBall(_network.Sent[0].Number));
+            var answeredAt = _match.Ball.Body.position;
+
+            _network.Receive(Serving(Side.Far, 1), new BallState(CourtMirror.Mirror(new BallState(struckFrom, Vector3.zero), Frame).Position, Vector3.zero));
+
+            Assert.That(Vector3.Distance(_match.Ball.Body.position, answeredAt), Is.LessThan(0.001f));
+        }
+
+        [Test]
+        public void A_held_strike_dropped_by_a_new_match_is_still_answered()
+        {
+            _network.IsHost = true;
+            _replicator.Attach(_network, Side.Near);
+            _match.StartMatch(Side.Far);
+            _match.SetPaused(true);
+            _network.ReceiveStrike(new StrikeCommand(Side.Far, Frame.PointOnSide(Side.Far, 0f, 1.5f, 0.3f), Frame.Forward * -3f, 7));
+
+            _match.StartMatch(Side.Far);
+            _match.SetPaused(false);
+            _replicator.Tick(1f);
+
+            Assert.That(_network.PublishedBalls[_network.PublishedBalls.Count - 1].AnsweredStrike, Is.EqualTo(7));
+        }
+
         Vector3 ServeAsTheJoiningPlayer()
         {
             _replicator.Attach(_network, Side.Near);

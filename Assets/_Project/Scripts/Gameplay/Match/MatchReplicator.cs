@@ -13,14 +13,13 @@ namespace PingPong.Gameplay
         [SerializeField] float _maxBallPrediction = 0.1f;
         [SerializeField] float _ballCorrectionSharpness = 20f;
         [SerializeField] float _ballSnapDistance = 0.4f;
+        [SerializeField] float _answeredEaseDistance = 1.5f;
         [SerializeField] float _ballRestSpeed = 0.05f;
 
         INetworkMatch _network;
         Side _remoteSide;
         float _sinceBallSent;
-        int _strikesSent;
-        int _awaitedStrike;
-        float _awaitingAnswerFor;
+        StrikeAnswerGate _strikeAnswers;
         int _lastRemoteStrike;
         bool _baselineReceived;
         bool _viewsFromTheOtherEnd;
@@ -44,11 +43,10 @@ namespace PingPong.Gameplay
             _viewsFromTheOtherEnd = CourtMirror.SeesTheOtherEnd(network);
             _announcedMatch = null;
             _strikeHeldByThePause = null;
-            _strikesSent = 0;
-            _awaitedStrike = 0;
+            _strikeAnswers = new StrikeAnswerGate(_strikeAnswerTimeout);
             _lastRemoteStrike = 0;
             _match.IsAuthority = network.IsHost;
-            _followed = new FollowedBall(_match.Ball.Model, _maxBallPrediction, _ballCorrectionSharpness, _ballSnapDistance, _ballRestSpeed);
+            _followed = new FollowedBall(_match.Ball.Model, _maxBallPrediction, _ballCorrectionSharpness, _ballSnapDistance, _answeredEaseDistance, _ballRestSpeed);
             if (!network.IsHost) _network.StateReceived += OnStateReceived;
             _network.StrikeReceived += OnStrikeReceived;
             _network.PeerConnected += PublishNow;
@@ -81,7 +79,7 @@ namespace PingPong.Gameplay
             if (_network == null) return;
             if (!_network.IsHost)
             {
-                _awaitingAnswerFor += deltaTime;
+                _strikeAnswers.Wait(deltaTime);
                 AdvanceFollowedBall(deltaTime);
                 return;
             }
@@ -117,10 +115,8 @@ namespace PingPong.Gameplay
             if (_baselineReceived) _match.ApplySnapshot(snapshot);
             else _match.RebaseSnapshot(snapshot);
             _baselineReceived = true;
-            bool answersOurStrike = _awaitedStrike > 0 && ball.AnsweredStrike >= _awaitedStrike;
-            if (_awaitedStrike == 0 || answersOurStrike || _awaitingAnswerFor >= _strikeAnswerTimeout)
+            if (_strikeAnswers.Admits(ball.AnsweredStrike, out bool answersOurStrike))
             {
-                _awaitedStrike = 0;
                 _followed.Receive(ball, shownAt, answersOurStrike);
                 _match.Ball.Follow(_followed.Shown);
             }
@@ -153,6 +149,7 @@ namespace PingPong.Gameplay
             if (_match.IsPaused || !(_strikeHeldByThePause is { } strike)) return;
             _strikeHeldByThePause = null;
             if (_heldStrikeMatch == _match.Snapshot.MatchNumber) Play(strike);
+            else _lastRemoteStrike = strike.Number;
         }
 
         void Play(StrikeCommand strike)
@@ -166,9 +163,7 @@ namespace PingPong.Gameplay
         {
             _followed.Stop();
             if (_network == null || !_network.IsConnected) return;
-            _awaitedStrike = ++_strikesSent;
-            _awaitingAnswerFor = 0f;
-            StrikeCommand numbered = strike.Numbered(_awaitedStrike);
+            StrikeCommand numbered = strike.Numbered(_strikeAnswers.NumberTheNextStrike());
             _network.SendStrike(_viewsFromTheOtherEnd ? CourtMirror.Mirror(numbered, _match.Table.Frame) : numbered);
         }
     }

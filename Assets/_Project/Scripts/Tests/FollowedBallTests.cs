@@ -14,7 +14,7 @@ namespace PingPong.Tests
         FollowedBall _ball;
 
         [SetUp]
-        public void FollowABallWithRegulationPhysics() => _ball = new FollowedBall(_model, MaxPrediction, 20f, 0.4f, 0.05f);
+        public void FollowABallWithRegulationPhysics() => _ball = new FollowedBall(_model, MaxPrediction, 20f, 0.4f, 1.5f, 0.05f);
 
         [Test]
         public void TheBallKeepsFlyingBetweenUpdates()
@@ -80,6 +80,36 @@ namespace PingPong.Tests
             _ball.Receive(new BallState(Above(0.05f), new Vector3(0f, 1.5f, 3f)), Above(0.25f));
 
             Assert.That(_ball.Shown.Position.y, Is.EqualTo(Above(0.05f).y).Within(0.001f));
+        }
+
+        [Test]
+        public void A_host_return_of_a_falling_ball_keeps_its_eased_height()
+        {
+            ReceiveWhereShown(new BallState(Above(0.3f), new Vector3(0f, -2f, 3f)));
+
+            _ball.Receive(new BallState(Above(0.2f), new Vector3(0f, 1.5f, -3f)), Above(0.3f));
+
+            Assert.That(_ball.Shown.Position.y, Is.EqualTo(Above(0.3f).y).Within(0.001f));
+        }
+
+        [Test]
+        public void The_answer_to_our_strike_is_eased_in_from_further_than_an_ordinary_update()
+        {
+            ReceiveWhereShown(new BallState(Above(0.5f), Vector3.forward * 4f));
+
+            _ball.Receive(new BallState(Above(0.5f) + Vector3.forward, Vector3.forward * 4f), Above(0.5f), true);
+
+            Assert.That(_ball.Shown.Position.z, Is.EqualTo(0f).Within(0.0001f));
+        }
+
+        [Test]
+        public void An_answer_far_from_the_shown_ball_is_shown_at_once()
+        {
+            ReceiveWhereShown(new BallState(Above(0.5f), Vector3.forward * 4f));
+
+            _ball.Receive(new BallState(Above(0.5f) + Vector3.forward * 2f, Vector3.forward * 4f), Above(0.5f), true);
+
+            Assert.That(_ball.Shown.Position.z, Is.EqualTo(2f).Within(0.0001f));
         }
 
         [Test]

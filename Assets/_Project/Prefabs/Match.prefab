@@ -1339,7 +1339,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: PingPong.Gameplay::PingPong.Gameplay.MatchReplicator
   _match: {fileID: 6639592493644929245}
   _ballSendInterval: 0.033333335
-  _ballFollowPauseAfterStrike: 0.15
+  _strikeAnswerTimeout: 1.5
   _maxStrikeSpeed: 30
 --- !u!1 &9106841065161036408
 GameObject:

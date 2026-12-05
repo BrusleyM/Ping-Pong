@@ -13,6 +13,7 @@ namespace PingPong.Presentation
         [SerializeField] private MenuScreenSwitcher _switcher;
         [SerializeField] private GameObject _root;
         [SerializeField] private EyeHeightPlacer _placer;
+        [SerializeField] private TMP_Text _pauseEyebrow;
         [SerializeField] private TMP_Text _pauseHeading;
         [SerializeField] private PopButton _resume;
         [SerializeField] private PopButton _restart;
@@ -94,11 +95,6 @@ namespace PingPong.Presentation
                 return;
             }
 
-            if (_pauseHeading != null)
-            {
-                _pauseHeading.text = MenuText.PauseHeading(_modes.CanPause);
-            }
-
             Open(MenuScreen.Pause);
             _modes.SetPaused(true);
         }
@@ -160,6 +156,7 @@ namespace PingPong.Presentation
             _root.SetActive(true);
             _switcher.Navigator.ResetTo(screen);
             RefreshPassthrough();
+            RefreshPauseHeadings();
         }
 
         public void Close()
@@ -265,6 +262,19 @@ namespace PingPong.Presentation
         {
             _modes.TogglePassthrough();
             RefreshPassthrough();
+        }
+
+        private void RefreshPauseHeadings()
+        {
+            if (_pauseEyebrow != null)
+            {
+                _pauseEyebrow.text = MenuText.PauseEyebrow(_modes.CanPause);
+            }
+
+            if (_pauseHeading != null)
+            {
+                _pauseHeading.text = MenuText.PauseHeading(_modes.CanPause);
+            }
         }
 
         private void RefreshPassthrough()

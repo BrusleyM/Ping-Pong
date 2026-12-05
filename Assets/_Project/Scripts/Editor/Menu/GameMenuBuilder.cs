@@ -117,7 +117,7 @@ namespace PingPong.EditorTools
 
             var pause = Panel(rect, "Pause");
             var t = pause.transform;
-            Label(t, "Eyebrow", "TAKE A BREAK", 30f, false, Theme.Accent, new Vector2(0f, 330f), new Vector2(900f, 44f));
+            var pauseEyebrow = Label(t, "Eyebrow", MenuText.PauseEyebrow(true), 30f, false, Theme.Accent, new Vector2(0f, 330f), new Vector2(900f, 44f));
             var pauseHeading = Label(t, "Title", MenuText.PauseHeading(true), 90f, true, Color.white, new Vector2(0f, 255f), new Vector2(1100f, 110f));
             var resume = Button(t, "Resume", "Resume", "ui_button_primary", new Vector2(0f, 110f), new Vector2(560f, 120f), 60f, Color.white);
             var restart = Button(t, "Restart", "Restart", "ui_button_secondary", new Vector2(0f, -25f), new Vector2(460f, 100f), 48f, Color.white);
@@ -159,6 +159,7 @@ namespace PingPong.EditorTools
             SetEnum(placer, "_facing", (int)PlacementFacing.SameAsViewDirection);
             Set(presenter, "_placer", placer);
             ViewHeightSetup.Wire(canvasObject.scene, modes, canvasObject, placer);
+            Set(presenter, "_pauseEyebrow", pauseEyebrow);
             Set(presenter, "_pauseHeading", pauseHeading);
             Set(presenter, "_resume", resume);
             Set(presenter, "_restart", restart);

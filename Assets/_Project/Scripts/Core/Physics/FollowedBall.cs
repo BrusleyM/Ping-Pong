@@ -8,18 +8,20 @@ namespace PingPong.Core
         readonly float _maxPrediction;
         readonly float _correctionSharpness;
         readonly float _snapDistance;
+        readonly float _answeredEaseDistance;
         readonly float _restSpeed;
 
         BallState _predicted;
         Vector3 _correction;
         float _predictedFor;
 
-        public FollowedBall(BallFlightModel model, float maxPrediction, float correctionSharpness, float snapDistance, float restSpeed)
+        public FollowedBall(BallFlightModel model, float maxPrediction, float correctionSharpness, float snapDistance, float answeredEaseDistance, float restSpeed)
         {
             _model = model;
             _maxPrediction = maxPrediction;
             _correctionSharpness = correctionSharpness;
             _snapDistance = snapDistance;
+            _answeredEaseDistance = answeredEaseDistance;
             _restSpeed = restSpeed;
         }
 
@@ -27,11 +29,12 @@ namespace PingPong.Core
 
         public BallState Shown => new BallState(_predicted.Position + _correction, _predicted.Velocity);
 
-        public void Receive(BallState state, Vector3 shownAt, bool easeFromAnyDistance = false)
+        public void Receive(BallState state, Vector3 shownAt, bool answersOurStrike = false)
         {
             Vector3 gap = shownAt - state.Position;
-            bool glide = IsMoving(state) && (easeFromAnyDistance || gap.sqrMagnitude < _snapDistance * _snapDistance);
-            bool bouncedUnseen = IsFollowing && _predicted.Velocity.y < 0f && state.Velocity.y > 0f;
+            float easeWithin = answersOurStrike ? _answeredEaseDistance : _snapDistance;
+            bool glide = IsMoving(state) && gap.sqrMagnitude < easeWithin * easeWithin;
+            bool bouncedUnseen = IsFollowing && Bounced(_predicted.Velocity, state.Velocity);
             _correction = glide ? gap : Vector3.zero;
             if (bouncedUnseen) _correction.y = 0f;
             _predicted = state;
@@ -64,6 +67,9 @@ namespace PingPong.Core
             if (startedAboveThePlane && _model.TryBounce(table, ref position, ref velocity)) _correction.y = 0f;
             _predicted = new BallState(position, velocity);
         }
+
+        static bool Bounced(Vector3 before, Vector3 after) =>
+            before.y < 0f && after.y > 0f && before.x * after.x + before.z * after.z > 0f;
 
         bool IsMoving(BallState state) => state.Velocity.sqrMagnitude > _restSpeed * _restSpeed;
     }

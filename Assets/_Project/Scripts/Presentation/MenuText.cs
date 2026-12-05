@@ -79,6 +79,7 @@ namespace PingPong.Presentation
         public static string CodeSlots(string digits) =>
             string.Join(" ", digits.PadRight(RoomCode.Length, '_').ToCharArray());
 
+        public static string PauseEyebrow(bool canPause) => canPause ? "TAKE A BREAK" : "ONLINE MATCH";
         public static string PauseHeading(bool canPause) => canPause ? "Paused" : "Match still running";
 
         public static string OnlineButton(bool available) => available ? Online : OnlineUnavailable;

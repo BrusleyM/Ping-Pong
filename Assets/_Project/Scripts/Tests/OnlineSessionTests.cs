@@ -304,11 +304,24 @@ namespace PingPong.Tests
             Receive(MatchPhase.Rally, 1, 1);
 
             _modes.SetPaused(true);
-            _network.ReceivePauseRequest(true);
 
             Assert.That(_network.PauseRequestsSent, Is.Empty);
             Assert.That(_modes.IsPaused, Is.False);
             Assert.That(_modes.CanPause, Is.False);
+        }
+
+        [Test]
+        public void A_host_on_a_network_that_forbids_pausing_ignores_both_players()
+        {
+            _network.PlayersCanPause = false;
+            HostAGameWithAPointPlayed();
+
+            _modes.SetPaused(true);
+            bool pausedByTheHost = _modes.IsPaused;
+            _network.ReceivePauseRequest(true);
+
+            Assert.That(pausedByTheHost, Is.False);
+            Assert.That(_modes.IsPaused, Is.False);
         }
 
         [Test]
