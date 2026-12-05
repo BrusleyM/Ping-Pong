@@ -20,6 +20,10 @@ namespace PingPong.Presentation
         [SerializeField] private PopButton _passthrough;
         [SerializeField] private TMP_Text _passthroughState;
         [SerializeField] private PopButton _quitToMenu;
+        [SerializeField] private PopButton _microphone;
+        [SerializeField] private TMP_Text _microphoneState;
+        [SerializeField] private PopButton _friendVoice;
+        [SerializeField] private TMP_Text _friendVoiceState;
         [SerializeField] private PopButton _playAgain;
         [SerializeField] private TMP_Text _playAgainLabel;
         [SerializeField] private PopButton _changeDifficulty;
@@ -50,6 +54,8 @@ namespace PingPong.Presentation
             _playAgain.Activated += PlayAgain;
             _passthrough.Activated += TogglePassthrough;
             _quitToMenu.Activated += AskToQuit;
+            _microphone.Activated += () => _modes.Voice?.ToggleMicrophone();
+            _friendVoice.Activated += () => _modes.Voice?.TogglePeer();
             _mainMenu.Activated += () => GoToMenu(null);
             _changeDifficulty.Activated += () => GoToMenu(MenuScreen.ChooseDifficulty);
         }
@@ -68,6 +74,7 @@ namespace PingPong.Presentation
             _modes.MatchStarted += OnMatchStarted;
             _modes.PauseChanged += OnPauseChanged;
             _modes.RematchOfferChanged += OnRematchOfferChanged;
+            _modes.VoiceChanged += RefreshVoice;
         }
 
         private void OnDisable()
@@ -78,6 +85,7 @@ namespace PingPong.Presentation
             _modes.MatchStarted -= OnMatchStarted;
             _modes.PauseChanged -= OnPauseChanged;
             _modes.RematchOfferChanged -= OnRematchOfferChanged;
+            _modes.VoiceChanged -= RefreshVoice;
         }
 
         public void Toggle()
@@ -157,6 +165,7 @@ namespace PingPong.Presentation
             _switcher.Navigator.ResetTo(screen);
             RefreshPassthrough();
             RefreshPauseHeadings();
+            RefreshVoice();
         }
 
         public void Close()
@@ -275,6 +284,20 @@ namespace PingPong.Presentation
             {
                 _pauseHeading.text = MenuText.PauseHeading(_modes.CanPause);
             }
+        }
+
+        private void RefreshVoice()
+        {
+            var voice = _modes.Voice;
+            _microphone.gameObject.SetActive(voice != null);
+            _friendVoice.gameObject.SetActive(voice != null);
+            if (voice == null)
+            {
+                return;
+            }
+
+            _microphoneState.text = MenuText.Microphone(voice);
+            _friendVoiceState.text = MenuText.FriendVoice(voice);
         }
 
         private void RefreshPassthrough()

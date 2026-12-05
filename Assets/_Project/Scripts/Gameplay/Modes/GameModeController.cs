@@ -48,6 +48,8 @@ namespace PingPong.Gameplay
         public string OpponentNickname =>
             Mode != GameMode.Online ? null : string.IsNullOrEmpty(AppServices.Network.PeerName) ? UnnamedFriend : AppServices.Network.PeerName;
         public event Action RematchOfferChanged;
+        public VoiceControls Voice => Mode == GameMode.Online ? (AppServices.Network as IVoiceNetwork)?.Voice : null;
+        public event Action VoiceChanged;
 
         /// <summary>Raised when the player presses the menu button.</summary>
         public event Action MenuRequested;
@@ -169,6 +171,7 @@ namespace PingPong.Gameplay
 
         void EndOnlineSession()
         {
+            if (Voice != null) Voice.Changed -= AnnounceVoice;
             INetworkMatch network = AppServices.Network;
             network.Disconnected -= OnNetworkLost;
             network.PeerReady -= StartHostedMatchWhenPeerReady;
@@ -218,8 +221,11 @@ namespace PingPong.Gameplay
             AppServices.Network.RematchRequested += OnRematchRequested;
             AppServices.Network.PauseRequested += OnPauseRequested;
             AppServices.Network.PeerNamed += OnPeerNamed;
+            if (Voice != null) Voice.Changed += AnnounceVoice;
             Changed?.Invoke();
         }
+
+        void AnnounceVoice() => VoiceChanged?.Invoke();
 
         void OnNetworkLost()
         {

@@ -9,13 +9,16 @@ using UnityEngine;
 
 namespace PingPong.Platform.Online
 {
-    public sealed class PhotonNetworkMatch : PeerNetworkMatch, IPrivateRoomHost, INetworkRunnerCallbacks
+    public sealed class PhotonNetworkMatch : PeerNetworkMatch, IPrivateRoomHost, IVoiceNetwork, INetworkRunnerCallbacks
     {
         const string BuildProperty = "build";
 
         [SerializeField] OnlineSettings _settings;
 
         readonly List<RoomAnnouncement> _rooms = new List<RoomAnnouncement>();
+
+        readonly VoiceControls _voice = new VoiceControls();
+        readonly MicrophonePermission _microphone = new MicrophonePermission();
 
         NetworkRunner _session;
         NetworkRunner _lobby;
@@ -27,6 +30,7 @@ namespace PingPong.Platform.Online
         float _nextReopenAttempt;
         float _nextLatencyReport;
 
+        public VoiceControls Voice => _voice;
         public override bool PlayersCanPause => false;
         public override float LateReturnSeconds => _hosting && IsConnected ? _settings.LateReturnSeconds(_session.GetPlayerRtt(_guest.Value)) : 0f;
         public override bool IsHost => _hosting && (_session != null || _roomToReopen != null);
@@ -125,8 +129,8 @@ namespace PingPong.Platform.Online
 
         bool CanGoOnline()
         {
-            if (_settings != null && HasAppId) return true;
-            Debug.LogError("[Online] Online settings or the Photon Fusion app id are missing.");
+            if (_settings != null && _settings.SessionPrefab != null && HasAppId) return true;
+            Debug.LogError("[Online] Online settings, the session prefab or the Photon Fusion app id are missing.");
             return false;
         }
 
@@ -136,7 +140,7 @@ namespace PingPong.Platform.Online
             _hosting = hosting;
             _reopening = reopening;
             RoomName = room;
-            NetworkRunner session = _session = CreateRunner("Online Session");
+            NetworkRunner session = _session = CreateSessionRunner();
             StartGameResult result = await session.StartGame(SessionArguments(room, hosting));
             if (session != _session) return;
             if (result.Ok)
@@ -176,9 +180,25 @@ namespace PingPong.Platform.Online
         NetworkRunner CreateRunner(string label)
         {
             var root = new GameObject(label);
+            return Adopt(root, root.AddComponent<NetworkRunner>());
+        }
+
+        NetworkRunner CreateSessionRunner()
+        {
+            if (string.IsNullOrEmpty(PhotonAppSettings.Global.AppSettings.AppIdVoice)) Debug.LogWarning("[Online] The Photon Voice app id is missing, so this match has no voice.");
+            _voice.ForgetPeer();
+            _microphone.Grant(_voice);
+            OnlineVoiceRig rig = Instantiate(_settings.SessionPrefab);
+            rig.name = "Online Session";
+            NetworkRunner runner = Adopt(rig.gameObject, rig.GetComponent<NetworkRunner>());
+            rig.Bind(_voice);
+            return runner;
+        }
+
+        NetworkRunner Adopt(GameObject root, NetworkRunner runner)
+        {
             DontDestroyOnLoad(root);
             root.AddComponent<SessionRelay>().Match = this;
-            var runner = root.AddComponent<NetworkRunner>();
             runner.ProvideInput = false;
             runner.AddCallbacks(this);
             return runner;
@@ -186,7 +206,9 @@ namespace PingPong.Platform.Online
 
         static void Close(NetworkRunner runner)
         {
-            if (runner != null) runner.Shutdown();
+            if (runner == null) return;
+            if (runner.TryGetComponent(out OnlineVoiceRig rig)) rig.Release();
+            runner.Shutdown();
         }
 
         void Lose(NetworkRunner session)

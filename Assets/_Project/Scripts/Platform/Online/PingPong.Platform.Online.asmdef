@@ -5,7 +5,10 @@
         "PingPong.Core",
         "PingPong.Platform.Network",
         "Fusion.Unity",
-        "Photon.Realtime"
+        "Photon.Realtime",
+        "PhotonVoice",
+        "PhotonVoice.API",
+        "PhotonVoice.Fusion"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

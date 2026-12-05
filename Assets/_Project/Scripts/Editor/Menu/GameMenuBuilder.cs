@@ -119,6 +119,11 @@ namespace PingPong.EditorTools
 
             var settings = Button(t, "Settings", "Settings", "ui_button_secondary", Below(passthrough, rowHeight), new Vector2(460f, rowHeight), 48f, Color.white);
             var quit = Button(t, "QuitToMenu", "Quit to main menu", "ui_button_tertiary", Below(settings, quitHeight), new Vector2(380f, quitHeight), 30f, Color.white);
+            const float voiceWidth = 300f;
+            var voiceOffset = Vector2.right * ((RectOf(quit.gameObject).sizeDelta.x + voiceWidth) * 0.5f + Theme.SmallGap);
+            var quitRow = RectOf(quit.gameObject).anchoredPosition;
+            var microphone = Button(t, "Microphone", "Mic: ON", "ui_button_secondary", quitRow - voiceOffset, new Vector2(voiceWidth, quitHeight), 30f, Color.white);
+            var friendVoice = Button(t, "FriendVoice", "Friend: heard", "ui_button_secondary", quitRow + voiceOffset, new Vector2(voiceWidth, quitHeight), 30f, Color.white);
             panels.Add((MenuScreen.Pause, pause));
             links.Add((settings, MenuScreen.Settings, false));
 
@@ -161,6 +166,10 @@ namespace PingPong.EditorTools
             Set(presenter, "_passthrough", passthrough);
             Set(presenter, "_passthroughState", passthrough.GetComponentInChildren<TMP_Text>(true));
             Set(presenter, "_quitToMenu", quit);
+            Set(presenter, "_microphone", microphone);
+            Set(presenter, "_microphoneState", microphone.GetComponentInChildren<TMP_Text>(true));
+            Set(presenter, "_friendVoice", friendVoice);
+            Set(presenter, "_friendVoiceState", friendVoice.GetComponentInChildren<TMP_Text>(true));
             Set(presenter, "_playAgain", again);
             Set(presenter, "_playAgainLabel", again.GetComponentInChildren<TMP_Text>(true));
             Set(presenter, "_changeDifficulty", change);

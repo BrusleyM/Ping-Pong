@@ -17,3 +17,4 @@ MonoBehaviour:
   _latencyReportSeconds: 5
   _lateReturnMargin: 0.12
   _longestLateReturn: 0.4
+  _sessionPrefab: {fileID: 4970879137061878855, guid: b1fd93a9ebf2a44599cea1f6faf53f81, type: 3}

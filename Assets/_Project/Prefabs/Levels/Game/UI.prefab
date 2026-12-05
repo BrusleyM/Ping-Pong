@@ -133,6 +133,17 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 9a5884a2887c94242a7c9f07680d3c66, type: 3}
+--- !u!114 &53863711568513761 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 1598243801346496233, guid: 9a5884a2887c94242a7c9f07680d3c66, type: 3}
+  m_PrefabInstance: {fileID: 1626158483305470984}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 63b80fb7a69ad490ab7722cd72aafa5c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: PingPong.Presentation::PingPong.Presentation.PopButton
 --- !u!114 &539958817038324096 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 1292277081647992200, guid: 9a5884a2887c94242a7c9f07680d3c66, type: 3}
@@ -155,6 +166,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 63b80fb7a69ad490ab7722cd72aafa5c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: PingPong.Presentation::PingPong.Presentation.PopButton
+--- !u!114 &1381352315905198169 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 412864531205215313, guid: 9a5884a2887c94242a7c9f07680d3c66, type: 3}
+  m_PrefabInstance: {fileID: 1626158483305470984}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
 --- !u!114 &1680869715793639384 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 126910715347758032, guid: 9a5884a2887c94242a7c9f07680d3c66, type: 3}
@@ -226,6 +248,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 63b80fb7a69ad490ab7722cd72aafa5c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: PingPong.Presentation::PingPong.Presentation.PopButton
+--- !u!114 &3602831379662398445 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 2841369541748031461, guid: 9a5884a2887c94242a7c9f07680d3c66, type: 3}
+  m_PrefabInstance: {fileID: 1626158483305470984}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
 --- !u!114 &4061988419305445380 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 3372723831123379212, guid: 9a5884a2887c94242a7c9f07680d3c66, type: 3}
@@ -314,6 +347,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
+--- !u!114 &7971217048021995807 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 8650910404417588503, guid: 9a5884a2887c94242a7c9f07680d3c66, type: 3}
+  m_PrefabInstance: {fileID: 1626158483305470984}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 63b80fb7a69ad490ab7722cd72aafa5c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: PingPong.Presentation::PingPong.Presentation.PopButton
 --- !u!114 &8185262162324248409 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 7423799259245398865, guid: 9a5884a2887c94242a7c9f07680d3c66, type: 3}
@@ -590,9 +634,17 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 2106844624209940480}
     - target: {fileID: 1281376374822183033, guid: e34c4f4493258428eb9941a81047e2d8, type: 3}
+      propertyPath: _microphone
+      value: 
+      objectReference: {fileID: 53863711568513761}
+    - target: {fileID: 1281376374822183033, guid: e34c4f4493258428eb9941a81047e2d8, type: 3}
       propertyPath: _quitToMenu
       value: 
       objectReference: {fileID: 1680869715793639384}
+    - target: {fileID: 1281376374822183033, guid: e34c4f4493258428eb9941a81047e2d8, type: 3}
+      propertyPath: _friendVoice
+      value: 
+      objectReference: {fileID: 7971217048021995807}
     - target: {fileID: 1281376374822183033, guid: e34c4f4493258428eb9941a81047e2d8, type: 3}
       propertyPath: _passthrough
       value: 
@@ -622,9 +674,17 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 9034909392853701091}
     - target: {fileID: 1281376374822183033, guid: e34c4f4493258428eb9941a81047e2d8, type: 3}
+      propertyPath: _microphoneState
+      value: 
+      objectReference: {fileID: 1381352315905198169}
+    - target: {fileID: 1281376374822183033, guid: e34c4f4493258428eb9941a81047e2d8, type: 3}
       propertyPath: _changeDifficulty
       value: 
       objectReference: {fileID: 4724521916307655486}
+    - target: {fileID: 1281376374822183033, guid: e34c4f4493258428eb9941a81047e2d8, type: 3}
+      propertyPath: _friendVoiceState
+      value: 
+      objectReference: {fileID: 3602831379662398445}
     - target: {fileID: 1281376374822183033, guid: e34c4f4493258428eb9941a81047e2d8, type: 3}
       propertyPath: _passthroughState
       value: 
