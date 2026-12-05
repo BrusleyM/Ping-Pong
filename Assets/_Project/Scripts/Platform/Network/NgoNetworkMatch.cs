@@ -25,6 +25,7 @@ namespace PingPong.Platform.Network
         string _reopeningAs;
         float _nextReopenAttempt;
 
+        public override bool PlayersCanPause => true;
         public override bool IsHost => _manager != null && _manager.IsHost;
         public override bool IsConnected => _manager != null && _manager.IsListening && (_manager.IsHost ? _manager.ConnectedClientsIds.Count >= MostPlayers : _manager.IsConnectedClient);
         public override IReadOnlyList<RoomAnnouncement> Rooms => _discovery.Rooms;

@@ -9,6 +9,7 @@ namespace PingPong.Platform.Network
     {
         protected const int MostPlayers = 2;
 
+        public abstract bool PlayersCanPause { get; }
         public abstract bool IsHost { get; }
         public abstract bool IsConnected { get; }
         public abstract IReadOnlyList<RoomAnnouncement> Rooms { get; }
