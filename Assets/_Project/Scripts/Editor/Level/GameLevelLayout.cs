@@ -5,7 +5,6 @@ namespace PingPong.EditorTools
     public static class GameLevelLayout
     {
         public const string Folder = "Assets/_Project/Prefabs/Levels/Game";
-        public const string SharedFolder = "Assets/_Project/Prefabs/Shared";
         private const string Environment = Folder + "/Environment";
         private const string Gameplay = Folder + "/Gameplay";
         private const string PlayerSpace = Folder + "/PlayerSpace";
@@ -27,10 +26,10 @@ namespace PingPong.EditorTools
                 Layer("RemotePlayer", Gameplay)),
             Layer("PlayerSpace", Folder,
                 Layer("Player", PlayerSpace,
-                    Layer("[BuildingBlock] Camera Rig", PlayerSpace)),
+                    ExistingPrefab("[BuildingBlock] Camera Rig")),
                 Layer("Platform", PlayerSpace),
-                Layer("HeadTracking", SharedFolder),
-                Layer("ViewHeight", SharedFolder)),
+                ExistingPrefab("HeadTracking"),
+                ExistingPrefab("ViewHeight")),
             Layer("UI", Folder,
                 Layer("PauseMenuCanvas", Ui,
                     Layer("Pause", Screens),
@@ -39,11 +38,11 @@ namespace PingPong.EditorTools
                     Layer("Confirm", Screens)),
                 Layer("PauseMenu", Ui),
                 ExistingPrefab("ModeMenuMeta"),
-                Layer("Pointable Canvas Module", Ui),
+                ExistingPrefab("Pointable Canvas Module"),
                 ExistingPrefab("Tutorial")),
             Layer("Systems", Folder,
-                Layer("SettingsApplier", SharedFolder),
-                Layer("SceneLoader", SharedFolder),
+                ExistingPrefab("SettingsApplier"),
+                ExistingPrefab("SceneLoader"),
                 Layer("TeamColouring", Systems)));
     }
 }

@@ -23,9 +23,8 @@ namespace PingPong.EditorTools
         internal static void AddToOpenMenuScene()
         {
             var scene = EditorSceneManager.GetActiveScene();
-            var canvas = (RectTransform)SceneObjects.Find(scene, "MenuCanvas");
             LoadTheme();
-            AddTo(canvas);
+            LevelPrefabs.Edit(scene, MenuLevelLayout.Level, edited => AddTo((RectTransform)SceneObjects.Find(edited, "MenuCanvas")), "UI");
             EditorSceneManager.MarkSceneDirty(scene);
         }
 

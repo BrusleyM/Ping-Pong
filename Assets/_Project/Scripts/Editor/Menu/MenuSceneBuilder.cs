@@ -19,7 +19,9 @@ namespace PingPong.EditorTools
         internal const string GamePath = "Assets/_Project/Scenes/" + SceneNames.Game + ".unity";
         internal const string MenuPath = "Assets/_Project/Scenes/Menu.unity";
 
-        internal static void LayoutMenu(Scene scene)
+        internal static void LayoutMenu(Scene scene) => LevelPrefabs.Edit(scene, MenuLevelLayout.Level, BuildMenu, "UI");
+
+        private static void BuildMenu(Scene scene)
         {
             var stage = SceneObjects.Find(scene, "PreviewStage");
             var canvas = (RectTransform)SceneObjects.Find(scene, "MenuCanvas");
