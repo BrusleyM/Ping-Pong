@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEditor;
+using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -9,11 +10,20 @@ namespace PingPong.EditorTools
 {
     public static class LevelPrefabs
     {
-        public static void Edit(Scene scene, LevelPart level, Action<Scene> edit)
+        public static void Edit(Scene scene, LevelPart level, Action<Scene> edit, params string[] editedParts)
         {
-            Unpack(scene, level);
-            edit(scene);
-            Layer(scene, level);
+            var path = scene.path;
+            try
+            {
+                Unpack(scene, level, editedParts);
+                edit(scene);
+                Layer(scene, level);
+            }
+            catch
+            {
+                EditorSceneManager.OpenScene(path, OpenSceneMode.Single);
+                throw;
+            }
         }
 
         public static void Layer(Scene scene, LevelPart level)
@@ -24,17 +34,18 @@ namespace PingPong.EditorTools
             AssetDatabase.SaveAssets();
         }
 
-        private static void Unpack(Scene scene, LevelPart part)
+        private static void Unpack(Scene scene, LevelPart part, string[] editedParts, bool isInsideEditedPart = false)
         {
+            var isEdited = isInsideEditedPart || editedParts.Contains(part.Name);
             var found = SceneObjects.Find(scene, part.Name);
-            if (found != null && !part.HasItsOwnPrefabAlready && IsInstanceOf(found.gameObject, part.PrefabPath))
+            if ((isEdited || part.ContainsAny(editedParts)) && found != null && !part.HasItsOwnPrefabAlready && IsInstanceOf(found.gameObject, part.PrefabPath))
             {
                 PrefabUtility.UnpackPrefabInstance(found.gameObject, PrefabUnpackMode.OutermostRoot, InteractionMode.AutomatedAction);
             }
 
             foreach (var child in part.Parts)
             {
-                Unpack(scene, child);
+                Unpack(scene, child, editedParts, isEdited);
             }
         }
 
@@ -66,7 +77,7 @@ namespace PingPong.EditorTools
         private static void Save(Scene scene, LevelPart part, Transform parent, List<SceneReference> references)
         {
             var target = Locate(scene, part, parent);
-            if (target == null)
+            if (target == null || (!part.HasItsOwnPrefabAlready && IsInstanceOf(target.gameObject, part.PrefabPath)))
             {
                 return;
             }
@@ -81,7 +92,7 @@ namespace PingPong.EditorTools
                 return;
             }
 
-            EnsureFolder(part.Folder);
+            SetupHelpers.EnsureFolder(part.Folder);
             PrefabUtility.SaveAsPrefabAssetAndConnect(target.gameObject, part.PrefabPath, InteractionMode.AutomatedAction);
             foreach (var reference in references)
             {
@@ -92,23 +103,14 @@ namespace PingPong.EditorTools
         private static Transform Locate(Scene scene, LevelPart part, Transform parent)
         {
             var direct = parent != null ? parent.Find(part.Name) : null;
-            return direct != null ? direct : SceneObjects.Find(scene, part.Name);
+            return direct != null ? direct : SceneObjects.Find(scene, part.Name, CanBeMoved);
         }
+
+        private static bool CanBeMoved(Transform candidate) =>
+            !PrefabUtility.IsPartOfPrefabInstance(candidate) || PrefabUtility.IsOutermostPrefabInstanceRoot(candidate.gameObject);
 
         private static bool IsInstanceOf(GameObject target, string prefabPath) =>
             PrefabUtility.IsAnyPrefabInstanceRoot(target) && PrefabUtility.GetPrefabAssetPathOfNearestInstanceRoot(target) == prefabPath;
-
-        private static void EnsureFolder(string path)
-        {
-            if (AssetDatabase.IsValidFolder(path))
-            {
-                return;
-            }
-
-            var parent = System.IO.Path.GetDirectoryName(path).Replace('\\', '/');
-            EnsureFolder(parent);
-            AssetDatabase.CreateFolder(parent, System.IO.Path.GetFileName(path));
-        }
 
         private sealed class SceneReference
         {

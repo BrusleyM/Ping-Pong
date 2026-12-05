@@ -1,3 +1,5 @@
+using System.Linq;
+
 namespace PingPong.EditorTools
 {
     public sealed class LevelPart
@@ -18,6 +20,8 @@ namespace PingPong.EditorTools
         public bool HasItsOwnPrefabAlready => Folder == null;
 
         public string PrefabPath => $"{Folder}/{Name}.prefab";
+
+        public bool ContainsAny(string[] names) => Parts.Any(part => names.Contains(part.Name) || part.ContainsAny(names));
 
         public static LevelPart Layer(string name, string folder, params LevelPart[] parts) => new LevelPart(name, folder, parts);
 

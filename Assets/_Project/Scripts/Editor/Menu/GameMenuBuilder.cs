@@ -28,17 +28,17 @@ namespace PingPong.EditorTools
             MenuAssetsBuilder.Build();
             Theme = MenuAssetsBuilder.Theme;
             var scene = EditorSceneManager.OpenScene(MenuSceneBuilder.GamePath, OpenSceneMode.Single);
-            LevelPrefabs.Edit(scene, GameLevelLayout.Level, Wire);
+            LevelPrefabs.Edit(scene, GameLevelLayout.Level, Wire, "UI", "GameStarter", "SettingsApplier", "TeamColouring");
             EditorSceneManager.SaveScene(scene, MenuSceneBuilder.GamePath);
             Debug.Log("Ping Pong: Game menus built.");
         }
 
-        internal static void LayoutPauseMenu(Scene scene) => LevelPrefabs.Edit(scene, GameLevelLayout.Level, BuildPauseMenu);
+        internal static void LayoutPauseMenu(Scene scene) => LevelPrefabs.Edit(scene, GameLevelLayout.Level, BuildPauseMenu, "UI");
 
         private static void Wire(Scene scene)
         {
             var modes = FindOnly<GameModeController>(scene);
-            var grip = SceneObjects.Find(scene, "Paddle").GetComponent<PaddleGrip>();
+            var grip = FindOnly<PaddleGrip>(scene);
 
             Shelve(scene, "ModeMenuMeta");
             Shelve(scene, "Tutorial");
@@ -73,10 +73,10 @@ namespace PingPong.EditorTools
 
         private static Vector2 Below(PopButton above, float height) => new Vector2(0f, Under(RectOf(above.gameObject), Theme.SmallGap, height));
 
-        internal static void BuildPauseMenu(Scene scene)
+        private static void BuildPauseMenu(Scene scene)
         {
             var modes = FindOnly<GameModeController>(scene);
-            var head = MenuSceneBuilder.FindInScene(scene, "CenterEyeAnchor");
+            var head = SceneObjects.Find(scene, "CenterEyeAnchor");
             var loader = GetOrAdd<UnitySceneLoader>(GetOrCreate("SceneLoader"));
             var controller = GetOrCreate(PauseMenuRoot);
             var canvasObject = GetOrCreate(PauseMenuCanvasRoot);

@@ -15,7 +15,7 @@ namespace PingPong.EditorTools
 
         internal static void Wire(Scene scene, GameModeController modes, GameObject canvas, EyeHeightPlacer placer)
         {
-            var eyes = MenuSceneBuilder.FindInScene(scene, "CenterEyeAnchor");
+            var eyes = SceneObjects.Find(scene, "CenterEyeAnchor");
             var tracking = GetOrAdd<MetaHeadTracking>(GetOrCreate("HeadTracking"));
             var adjuster = GetOrAdd<ViewHeightAdjuster>(GetOrCreate("ViewHeight"));
             SetSeam(adjuster, "_tracking", tracking);
