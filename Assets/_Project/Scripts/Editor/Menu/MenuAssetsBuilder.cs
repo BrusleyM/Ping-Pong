@@ -15,7 +15,6 @@ namespace PingPong.EditorTools
         internal const string BodyFontPath = Root + "/Nunito-ExtraBold SDF.asset";
         internal const string PreviewTexturePath = Root + "/CharacterPreview.renderTexture";
         internal const string CharacterRoot = "Assets/Models/Character";
-        internal const string CharacterPrefabPath = CharacterRoot + "/Prefabs/Character.prefab";
         internal const string RedMaterialPath = CharacterRoot + "/Materials/PlayerRed.mat";
         internal const string BlueMaterialPath = CharacterRoot + "/Materials/PlayerBlue.mat";
 

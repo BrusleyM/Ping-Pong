@@ -7,13 +7,6 @@ namespace PingPong.EditorTools
 {
     internal static class MenuLayoutApplier
     {
-        private static readonly string[] GameScenes =
-        {
-            MenuSceneBuilder.GamePath,
-            "Assets/_Project/Scenes/Game_GameFeel.unity",
-            "Assets/_Project/Scenes/Game_Online.unity"
-        };
-
         [MenuItem("Ping Pong/Apply Menu Layout")]
         internal static void Apply()
         {
@@ -24,10 +17,7 @@ namespace PingPong.EditorTools
 
             var openBefore = EditorSceneManager.GetActiveScene().path;
             Rebuild(MenuSceneBuilder.MenuPath, MenuSceneBuilder.LayoutMenu);
-            foreach (var path in GameScenes)
-            {
-                Rebuild(path, GameMenuBuilder.BuildPauseMenu);
-            }
+            Rebuild(MenuSceneBuilder.GamePath, GameMenuBuilder.BuildPauseMenu);
 
             AssetDatabase.SaveAssets();
             if (!string.IsNullOrEmpty(openBefore))
