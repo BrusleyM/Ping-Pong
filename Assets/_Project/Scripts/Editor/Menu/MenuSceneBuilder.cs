@@ -19,6 +19,19 @@ namespace PingPong.EditorTools
         internal const string GamePath = "Assets/_Project/Scenes/" + SceneNames.Game + ".unity";
         internal const string MenuPath = "Assets/_Project/Scenes/Menu.unity";
 
+        [UnityEditor.MenuItem("Ping Pong/Wire Menu Tutorial")]
+        internal static void WireMenuTutorial()
+        {
+            var scene = UnityEditor.SceneManagement.EditorSceneManager.OpenScene(MenuPath, UnityEditor.SceneManagement.OpenSceneMode.Single);
+            EditMenu(scene, edited =>
+            {
+                var flow = SceneObjects.Find(edited, "MenuFlow").GetComponent<MenuFlowPresenter>();
+                SetupHelpers.SetSeam(flow, "_loader", SceneObjects.Find(edited, "SceneLoader").GetComponent<UnitySceneLoader>());
+            });
+            UnityEditor.SceneManagement.EditorSceneManager.SaveScene(scene, MenuPath);
+            Debug.Log("Ping Pong: Menu tutorial wired.");
+        }
+
         internal static void LayoutMenu(Scene scene) => EditMenu(scene, BuildMenu);
 
         internal static void EditMenu(Scene scene, System.Action<Scene> edit) =>

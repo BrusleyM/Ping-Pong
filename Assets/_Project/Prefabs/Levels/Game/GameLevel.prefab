@@ -30,12 +30,217 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 4778158455733938359}
-  - {fileID: 5658947173035258639}
+  - {fileID: 5918511159371969670}
   - {fileID: 487228128021860227}
   - {fileID: 8221075782211974196}
   - {fileID: 7051291673276973965}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1001 &1858243516819289772
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 6754511062863214874}
+    m_Modifications:
+    - target: {fileID: 923505632686679895, guid: 3dfc95e1292534456b3bebef93ad0b22, type: 3}
+      propertyPath: m_Name
+      value: PlayerSpace
+      objectReference: {fileID: 0}
+    - target: {fileID: 1966216254891313545, guid: 3dfc95e1292534456b3bebef93ad0b22, type: 3}
+      propertyPath: _table
+      value: 
+      objectReference: {fileID: 7156084784352489186}
+    - target: {fileID: 1966216254891313545, guid: 3dfc95e1292534456b3bebef93ad0b22, type: 3}
+      propertyPath: _tableRoot
+      value: 
+      objectReference: {fileID: 4016382966020402067}
+    - target: {fileID: 2917742933800807781, guid: 3dfc95e1292534456b3bebef93ad0b22, type: 3}
+      propertyPath: _match
+      value: 
+      objectReference: {fileID: 9136157211965770558}
+    - target: {fileID: 2917742933800807781, guid: 3dfc95e1292534456b3bebef93ad0b22, type: 3}
+      propertyPath: _modes
+      value: 
+      objectReference: {fileID: 1191077755415943054}
+    - target: {fileID: 3012709104110484330, guid: 3dfc95e1292534456b3bebef93ad0b22, type: 3}
+      propertyPath: _ball
+      value: 
+      objectReference: {fileID: 7764178227321446386}
+    - target: {fileID: 3012709104110484330, guid: 3dfc95e1292534456b3bebef93ad0b22, type: 3}
+      propertyPath: _match
+      value: 
+      objectReference: {fileID: 9136157211965770558}
+    - target: {fileID: 5276594410528318966, guid: 3dfc95e1292534456b3bebef93ad0b22, type: 3}
+      propertyPath: _match
+      value: 
+      objectReference: {fileID: 9136157211965770558}
+    - target: {fileID: 5845709549268082399, guid: 3dfc95e1292534456b3bebef93ad0b22, type: 3}
+      propertyPath: _modes
+      value: 
+      objectReference: {fileID: 1191077755415943054}
+    - target: {fileID: 6103638580447074897, guid: 3dfc95e1292534456b3bebef93ad0b22, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6103638580447074897, guid: 3dfc95e1292534456b3bebef93ad0b22, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6103638580447074897, guid: 3dfc95e1292534456b3bebef93ad0b22, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6103638580447074897, guid: 3dfc95e1292534456b3bebef93ad0b22, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6103638580447074897, guid: 3dfc95e1292534456b3bebef93ad0b22, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6103638580447074897, guid: 3dfc95e1292534456b3bebef93ad0b22, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6103638580447074897, guid: 3dfc95e1292534456b3bebef93ad0b22, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6103638580447074897, guid: 3dfc95e1292534456b3bebef93ad0b22, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6103638580447074897, guid: 3dfc95e1292534456b3bebef93ad0b22, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6103638580447074897, guid: 3dfc95e1292534456b3bebef93ad0b22, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6258898142595617350, guid: 3dfc95e1292534456b3bebef93ad0b22, type: 3}
+      propertyPath: _match
+      value: 
+      objectReference: {fileID: 9136157211965770558}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 3dfc95e1292534456b3bebef93ad0b22, type: 3}
+--- !u!114 &240555865764203277 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 5845709549268082399, guid: 3dfc95e1292534456b3bebef93ad0b22, type: 3}
+  m_PrefabInstance: {fileID: 1858243516819289772}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 142974389db3d45ec819dad4b26ec006, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: PingPong.Gameplay::PingPong.Gameplay.PaddleGrip
+--- !u!114 &336242917594826644 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 6258898142595617350, guid: 3dfc95e1292534456b3bebef93ad0b22, type: 3}
+  m_PrefabInstance: {fileID: 1858243516819289772}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 018d8fe4362d0401aade85bc5c9419c1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: PingPong.Gameplay::PingPong.Gameplay.PhysicsPaddleContacts
+--- !u!4 &487228128021860227 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 6103638580447074897, guid: 3dfc95e1292534456b3bebef93ad0b22, type: 3}
+  m_PrefabInstance: {fileID: 1858243516819289772}
+  m_PrefabAsset: {fileID: 0}
+--- !u!23 &1089204145050125365 stripped
+MeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 6731510299811123687, guid: 3dfc95e1292534456b3bebef93ad0b22, type: 3}
+  m_PrefabInstance: {fileID: 1858243516819289772}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1514481402851388918 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 5148183208753166372, guid: 3dfc95e1292534456b3bebef93ad0b22, type: 3}
+  m_PrefabInstance: {fileID: 1858243516819289772}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 49c33b2cd1eb544d2888fb713e279b8c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: PingPong.Platform.Meta::PingPong.Platform.Meta.MetaHeadTracking
+--- !u!114 &1967153008204754980 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 5276594410528318966, guid: 3dfc95e1292534456b3bebef93ad0b22, type: 3}
+  m_PrefabInstance: {fileID: 1858243516819289772}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bea4e49edabd4447a9fafd7aff859da3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: PingPong.Platform.Meta::PingPong.Platform.Meta.WristGlanceMenu
+--- !u!114 &2934433014678213470 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 8849488409541625484, guid: 3dfc95e1292534456b3bebef93ad0b22, type: 3}
+  m_PrefabInstance: {fileID: 1858243516819289772}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 079564c6adf064c178fa8a997cc202b3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: PingPong.Platform.Meta::PingPong.Platform.Meta.MetaPassthrough
+--- !u!4 &5349597606870192318 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 1750518426352190828, guid: 3dfc95e1292534456b3bebef93ad0b22, type: 3}
+  m_PrefabInstance: {fileID: 1858243516819289772}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &5630567745506476744 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 2041619497266648858, guid: 3dfc95e1292534456b3bebef93ad0b22, type: 3}
+  m_PrefabInstance: {fileID: 1858243516819289772}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &6052193145728310403 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 111239843363162449, guid: 3dfc95e1292534456b3bebef93ad0b22, type: 3}
+  m_PrefabInstance: {fileID: 1858243516819289772}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &8026762827336772353 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 4400663170470870739, guid: 3dfc95e1292534456b3bebef93ad0b22, type: 3}
+  m_PrefabInstance: {fileID: 1858243516819289772}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &8029210287125411423 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 4403391936547595149, guid: 3dfc95e1292534456b3bebef93ad0b22, type: 3}
+  m_PrefabInstance: {fileID: 1858243516819289772}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &8679606350280220344 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 3027164868459744106, guid: 3dfc95e1292534456b3bebef93ad0b22, type: 3}
+  m_PrefabInstance: {fileID: 1858243516819289772}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f28a60560e671434f8e34a57ded624de, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: PingPong.Gameplay::PingPong.Gameplay.InputSystemPlayerCommands
+--- !u!114 &8794235022520547511 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 2917742933800807781, guid: 3dfc95e1292534456b3bebef93ad0b22, type: 3}
+  m_PrefabInstance: {fileID: 1858243516819289772}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dc7f998561f9b4d038df94e8c8aa6600, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: PingPong.Gameplay::PingPong.Gameplay.ViewHeightAdjuster
 --- !u!1001 &2612363746827343228
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -114,7 +319,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f4622d4fa629e42bca3caabcf26730eb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PingPong.Gameplay.PingPongTable
---- !u!1001 &5682655870287221339
+--- !u!1001 &5942079239468127698
 PrefabInstance:
   m_ObjectHideFlags: 0
   serializedVersion: 2
@@ -233,7 +438,7 @@ PrefabInstance:
     - target: {fileID: 8267206857647038467, guid: 9000253e0268a43628753f1147383da2, type: 3}
       propertyPath: _align
       value: 
-      objectReference: {fileID: 750085248186417626}
+      objectReference: {fileID: 8964198235457633324}
     - target: {fileID: 8617923501548814005, guid: 9000253e0268a43628753f1147383da2, type: 3}
       propertyPath: m_Name
       value: Gameplay
@@ -243,10 +448,15 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 9000253e0268a43628753f1147383da2, type: 3}
---- !u!114 &877592911336001543 stripped
+--- !u!23 &1094151224200389953 stripped
+MeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 6726606702910468243, guid: 9000253e0268a43628753f1147383da2, type: 3}
+  m_PrefabInstance: {fileID: 5942079239468127698}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1191077755415943054 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 4823653708000084572, guid: 9000253e0268a43628753f1147383da2, type: 3}
-  m_PrefabInstance: {fileID: 5682655870287221339}
+  m_PrefabInstance: {fileID: 5942079239468127698}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 0}
   m_Enabled: 1
@@ -254,51 +464,25 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6e0907af968074fa8a0087edb6590560, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PingPong.Gameplay.GameModeController
---- !u!23 &1406649548670984904 stripped
-MeshRenderer:
-  m_CorrespondingSourceObject: {fileID: 6726606702910468243, guid: 9000253e0268a43628753f1147383da2, type: 3}
-  m_PrefabInstance: {fileID: 5682655870287221339}
-  m_PrefabAsset: {fileID: 0}
---- !u!23 &5581844556531614322 stripped
-MeshRenderer:
-  m_CorrespondingSourceObject: {fileID: 264141636244721705, guid: 9000253e0268a43628753f1147383da2, type: 3}
-  m_PrefabInstance: {fileID: 5682655870287221339}
-  m_PrefabAsset: {fileID: 0}
---- !u!4 &5658947173035258639 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 23722097624064340, guid: 9000253e0268a43628753f1147383da2, type: 3}
-  m_PrefabInstance: {fileID: 5682655870287221339}
-  m_PrefabAsset: {fileID: 0}
---- !u!23 &6570451169120158481 stripped
+--- !u!23 &5153444486366332056 stripped
 MeshRenderer:
   m_CorrespondingSourceObject: {fileID: 1581387859677876554, guid: 9000253e0268a43628753f1147383da2, type: 3}
-  m_PrefabInstance: {fileID: 5682655870287221339}
+  m_PrefabInstance: {fileID: 5942079239468127698}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &7088804790732147895 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 3223635059666804460, guid: 9000253e0268a43628753f1147383da2, type: 3}
-  m_PrefabInstance: {fileID: 5682655870287221339}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 676037a456a0d4396a1623d710f8f43c, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::PingPong.Gameplay.MatchController
---- !u!23 &7169304065994349166 stripped
+--- !u!23 &5898847992239703547 stripped
 MeshRenderer:
-  m_CorrespondingSourceObject: {fileID: 3288372611894560821, guid: 9000253e0268a43628753f1147383da2, type: 3}
-  m_PrefabInstance: {fileID: 5682655870287221339}
+  m_CorrespondingSourceObject: {fileID: 264141636244721705, guid: 9000253e0268a43628753f1147383da2, type: 3}
+  m_PrefabInstance: {fileID: 5942079239468127698}
   m_PrefabAsset: {fileID: 0}
---- !u!23 &8245024302610513916 stripped
-MeshRenderer:
-  m_CorrespondingSourceObject: {fileID: 4373255326914178471, guid: 9000253e0268a43628753f1147383da2, type: 3}
-  m_PrefabInstance: {fileID: 5682655870287221339}
+--- !u!4 &5918511159371969670 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 23722097624064340, guid: 9000253e0268a43628753f1147383da2, type: 3}
+  m_PrefabInstance: {fileID: 5942079239468127698}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &8580973589860948091 stripped
+--- !u!114 &7764178227321446386 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 4163973009338108448, guid: 9000253e0268a43628753f1147383da2, type: 3}
-  m_PrefabInstance: {fileID: 5682655870287221339}
+  m_PrefabInstance: {fileID: 5942079239468127698}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 0}
   m_Enabled: 1
@@ -306,211 +490,27 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c5d224c9bed4e4d8681e3bb0dd4fb310, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
---- !u!1001 &5942079239468127698
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 6754511062863214874}
-    m_Modifications:
-    - target: {fileID: 923505632686679895, guid: 3dfc95e1292534456b3bebef93ad0b22, type: 3}
-      propertyPath: m_Name
-      value: PlayerSpace
-      objectReference: {fileID: 0}
-    - target: {fileID: 1966216254891313545, guid: 3dfc95e1292534456b3bebef93ad0b22, type: 3}
-      propertyPath: _table
-      value: 
-      objectReference: {fileID: 7156084784352489186}
-    - target: {fileID: 1966216254891313545, guid: 3dfc95e1292534456b3bebef93ad0b22, type: 3}
-      propertyPath: _tableRoot
-      value: 
-      objectReference: {fileID: 4016382966020402067}
-    - target: {fileID: 2917742933800807781, guid: 3dfc95e1292534456b3bebef93ad0b22, type: 3}
-      propertyPath: _match
-      value: 
-      objectReference: {fileID: 7088804790732147895}
-    - target: {fileID: 2917742933800807781, guid: 3dfc95e1292534456b3bebef93ad0b22, type: 3}
-      propertyPath: _modes
-      value: 
-      objectReference: {fileID: 877592911336001543}
-    - target: {fileID: 3012709104110484330, guid: 3dfc95e1292534456b3bebef93ad0b22, type: 3}
-      propertyPath: _ball
-      value: 
-      objectReference: {fileID: 8580973589860948091}
-    - target: {fileID: 3012709104110484330, guid: 3dfc95e1292534456b3bebef93ad0b22, type: 3}
-      propertyPath: _match
-      value: 
-      objectReference: {fileID: 7088804790732147895}
-    - target: {fileID: 5276594410528318966, guid: 3dfc95e1292534456b3bebef93ad0b22, type: 3}
-      propertyPath: _match
-      value: 
-      objectReference: {fileID: 7088804790732147895}
-    - target: {fileID: 5845709549268082399, guid: 3dfc95e1292534456b3bebef93ad0b22, type: 3}
-      propertyPath: _modes
-      value: 
-      objectReference: {fileID: 877592911336001543}
-    - target: {fileID: 6103638580447074897, guid: 3dfc95e1292534456b3bebef93ad0b22, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 6103638580447074897, guid: 3dfc95e1292534456b3bebef93ad0b22, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 6103638580447074897, guid: 3dfc95e1292534456b3bebef93ad0b22, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 6103638580447074897, guid: 3dfc95e1292534456b3bebef93ad0b22, type: 3}
-      propertyPath: m_LocalRotation.w
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 6103638580447074897, guid: 3dfc95e1292534456b3bebef93ad0b22, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: -0
-      objectReference: {fileID: 0}
-    - target: {fileID: 6103638580447074897, guid: 3dfc95e1292534456b3bebef93ad0b22, type: 3}
-      propertyPath: m_LocalRotation.y
-      value: -0
-      objectReference: {fileID: 0}
-    - target: {fileID: 6103638580447074897, guid: 3dfc95e1292534456b3bebef93ad0b22, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: -0
-      objectReference: {fileID: 0}
-    - target: {fileID: 6103638580447074897, guid: 3dfc95e1292534456b3bebef93ad0b22, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 6103638580447074897, guid: 3dfc95e1292534456b3bebef93ad0b22, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 6103638580447074897, guid: 3dfc95e1292534456b3bebef93ad0b22, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 6258898142595617350, guid: 3dfc95e1292534456b3bebef93ad0b22, type: 3}
-      propertyPath: _match
-      value: 
-      objectReference: {fileID: 7088804790732147895}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: 3dfc95e1292534456b3bebef93ad0b22, type: 3}
---- !u!114 &240555865764203277 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 5845709549268082399, guid: 3dfc95e1292534456b3bebef93ad0b22, type: 3}
-  m_PrefabInstance: {fileID: 5942079239468127698}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 142974389db3d45ec819dad4b26ec006, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: PingPong.Gameplay::PingPong.Gameplay.PaddleGrip
---- !u!114 &336242917594826644 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 6258898142595617350, guid: 3dfc95e1292534456b3bebef93ad0b22, type: 3}
-  m_PrefabInstance: {fileID: 5942079239468127698}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 0
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 018d8fe4362d0401aade85bc5c9419c1, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: PingPong.Gameplay::PingPong.Gameplay.PhysicsPaddleContacts
---- !u!4 &487228128021860227 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 6103638580447074897, guid: 3dfc95e1292534456b3bebef93ad0b22, type: 3}
-  m_PrefabInstance: {fileID: 5942079239468127698}
-  m_PrefabAsset: {fileID: 0}
---- !u!23 &1089204145050125365 stripped
+--- !u!23 &7982187345169709173 stripped
 MeshRenderer:
-  m_CorrespondingSourceObject: {fileID: 6731510299811123687, guid: 3dfc95e1292534456b3bebef93ad0b22, type: 3}
+  m_CorrespondingSourceObject: {fileID: 4373255326914178471, guid: 9000253e0268a43628753f1147383da2, type: 3}
   m_PrefabInstance: {fileID: 5942079239468127698}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &1514481402851388918 stripped
+--- !u!114 &9136157211965770558 stripped
 MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 5148183208753166372, guid: 3dfc95e1292534456b3bebef93ad0b22, type: 3}
+  m_CorrespondingSourceObject: {fileID: 3223635059666804460, guid: 9000253e0268a43628753f1147383da2, type: 3}
   m_PrefabInstance: {fileID: 5942079239468127698}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 49c33b2cd1eb544d2888fb713e279b8c, type: 3}
+  m_Script: {fileID: 11500000, guid: 676037a456a0d4396a1623d710f8f43c, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: PingPong.Platform.Meta::PingPong.Platform.Meta.MetaHeadTracking
---- !u!114 &1967153008204754980 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 5276594410528318966, guid: 3dfc95e1292534456b3bebef93ad0b22, type: 3}
+  m_EditorClassIdentifier: Assembly-CSharp::PingPong.Gameplay.MatchController
+--- !u!23 &9211027691944402407 stripped
+MeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 3288372611894560821, guid: 9000253e0268a43628753f1147383da2, type: 3}
   m_PrefabInstance: {fileID: 5942079239468127698}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: bea4e49edabd4447a9fafd7aff859da3, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: PingPong.Platform.Meta::PingPong.Platform.Meta.WristGlanceMenu
---- !u!114 &2934433014678213470 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 8849488409541625484, guid: 3dfc95e1292534456b3bebef93ad0b22, type: 3}
-  m_PrefabInstance: {fileID: 5942079239468127698}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 079564c6adf064c178fa8a997cc202b3, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: PingPong.Platform.Meta::PingPong.Platform.Meta.MetaPassthrough
---- !u!4 &5349597606870192318 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 1750518426352190828, guid: 3dfc95e1292534456b3bebef93ad0b22, type: 3}
-  m_PrefabInstance: {fileID: 5942079239468127698}
-  m_PrefabAsset: {fileID: 0}
---- !u!4 &5630567745506476744 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 2041619497266648858, guid: 3dfc95e1292534456b3bebef93ad0b22, type: 3}
-  m_PrefabInstance: {fileID: 5942079239468127698}
-  m_PrefabAsset: {fileID: 0}
---- !u!4 &6052193145728310403 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 111239843363162449, guid: 3dfc95e1292534456b3bebef93ad0b22, type: 3}
-  m_PrefabInstance: {fileID: 5942079239468127698}
-  m_PrefabAsset: {fileID: 0}
---- !u!4 &8026762827336772353 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 4400663170470870739, guid: 3dfc95e1292534456b3bebef93ad0b22, type: 3}
-  m_PrefabInstance: {fileID: 5942079239468127698}
-  m_PrefabAsset: {fileID: 0}
---- !u!4 &8029210287125411423 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 4403391936547595149, guid: 3dfc95e1292534456b3bebef93ad0b22, type: 3}
-  m_PrefabInstance: {fileID: 5942079239468127698}
-  m_PrefabAsset: {fileID: 0}
---- !u!114 &8679606350280220344 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 3027164868459744106, guid: 3dfc95e1292534456b3bebef93ad0b22, type: 3}
-  m_PrefabInstance: {fileID: 5942079239468127698}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f28a60560e671434f8e34a57ded624de, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: PingPong.Gameplay::PingPong.Gameplay.InputSystemPlayerCommands
---- !u!114 &8794235022520547511 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 2917742933800807781, guid: 3dfc95e1292534456b3bebef93ad0b22, type: 3}
-  m_PrefabInstance: {fileID: 5942079239468127698}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: dc7f998561f9b4d038df94e8c8aa6600, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: PingPong.Gameplay::PingPong.Gameplay.ViewHeightAdjuster
 --- !u!1001 &6388963725202632810
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -530,23 +530,23 @@ PrefabInstance:
     - target: {fileID: 3686628605752889541, guid: bedf41993a2964c0c8f0fb036c12b5d4, type: 3}
       propertyPath: _opponentHandle
       value: 
-      objectReference: {fileID: 8245024302610513916}
+      objectReference: {fileID: 7982187345169709173}
     - target: {fileID: 3686628605752889541, guid: bedf41993a2964c0c8f0fb036c12b5d4, type: 3}
       propertyPath: '_remotePlayerParts.Array.data[0]'
       value: 
-      objectReference: {fileID: 6570451169120158481}
+      objectReference: {fileID: 5153444486366332056}
     - target: {fileID: 3686628605752889541, guid: bedf41993a2964c0c8f0fb036c12b5d4, type: 3}
       propertyPath: '_remotePlayerParts.Array.data[1]'
       value: 
-      objectReference: {fileID: 7169304065994349166}
+      objectReference: {fileID: 9211027691944402407}
     - target: {fileID: 3686628605752889541, guid: bedf41993a2964c0c8f0fb036c12b5d4, type: 3}
       propertyPath: '_remotePlayerParts.Array.data[2]'
       value: 
-      objectReference: {fileID: 1406649548670984904}
+      objectReference: {fileID: 1094151224200389953}
     - target: {fileID: 3686628605752889541, guid: bedf41993a2964c0c8f0fb036c12b5d4, type: 3}
       propertyPath: '_remotePlayerParts.Array.data[3]'
       value: 
-      objectReference: {fileID: 5581844556531614322}
+      objectReference: {fileID: 5898847992239703547}
     - target: {fileID: 4001926017113433118, guid: bedf41993a2964c0c8f0fb036c12b5d4, type: 3}
       propertyPath: _paddleGrip
       value: 
@@ -620,34 +620,22 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 6754511062863214874}
     m_Modifications:
-    - target: {fileID: 37540737359769691, guid: 0886e30fa6c444bd8b3910fd2d9d41ea, type: 3}
-      propertyPath: _head
-      value: 
-      objectReference: {fileID: 5630567745506476744}
-    - target: {fileID: 37540737359769691, guid: 0886e30fa6c444bd8b3910fd2d9d41ea, type: 3}
-      propertyPath: _modes
-      value: 
-      objectReference: {fileID: 877592911336001543}
     - target: {fileID: 598281725799517260, guid: 0886e30fa6c444bd8b3910fd2d9d41ea, type: 3}
       propertyPath: _match
       value: 
-      objectReference: {fileID: 7088804790732147895}
+      objectReference: {fileID: 9136157211965770558}
     - target: {fileID: 598281725799517260, guid: 0886e30fa6c444bd8b3910fd2d9d41ea, type: 3}
       propertyPath: _modes
       value: 
-      objectReference: {fileID: 877592911336001543}
+      objectReference: {fileID: 1191077755415943054}
     - target: {fileID: 598281725799517260, guid: 0886e30fa6c444bd8b3910fd2d9d41ea, type: 3}
       propertyPath: _paddle
       value: 
       objectReference: {fileID: 240555865764203277}
     - target: {fileID: 598281725799517260, guid: 0886e30fa6c444bd8b3910fd2d9d41ea, type: 3}
-      propertyPath: _commands._component
+      propertyPath: _loader._component
       value: 
-      objectReference: {fileID: 8679606350280220344}
-    - target: {fileID: 598281725799517260, guid: 0886e30fa6c444bd8b3910fd2d9d41ea, type: 3}
-      propertyPath: _menuGesture._component
-      value: 
-      objectReference: {fileID: 1967153008204754980}
+      objectReference: {fileID: 9125051664838441600}
     - target: {fileID: 2730471028741573827, guid: 0886e30fa6c444bd8b3910fd2d9d41ea, type: 3}
       propertyPath: _viewHeight
       value: 
@@ -692,14 +680,26 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 3490502259673697264, guid: 0886e30fa6c444bd8b3910fd2d9d41ea, type: 3}
+      propertyPath: _head
+      value: 
+      objectReference: {fileID: 5630567745506476744}
+    - target: {fileID: 3490502259673697264, guid: 0886e30fa6c444bd8b3910fd2d9d41ea, type: 3}
+      propertyPath: _modes
+      value: 
+      objectReference: {fileID: 1191077755415943054}
     - target: {fileID: 3764186634049765767, guid: 0886e30fa6c444bd8b3910fd2d9d41ea, type: 3}
       propertyPath: m_Name
       value: UI
       objectReference: {fileID: 0}
+    - target: {fileID: 6047059610046050613, guid: 0886e30fa6c444bd8b3910fd2d9d41ea, type: 3}
+      propertyPath: _viewHeight
+      value: 
+      objectReference: {fileID: 8794235022520547511}
     - target: {fileID: 8292128053502362846, guid: 0886e30fa6c444bd8b3910fd2d9d41ea, type: 3}
       propertyPath: _modes
       value: 
-      objectReference: {fileID: 877592911336001543}
+      objectReference: {fileID: 1191077755415943054}
     - target: {fileID: 8292128053502362846, guid: 0886e30fa6c444bd8b3910fd2d9d41ea, type: 3}
       propertyPath: _loader._component
       value: 
@@ -713,17 +713,6 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 0886e30fa6c444bd8b3910fd2d9d41ea, type: 3}
---- !u!114 &750085248186417626 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 6156327423779532040, guid: 0886e30fa6c444bd8b3910fd2d9d41ea, type: 3}
-  m_PrefabInstance: {fileID: 6847579900664507602}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 63b80fb7a69ad490ab7722cd72aafa5c, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: PingPong.Presentation::PingPong.Presentation.PopButton
 --- !u!114 &3176430974409451532 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 8292128053502362846, guid: 0886e30fa6c444bd8b3910fd2d9d41ea, type: 3}
@@ -740,3 +729,14 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 3247198128565770470, guid: 0886e30fa6c444bd8b3910fd2d9d41ea, type: 3}
   m_PrefabInstance: {fileID: 6847579900664507602}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &8964198235457633324 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 2549115930061099262, guid: 0886e30fa6c444bd8b3910fd2d9d41ea, type: 3}
+  m_PrefabInstance: {fileID: 6847579900664507602}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 63b80fb7a69ad490ab7722cd72aafa5c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: PingPong.Presentation::PingPong.Presentation.PopButton

@@ -4,6 +4,7 @@ using Framework;
 using PingPong.Core;
 using PingPong.Gameplay;
 using PingPong.Presentation;
+using PingPong.Tutorial;
 using TMPro;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -44,7 +45,6 @@ namespace PingPong.EditorTools
             var grip = FindOnly<PaddleGrip>(scene);
 
             Shelve(scene, "ModeMenuMeta");
-            Shelve(scene, "Tutorial");
 
             var starter = GetOrAdd<GameStarter>(GetOrCreate("GameStarter"));
             Set(starter, "_modes", modes);
@@ -57,6 +57,27 @@ namespace PingPong.EditorTools
             Set(colouring, "_opponentHandle", HandleOf(SceneObjects.Find(scene, "AIPaddle")));
 
             BuildPauseMenu(scene);
+            WireTutorial(scene);
+        }
+
+        [MenuItem("Ping Pong/Wire Game Tutorial")]
+        internal static void WireGameTutorial()
+        {
+            var scene = EditorSceneManager.OpenScene(MenuSceneBuilder.GamePath, OpenSceneMode.Single);
+            LevelPrefabs.Edit(scene, GameLevelLayout.Level, WireTutorial, "UI", "Systems");
+            EditorSceneManager.SaveScene(scene, MenuSceneBuilder.GamePath);
+            Debug.Log("Ping Pong: Game tutorial wired.");
+        }
+
+        private static void WireTutorial(Scene scene)
+        {
+            var tutorial = SceneObjects.Find(scene, "Tutorial");
+            tutorial.gameObject.SetActive(true);
+            var director = tutorial.GetComponentInChildren<TutorialDirector>(true);
+            Set(director, "_modes", FindOnly<GameModeController>(scene));
+            Set(director, "_match", FindOnly<MatchController>(scene));
+            Set(director, "_paddle", FindOnly<PaddleGrip>(scene));
+            SetSeam(director, "_loader", SceneObjects.Find(scene, "SceneLoader").GetComponent<UnitySceneLoader>());
         }
 
         private static Renderer HandleOf(Transform paddle) =>

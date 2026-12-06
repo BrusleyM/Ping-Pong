@@ -64,19 +64,19 @@ namespace PingPong.Tests
         }
 
         [Test]
-        public void The_mode_menu_offers_replaying_the_tutorial()
+        public void The_menu_flow_presenter_in_the_menu_level_has_a_scene_loader_for_starting_the_tutorial()
         {
-            var menu = _level.GetComponentInChildren<ModeMenuPresenter>(true);
+            var menuLevel = PrefabUtility.LoadPrefabContents(MenuLevelLayout.Level.PrefabPath);
+            try
+            {
+                var flow = menuLevel.GetComponentInChildren<MenuFlowPresenter>(true);
 
-            Assert.IsNotNull(new SerializedObject(menu).FindProperty("_replayTutorial").objectReferenceValue);
-        }
-
-        [Test]
-        public void The_mode_menu_does_not_open_by_itself_because_the_tutorial_opens_it_at_the_end()
-        {
-            var menu = _level.GetComponentInChildren<ModeMenuPresenter>(true);
-
-            Assert.IsFalse(new SerializedObject(menu).FindProperty("_openOnStart").boolValue);
+                Assert.IsNotNull(new SerializedObject(flow).FindProperty("_loader._component").objectReferenceValue);
+            }
+            finally
+            {
+                PrefabUtility.UnloadPrefabContents(menuLevel);
+            }
         }
     }
 }

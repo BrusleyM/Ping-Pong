@@ -29,37 +29,25 @@ namespace PingPong.Tutorial
     public sealed class MatchFeed
     {
         public MatchFeed(
-            Func<bool> isMatchRunning,
-            Action<Action> subscribeToMatchStarted,
-            Action<Action> unsubscribeFromMatchStarted,
             Action<Action<Side>> subscribeToPaddleHit,
             Action<Action<Side>> unsubscribeFromPaddleHit,
             Action<Action<Side, PointReason>> subscribeToPointWon,
             Action<Action<Side, PointReason>> unsubscribeFromPointWon)
         {
-            IsMatchRunning = isMatchRunning;
-            SubscribeToMatchStarted = subscribeToMatchStarted;
-            UnsubscribeFromMatchStarted = unsubscribeFromMatchStarted;
             SubscribeToPaddleHit = subscribeToPaddleHit;
             UnsubscribeFromPaddleHit = unsubscribeFromPaddleHit;
             SubscribeToPointWon = subscribeToPointWon;
             UnsubscribeFromPointWon = unsubscribeFromPointWon;
         }
 
-        public Func<bool> IsMatchRunning { get; }
-        public Action<Action> SubscribeToMatchStarted { get; }
-        public Action<Action> UnsubscribeFromMatchStarted { get; }
         public Action<Action<Side>> SubscribeToPaddleHit { get; }
         public Action<Action<Side>> UnsubscribeFromPaddleHit { get; }
         public Action<Action<Side, PointReason>> SubscribeToPointWon { get; }
         public Action<Action<Side, PointReason>> UnsubscribeFromPointWon { get; }
 
-        public static MatchFeed Of(MatchController match, GameModeController modes)
+        public static MatchFeed Of(MatchController match)
         {
             return new MatchFeed(
-                () => match.Phase != MatchPhase.FreePlay,
-                handler => modes.MatchStarted += handler,
-                handler => modes.MatchStarted -= handler,
                 handler => match.PaddleHit += handler,
                 handler => match.PaddleHit -= handler,
                 handler => match.PointWon += handler,
