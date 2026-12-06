@@ -99,6 +99,15 @@ namespace PingPong.Core
             MissChance = Mathf.Clamp01(level.MissChance * MissChanceScale),
         };
 
+        public static int NextIndex(int count, int previous, float unit)
+        {
+            if (count <= 1) return 0;
+            unit = float.IsNaN(unit) ? 0f : Mathf.Clamp01(unit);
+            if (previous < 0 || previous >= count) return Mathf.Min((int)(unit * count), count - 1);
+            int slot = Mathf.Min((int)(unit * (count - 1)), count - 2);
+            return slot >= previous ? slot + 1 : slot;
+        }
+
         static AIStyle Neutral(string name) => new AIStyle
         {
             Name = name, ReactionScale = 1f, MoveSpeedScale = 1f, ShotSpeedScale = 1f, AimErrorScale = 1f,

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
 using PingPong.Core;
@@ -57,6 +58,57 @@ namespace PingPong.Tests
         public void TheDefaultStylesHaveDistinctNames()
         {
             Assert.That(AIStyle.Defaults.Select(style => style.Name).Distinct().Count(), Is.EqualTo(AIStyle.Defaults.Length));
+        }
+
+        [Test]
+        public void TheNextStyleIsNeverTheOneJustPlayed()
+        {
+            for (int previous = 0; previous < 4; previous++)
+            for (int step = 0; step <= 100; step++)
+                Assert.That(AIStyle.NextIndex(4, previous, step / 100f), Is.Not.EqualTo(previous));
+        }
+
+        [Test]
+        public void EveryOtherStyleCanFollowTheOneJustPlayed()
+        {
+            var reachable = new HashSet<int>();
+            for (int step = 0; step <= 100; step++) reachable.Add(AIStyle.NextIndex(4, 2, step / 100f));
+            Assert.That(reachable, Is.EquivalentTo(new[] { 0, 1, 3 }));
+        }
+
+        [Test]
+        public void TheFirstStyleOfASessionCanBeAnyOfThem()
+        {
+            var reachable = new HashSet<int>();
+            for (int step = 0; step <= 100; step++) reachable.Add(AIStyle.NextIndex(4, -1, step / 100f));
+            Assert.That(reachable, Is.EquivalentTo(new[] { 0, 1, 2, 3 }));
+        }
+
+        [Test]
+        public void ARollOfExactlyOneStillGivesAValidDifferentStyle()
+        {
+            Assert.That(AIStyle.NextIndex(4, 2, 1f), Is.EqualTo(3));
+            Assert.That(AIStyle.NextIndex(4, -1, 1f), Is.EqualTo(3));
+        }
+
+        [Test]
+        public void ARollOutsideZeroToOneOrNotANumberStaysInsideTheStyleList()
+        {
+            foreach (float unit in new[] { -0.5f, 1.5f, float.NaN })
+            foreach (int previous in new[] { -1, 0, 3, 7 })
+                Assert.That(AIStyle.NextIndex(4, previous, unit), Is.InRange(0, 3));
+        }
+
+        [Test]
+        public void AStalePreviousIndexFromALongerStyleListIsIgnored()
+        {
+            Assert.That(AIStyle.NextIndex(3, 5, 0.5f), Is.InRange(0, 2));
+        }
+
+        [Test]
+        public void AProfileWithOneStyleAlwaysPicksIt()
+        {
+            Assert.That(AIStyle.NextIndex(1, 0, 0.9f), Is.EqualTo(0));
         }
     }
 }
