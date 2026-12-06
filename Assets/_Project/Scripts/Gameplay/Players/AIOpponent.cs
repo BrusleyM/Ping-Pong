@@ -25,6 +25,7 @@ namespace PingPong.Gameplay
         public string LevelName => Difficulty.Name;
         public int LevelCount => _profile.LevelCount;
         public string NameOf(int level) => _profile.Level(level).Name;
+        public string StyleName => _profile.Style(_styleIndex).Name;
 
         /// <summary>Raised when the difficulty level changes.</summary>
         public event Action<int> LevelChanged;
@@ -46,7 +47,11 @@ namespace PingPong.Gameplay
             return true;
         }
 
-        void OnEnable() => ActiveChanged?.Invoke(true);
+        void OnEnable()
+        {
+            _styleIndex = Random.Range(0, _profile.StyleCount);
+            ActiveChanged?.Invoke(true);
+        }
 
         void OnDisable()
         {
@@ -65,6 +70,7 @@ namespace PingPong.Gameplay
 
         readonly BallBounce[] _bounces = new BallBounce[2];
         int _level = -1;
+        int _styleIndex;
         Vector3 _target;
         float _strikeTime = -1f;
         bool _willMiss;
@@ -76,7 +82,8 @@ namespace PingPong.Gameplay
         Vector3 _swingAxis;
 
         Transform Paddle => _model.transform;
-        AIDifficulty Difficulty => _profile.Level(Level);
+        AIStyle Style => _profile.Style(_styleIndex);
+        AIDifficulty Difficulty => Style.Shape(_profile.Level(Level));
         AIBehaviour Behaviour => _profile.Behaviour;
         TableFrame Table => _match.Table.Frame;
         BallFlightModel Model => _match.Ball.Model;
@@ -114,7 +121,7 @@ namespace PingPong.Gameplay
         Vector3 RestPosition()
         {
             Vector2 rest = Behaviour.RestOffset;
-            return Table.PointOnSide(_player, 0f, Table.HalfLength + rest.y, rest.x);
+            return Table.PointOnSide(_player, 0f, Table.HalfLength + rest.y + Style.RestDepthExtra, rest.x);
         }
 
         bool _atRest;
@@ -207,7 +214,7 @@ namespace PingPong.Gameplay
             TableFrame table = Table;
             AIDifficulty d = Difficulty;
             AIBehaviour b = Behaviour;
-            float across = Random.Range(-b.AcrossSpread, b.AcrossSpread) * table.HalfWidth + Random.Range(-d.AimError, d.AimError);
+            float across = Random.Range(-b.AcrossSpread, b.AcrossSpread) * Style.AcrossScale * table.HalfWidth + Random.Range(-d.AimError, d.AimError);
             float depth = Random.Range(d.Depth.x, d.Depth.y) * table.HalfLength + Random.Range(-d.AimError, d.AimError);
             Vector3 target = table.ClampToSide(_player.Opponent(), across, depth, b.TargetMargins);
 

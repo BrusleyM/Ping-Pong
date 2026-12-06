@@ -75,6 +75,65 @@ namespace PingPong.Core
         };
     }
 
+    [Serializable]
+    public struct AIStyle
+    {
+        public string Name;
+        [Tooltip("Multiplies the level's reaction time; below 1 reacts sooner.")] public float ReactionScale;
+        [Tooltip("Multiplies the level's paddle speed.")] public float MoveSpeedScale;
+        [Tooltip("Multiplies the level's return speeds.")] public float ShotSpeedScale;
+        [Tooltip("Multiplies the level's aim error.")] public float AimErrorScale;
+        [Tooltip("Multiplies the level's miss chance.")] public float MissChanceScale;
+        [Tooltip("Added to the level's target depth range, 0-1 of the half length (negative = shorter balls).")] public Vector2 DepthShift;
+        [Tooltip("Multiplies how wide across the table returns are spread.")] public float AcrossScale;
+        [Tooltip("Extra distance behind the end line the paddle waits at, metres.")] public float RestDepthExtra;
+
+        public AIDifficulty Shape(AIDifficulty level) => new AIDifficulty
+        {
+            Name = level.Name,
+            ReactionTime = level.ReactionTime * ReactionScale,
+            MoveSpeed = level.MoveSpeed * MoveSpeedScale,
+            ShotSpeed = level.ShotSpeed * ShotSpeedScale,
+            AimError = level.AimError * AimErrorScale,
+            Depth = new Vector2(Mathf.Clamp01(level.Depth.x + DepthShift.x), Mathf.Clamp01(level.Depth.y + DepthShift.y)),
+            MissChance = Mathf.Clamp01(level.MissChance * MissChanceScale),
+        };
+
+        static AIStyle Neutral(string name) => new AIStyle
+        {
+            Name = name, ReactionScale = 1f, MoveSpeedScale = 1f, ShotSpeedScale = 1f, AimErrorScale = 1f,
+            MissChanceScale = 1f, AcrossScale = 1f,
+        };
+
+        public static AIStyle[] Defaults
+        {
+            get
+            {
+                AIStyle allRounder = Neutral("All-Rounder");
+                AIStyle defender = Neutral("Defender");
+                defender.MoveSpeedScale = 1.15f;
+                defender.ShotSpeedScale = 0.85f;
+                defender.AimErrorScale = 0.7f;
+                defender.MissChanceScale = 0.7f;
+                defender.AcrossScale = 0.6f;
+                defender.RestDepthExtra = 0.5f;
+                AIStyle attacker = Neutral("Attacker");
+                attacker.ReactionScale = 0.85f;
+                attacker.ShotSpeedScale = 1.25f;
+                attacker.AimErrorScale = 1.3f;
+                attacker.MissChanceScale = 1.3f;
+                attacker.DepthShift = new Vector2(0.1f, 0.05f);
+                attacker.AcrossScale = 1.3f;
+                AIStyle trickster = Neutral("Trickster");
+                trickster.ReactionScale = 1.1f;
+                trickster.ShotSpeedScale = 0.9f;
+                trickster.DepthShift = new Vector2(-0.35f, 0.05f);
+                trickster.AcrossScale = 1.6f;
+                return new[] { allRounder, defender, attacker, trickster };
+            }
+        }
+    }
+
     /// <summary>AI behaviour shared by all difficulty levels.</summary>
     [Serializable]
     public struct AIBehaviour
