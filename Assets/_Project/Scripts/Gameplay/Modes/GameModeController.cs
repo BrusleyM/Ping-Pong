@@ -28,6 +28,7 @@ namespace PingPong.Gameplay
 
         bool _physicsPaddleWasOn;
         IReadOnlyList<Side> _soloFirstServerCandidates = FirstServeToss.Singles;
+        bool _soloSteadyAi;
         readonly FirstServeToss _firstServeToss = new FirstServeToss(new SystemRandomSource());
 
         public GameMode Mode { get; private set; } = GameMode.Solo;
@@ -123,12 +124,13 @@ namespace PingPong.Gameplay
             GameEnded?.Invoke();
         }
 
-        public void StartSolo(int level, IReadOnlyList<Side> firstServerCandidates = null)
+        public void StartSolo(int level, IReadOnlyList<Side> firstServerCandidates = null, bool steadyAi = false)
         {
             _soloFirstServerCandidates = firstServerCandidates ?? FirstServeToss.Singles;
+            _soloSteadyAi = steadyAi;
             LeaveOnline();
             Mode = GameMode.Solo;
-            if (_ai != null) { _ai.Level = level; _ai.enabled = true; _ai.BeginMatch(); }
+            if (_ai != null) { _ai.Level = level; _ai.enabled = true; _ai.BeginMatch(steadyAi); }
             _match.IsAuthority = true;
             StartMatchWithToss(_soloFirstServerCandidates);
         }
@@ -258,7 +260,7 @@ namespace PingPong.Gameplay
 
         public void Restart()
         {
-            if (Mode == GameMode.Solo) StartSolo(_ai != null ? _ai.Level : 0, _soloFirstServerCandidates);
+            if (Mode == GameMode.Solo) StartSolo(_ai != null ? _ai.Level : 0, _soloFirstServerCandidates, _soloSteadyAi);
             else if (AppServices.Network.IsHost) PlayAgainAs(_localPlayer);
             else AppServices.Network.RequestRematch(_match.Snapshot.MatchNumber);
         }

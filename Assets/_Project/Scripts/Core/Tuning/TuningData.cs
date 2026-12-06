@@ -172,6 +172,43 @@ namespace PingPong.Core
         public float JitteredReaction(float reactionTime, float unit) => reactionTime * (1f + (unit * 2f - 1f) * ReactionJitter);
     }
 
+    [Serializable]
+    public struct AIAdaptation
+    {
+        [Tooltip("Largest skill shift either way, 0-1. 0 turns adaptation off.")] [Range(0f, 1f)] public float MaxOffset;
+        [Tooltip("How far each point moves the skill shift, 0-1.")] [Range(0f, 1f)] public float PointStep;
+        [Tooltip("Share of the reaction time removed at full positive shift, 0-1.")] [Range(0f, 1f)] public float ReactionSwing;
+        [Tooltip("Share of the miss chance removed at full positive shift, 0-1.")] [Range(0f, 1f)] public float MissSwing;
+        [Tooltip("Share of the paddle speed added at full positive shift, 0-0.5.")] [Range(0f, 0.5f)] public float SpeedSwing;
+
+        public static AIAdaptation Default => new AIAdaptation
+        {
+            MaxOffset = 0.4f,
+            PointStep = 0.05f,
+            ReactionSwing = 0.15f,
+            MissSwing = 0.3f,
+            SpeedSwing = 0.12f,
+        };
+
+        const float MinReactionTime = 0.02f;
+        const float MinSpeedShare = 0.25f;
+
+        public float OffsetAfter(float offset, bool aiWonPoint)
+        {
+            float next = offset + (aiWonPoint ? -PointStep : PointStep);
+            return Mathf.Clamp(next, -MaxOffset, MaxOffset);
+        }
+
+        public AIDifficulty Apply(AIDifficulty level, float offset)
+        {
+            float shift = Mathf.Clamp(offset, -MaxOffset, MaxOffset);
+            level.ReactionTime = Mathf.Max(MinReactionTime, level.ReactionTime * (1f - ReactionSwing * shift));
+            level.MissChance = Mathf.Clamp01(level.MissChance * (1f - MissSwing * shift));
+            level.MoveSpeed = Mathf.Max(level.MoveSpeed * MinSpeedShare, level.MoveSpeed * (1f + SpeedSwing * shift));
+            return level;
+        }
+    }
+
     /// <summary>AI behaviour shared by all difficulty levels.</summary>
     [Serializable]
     public struct AIBehaviour

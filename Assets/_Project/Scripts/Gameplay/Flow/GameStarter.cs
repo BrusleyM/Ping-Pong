@@ -17,7 +17,7 @@ namespace PingPong.Gameplay
 
             if (AppServices.PendingTutorial)
             {
-                _modes.StartSolo(MatchRequests.TutorialAiLevel, new[] { _modes.LocalPlayer });
+                _modes.StartSolo(MatchRequests.TutorialAiLevel, new[] { _modes.LocalPlayer }, steadyAi: true);
                 return;
             }
 
