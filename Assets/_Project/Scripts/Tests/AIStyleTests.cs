@@ -58,5 +58,35 @@ namespace PingPong.Tests
         {
             Assert.That(AIStyle.Defaults.Select(style => style.Name).Distinct().Count(), Is.EqualTo(AIStyle.Defaults.Length));
         }
+
+        [Test]
+        public void TheNextStyleIsNeverTheOneJustPlayed()
+        {
+            for (int previous = 0; previous < 4; previous++)
+            for (float unit = 0f; unit <= 1f; unit += 0.05f)
+                Assert.That(AIStyle.NextIndex(4, previous, unit), Is.Not.EqualTo(previous));
+        }
+
+        [Test]
+        public void EveryOtherStyleCanFollowTheOneJustPlayed()
+        {
+            var reachable = new System.Collections.Generic.HashSet<int>();
+            for (float unit = 0f; unit <= 1f; unit += 0.01f) reachable.Add(AIStyle.NextIndex(4, 2, unit));
+            Assert.That(reachable, Is.EquivalentTo(new[] { 0, 1, 3 }));
+        }
+
+        [Test]
+        public void TheFirstStyleOfASessionCanBeAnyOfThem()
+        {
+            var reachable = new System.Collections.Generic.HashSet<int>();
+            for (float unit = 0f; unit <= 1f; unit += 0.01f) reachable.Add(AIStyle.NextIndex(4, -1, unit));
+            Assert.That(reachable, Is.EquivalentTo(new[] { 0, 1, 2, 3 }));
+        }
+
+        [Test]
+        public void AProfileWithOneStyleAlwaysPicksIt()
+        {
+            Assert.That(AIStyle.NextIndex(1, 0, 0.9f), Is.EqualTo(0));
+        }
     }
 }

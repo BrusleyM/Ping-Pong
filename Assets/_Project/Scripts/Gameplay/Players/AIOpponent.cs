@@ -49,7 +49,6 @@ namespace PingPong.Gameplay
 
         void OnEnable()
         {
-            _styleIndex = Random.Range(0, _profile.StyleCount);
             BeginMatch();
             _match.PointWon += OnPointWon;
             _match.GameWon += OnGameWon;
@@ -77,6 +76,7 @@ namespace PingPong.Gameplay
 
         public void BeginMatch(bool steady = false)
         {
+            _styleIndex = AIStyle.NextIndex(_profile.StyleCount, _styleIndex, Random.value);
             _steady = steady;
             _streak = 0;
             _skillOffset = 0f;
@@ -92,7 +92,7 @@ namespace PingPong.Gameplay
 
         readonly BallBounce[] _bounces = new BallBounce[2];
         int _level = -1;
-        int _styleIndex;
+        int _styleIndex = -1;
         int _streak;
         float _skillOffset;
         bool _steady;
