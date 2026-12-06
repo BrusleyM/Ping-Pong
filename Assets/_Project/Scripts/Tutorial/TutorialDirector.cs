@@ -13,6 +13,7 @@ namespace PingPong.Tutorial
         [SerializeField] private MatchController _match;
         [SerializeField] private PaddleGrip _paddle;
         [SerializeField] private Seam<ISceneLoader> _loader;
+        [SerializeField] private MatchBanner _banner;
         [SerializeField] private TutorialPromptView _prompt;
         [SerializeField] private TutorialProfile _profile;
 
@@ -24,6 +25,7 @@ namespace PingPong.Tutorial
             Validation.Require(_modes, "the Game Mode Controller", this);
             Validation.Require(_match, "the Match Controller", this);
             Validation.Require(_paddle, "the paddle grip", this);
+            Validation.Require(_banner, "the match banner", this);
             Validation.Require(_prompt, "the prompt view", this);
             Validation.Require(_profile, "the tutorial profile", this);
             Validation.Seam(_loader, nameof(_loader), this);
@@ -41,6 +43,8 @@ namespace PingPong.Tutorial
             _tutorial.Completed += ReturnToMenu;
             _match.PointWon += ExplainPoint;
             _match.ServeOpened += ShowStepPromptAgain;
+            _match.Changed += UpdatePromptSuppression;
+            _banner.ShowingChanged += UpdatePromptSuppression;
         }
 
         private void OnDisable()
@@ -48,6 +52,8 @@ namespace PingPong.Tutorial
             _tutorial.Completed -= ReturnToMenu;
             _match.PointWon -= ExplainPoint;
             _match.ServeOpened -= ShowStepPromptAgain;
+            _match.Changed -= UpdatePromptSuppression;
+            _banner.ShowingChanged -= UpdatePromptSuppression;
         }
 
         private void Start()
@@ -56,6 +62,11 @@ namespace PingPong.Tutorial
             {
                 _task.Play(_tutorial);
             }
+        }
+
+        private void UpdatePromptSuppression()
+        {
+            _prompt.SetSuppressed(PromptVisibility.IsSuppressed(_match.Phase, _banner.IsShowing));
         }
 
         private void ExplainPoint(Side winner, PointReason reason)

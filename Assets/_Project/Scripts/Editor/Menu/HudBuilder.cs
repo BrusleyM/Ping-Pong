@@ -176,6 +176,7 @@ namespace PingPong.EditorTools
         private static void BuildTutorialPrompt(TutorialPromptView prompt)
         {
             Clear(prompt.transform);
+            NetSignLayout.PlacePrompt(prompt.transform);
             var face = BuildBannerFace(prompt.transform, 52f, 40f, true);
             face.Title.text = TutorialText.GrabPaddle;
             face.Reason.text = new StepPosition(1, 10).Label;
@@ -228,6 +229,7 @@ namespace PingPong.EditorTools
         private static void BuildBanner(MatchBanner banner)
         {
             Clear(banner.transform);
+            NetSignLayout.PlaceBanner(banner.transform);
             var face = BuildBannerFace(banner.transform, 96f, 48f, false);
             var visual = face.Visual;
             var fill = face.Fill;

@@ -25,6 +25,9 @@ namespace PingPong.Tutorial
         private string _stepText;
         private Coroutine _wrongFlash;
         private Coroutine _continueDelay;
+        private bool _shown;
+        private bool _suppressed;
+        private bool _continueAvailable;
         private bool _ownZoneLit;
         private bool _opponentZoneLit;
         private Material _rightZoneMaterial;
@@ -45,7 +48,9 @@ namespace PingPong.Tutorial
         private void OnEnable()
         {
             _continueButton.Activated += RaiseContinuePressed;
-            _visual.gameObject.SetActive(false);
+            _shown = false;
+            _suppressed = false;
+            ApplyVisibility();
             HideZones();
         }
 
@@ -71,10 +76,23 @@ namespace PingPong.Tutorial
 
         private void SetContinueAvailable(bool available)
         {
+            _continueAvailable = available;
             _continueButton.gameObject.SetActive(available);
+            ApplyVisibility();
+        }
+
+        public void SetSuppressed(bool suppressed)
+        {
+            _suppressed = suppressed;
+            ApplyVisibility();
+        }
+
+        private void ApplyVisibility()
+        {
+            _visual.gameObject.SetActive(_shown && !_suppressed);
             foreach (var surface in _interactionSurfaces)
             {
-                surface.SetActive(available);
+                surface.SetActive(_continueAvailable && !_suppressed);
             }
         }
 
@@ -115,7 +133,8 @@ namespace PingPong.Tutorial
         {
             StopPopIn();
             _text.text = text;
-            _visual.gameObject.SetActive(true);
+            _shown = true;
+            ApplyVisibility();
             _popIn = StartCoroutine(UiTween.Run(_popInSeconds, progress => _visual.localScale = Vector3.one * UiTween.EaseOutBack(progress)));
         }
 
@@ -125,7 +144,8 @@ namespace PingPong.Tutorial
             StopContinueDelay();
             SetContinueAvailable(false);
             StopPopIn();
-            _visual.gameObject.SetActive(false);
+            _shown = false;
+            ApplyVisibility();
         }
 
         public void ShowZones(TableZones zones)

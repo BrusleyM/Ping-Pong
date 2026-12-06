@@ -1181,6 +1181,7 @@ MonoBehaviour:
   _paddle: {fileID: 0}
   _loader:
     _component: {fileID: 0}
+  _banner: {fileID: 0}
   _prompt: {fileID: 1288321231946122464}
   _profile: {fileID: 11400000, guid: 95e4bbb36b53744d394e15a59eeff825, type: 2}
 --- !u!1 &4553147976982040411
