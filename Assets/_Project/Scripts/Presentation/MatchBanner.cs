@@ -122,6 +122,7 @@ namespace PingPong.Presentation
 
         void Show(BannerKind kind, string title, string reason)
         {
+            if (_modes != null && _modes.IsMenuOpen) return;
             Stop();
             Dress(kind, title, reason);
             Reveal();

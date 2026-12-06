@@ -129,7 +129,7 @@ namespace PingPong.EditorTools
 
         internal static BannerFace BuildBannerFace(Transform parent, float widthMetres, float titleSize, float reasonSize, bool wrapTitle)
         {
-            var canvas = WorldCanvas(parent, "Canvas", new Vector2(1600f, 300f), widthMetres / HudLayout.BannerSize.x);
+            var canvas = WorldCanvas(parent, "Canvas", new Vector2(1600f, 300f), NetSignLayout.CanvasScale(widthMetres));
             var visual = Rect(canvas, "Visual", Vector2.zero, HudLayout.BannerSize);
             var fill = Picture(visual, "Fill", HudSprites.BannerFill, Vector2.zero, HudLayout.BannerSize);
             var border = Picture(visual, "Border", HudSprites.BannerOutline, Vector2.zero, HudLayout.BannerSize);

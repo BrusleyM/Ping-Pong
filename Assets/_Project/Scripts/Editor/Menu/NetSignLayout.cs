@@ -8,8 +8,6 @@ namespace PingPong.EditorTools
 {
     internal static class NetSignLayout
     {
-        internal const string ProfilePath = "Assets/_Project/Settings/NetSigns/NetSignProfile.asset";
-
         [MenuItem("Ping Pong/Place Net Signs")]
         internal static void PlaceAll()
         {
@@ -20,17 +18,16 @@ namespace PingPong.EditorTools
 
         internal static NetSignProfile Profile()
         {
-            var profile = AssetDatabase.LoadAssetAtPath<NetSignProfile>(ProfilePath);
-            if (profile != null)
+            var profile = AssetDatabase.LoadAssetAtPath<NetSignProfile>(NetSignProfile.AssetPath);
+            if (profile == null)
             {
-                return profile;
+                throw new System.InvalidOperationException($"The net sign profile is missing at {NetSignProfile.AssetPath}.");
             }
 
-            System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(ProfilePath));
-            profile = ScriptableObject.CreateInstance<NetSignProfile>();
-            AssetDatabase.CreateAsset(profile, ProfilePath);
             return profile;
         }
+
+        internal static float CanvasScale(float widthMetres) => widthMetres / HudLayout.BannerSize.x;
 
         internal static float BannerWidthMetres => Profile().BannerWidthMetres;
 
@@ -50,7 +47,13 @@ namespace PingPong.EditorTools
 
         private static void Place(Transform sign, float widthMetres, float depth, NetSignProfile profile)
         {
-            sign.Find("Canvas").localScale = Vector3.one * (widthMetres / HudLayout.BannerSize.x);
+            var canvas = sign.Find("Canvas");
+            if (canvas == null)
+            {
+                throw new System.InvalidOperationException($"{sign.name} has no Canvas child to scale.");
+            }
+
+            canvas.localScale = Vector3.one * CanvasScale(widthMetres);
             sign.localPosition = new Vector3(0f, profile.CentreHeightMetres(widthMetres, HudLayout.BannerSize.y / HudLayout.BannerSize.x), depth);
         }
     }
