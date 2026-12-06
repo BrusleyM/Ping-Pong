@@ -18,7 +18,6 @@ namespace PingPong.EditorTools
 
         private const float BoardMetres = 1.8f;
         private const float BoardPixels = 1200f;
-        private const float BannerMetres = 2.4f;
         private const float BannerCopyWidth = 1160f;
         private static readonly Vector2 ContinueSize = new Vector2(280f, 110f);
         private const float BannerCopyMinimumWidth = 560f;
@@ -128,9 +127,9 @@ namespace PingPong.EditorTools
             internal TextMeshProUGUI Reason { get; }
         }
 
-        internal static BannerFace BuildBannerFace(Transform parent, float titleSize, float reasonSize, bool wrapTitle)
+        internal static BannerFace BuildBannerFace(Transform parent, float widthMetres, float titleSize, float reasonSize, bool wrapTitle)
         {
-            var canvas = WorldCanvas(parent, "Canvas", new Vector2(1600f, 300f), BannerMetres / HudLayout.BannerSize.x);
+            var canvas = WorldCanvas(parent, "Canvas", new Vector2(1600f, 300f), NetSignLayout.CanvasScale(widthMetres));
             var visual = Rect(canvas, "Visual", Vector2.zero, HudLayout.BannerSize);
             var fill = Picture(visual, "Fill", HudSprites.BannerFill, Vector2.zero, HudLayout.BannerSize);
             var border = Picture(visual, "Border", HudSprites.BannerOutline, Vector2.zero, HudLayout.BannerSize);
@@ -176,8 +175,8 @@ namespace PingPong.EditorTools
         private static void BuildTutorialPrompt(TutorialPromptView prompt)
         {
             Clear(prompt.transform);
+            var face = BuildBannerFace(prompt.transform, NetSignLayout.PromptWidthMetres, 52f, 40f, true);
             NetSignLayout.PlacePrompt(prompt.transform);
-            var face = BuildBannerFace(prompt.transform, 52f, 40f, true);
             face.Title.text = TutorialText.GrabPaddle;
             face.Reason.text = new StepPosition(1, 10).Label;
             face.Icon.sprite = MenuAssetsBuilder.SpriteAt(HudSprites.BallIcon);
@@ -231,8 +230,8 @@ namespace PingPong.EditorTools
         private static void BuildBanner(MatchBanner banner)
         {
             Clear(banner.transform);
-            NetSignLayout.PlaceBanner(banner.transform);
-            var face = BuildBannerFace(banner.transform, 96f, 48f, false);
+            var face = BuildBannerFace(banner.transform, NetSignLayout.BannerWidthMetres, HudLayout.BannerTitlePixels, NetSignLayout.BannerReasonPixels, false);
+            NetSignLayout.PlaceBanner(banner);
             var visual = face.Visual;
             var fill = face.Fill;
             var border = face.Border;

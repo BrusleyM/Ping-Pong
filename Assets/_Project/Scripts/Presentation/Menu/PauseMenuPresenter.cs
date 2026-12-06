@@ -162,6 +162,7 @@ namespace PingPong.Presentation
         {
             _placer.Place();
             _root.SetActive(true);
+            _modes.SetMenuOpen(true);
             _switcher.Navigator.ResetTo(screen);
             RefreshPassthrough();
             RefreshPauseHeadings();
@@ -172,6 +173,7 @@ namespace PingPong.Presentation
         {
             _confirm.CloseNow();
             _root.SetActive(false);
+            _modes.SetMenuOpen(false);
         }
 
         private void OnMatchStarted()
