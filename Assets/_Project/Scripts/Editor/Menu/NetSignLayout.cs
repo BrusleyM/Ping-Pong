@@ -8,9 +8,7 @@ namespace PingPong.EditorTools
 {
     internal static class NetSignLayout
     {
-        internal const float HeightAboveFloor = 1.25f;
-        internal const float BannerDepth = 1.6f;
-        internal const float PromptDepth = 1.72f;
+        internal const string ProfilePath = "Assets/_Project/Settings/NetSigns/NetSignProfile.asset";
 
         [MenuItem("Ping Pong/Place Net Signs")]
         internal static void PlaceAll()
@@ -20,13 +18,40 @@ namespace PingPong.EditorTools
             Debug.Log("Ping Pong: Net signs placed.");
         }
 
-        internal static void PlaceBanner(Transform banner) => Place(banner, BannerDepth);
-
-        internal static void PlacePrompt(Transform prompt) => Place(prompt, PromptDepth);
-
-        private static void Place(Transform sign, float depth)
+        internal static NetSignProfile Profile()
         {
-            sign.localPosition = new Vector3(0f, HeightAboveFloor, depth);
+            var profile = AssetDatabase.LoadAssetAtPath<NetSignProfile>(ProfilePath);
+            if (profile != null)
+            {
+                return profile;
+            }
+
+            System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(ProfilePath));
+            profile = ScriptableObject.CreateInstance<NetSignProfile>();
+            AssetDatabase.CreateAsset(profile, ProfilePath);
+            return profile;
+        }
+
+        internal static float BannerWidthMetres => Profile().BannerWidthMetres;
+
+        internal static float PromptWidthMetres => Profile().PromptWidthMetres;
+
+        internal static void PlaceBanner(Transform banner)
+        {
+            var profile = Profile();
+            Place(banner, profile.BannerWidthMetres, profile.BannerDepthMetres, profile);
+        }
+
+        internal static void PlacePrompt(Transform prompt)
+        {
+            var profile = Profile();
+            Place(prompt, profile.PromptWidthMetres, profile.PromptDepthMetres, profile);
+        }
+
+        private static void Place(Transform sign, float widthMetres, float depth, NetSignProfile profile)
+        {
+            sign.Find("Canvas").localScale = Vector3.one * (widthMetres / HudLayout.BannerSize.x);
+            sign.localPosition = new Vector3(0f, profile.CentreHeightMetres(widthMetres, HudLayout.BannerSize.y / HudLayout.BannerSize.x), depth);
         }
     }
 }

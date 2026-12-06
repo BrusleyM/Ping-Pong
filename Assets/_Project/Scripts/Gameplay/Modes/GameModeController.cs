@@ -58,6 +58,16 @@ namespace PingPong.Gameplay
         /// <summary>Raised when the player presses the menu button.</summary>
         public event Action MenuRequested;
 
+        public event Action<bool> MenuOpenChanged;
+        public bool IsMenuOpen { get; private set; }
+
+        public void SetMenuOpen(bool open)
+        {
+            if (IsMenuOpen == open) return;
+            IsMenuOpen = open;
+            MenuOpenChanged?.Invoke(open);
+        }
+
         /// <summary>Raised when a game is won, so the menu (with Restart) can come up.</summary>
         public event Action GameEnded;
 
