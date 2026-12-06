@@ -15,7 +15,7 @@ namespace PingPong.Tutorial
         {
             return new TutorialSignals(
                 PaddleHeld(paddle),
-                BallHit(match, localPlayer),
+                ServeLanded(match, localPlayer),
                 ReturnLanded(match, localPlayer),
                 PracticeFinished(match, practicePoints));
         }
@@ -38,29 +38,29 @@ namespace PingPong.Tutorial
                 () => paddle.HeldBy() != Hand.None);
         }
 
-        private static EventCondition BallHit(MatchFeed match, Side localPlayer)
+        private static EventCondition ServeLanded(MatchFeed match, Side localPlayer)
         {
-            return new EventCondition(satisfy =>
-            {
-                Action<Side> onPaddleHit = side =>
-                {
-                    if (side == localPlayer)
-                    {
-                        satisfy();
-                    }
-                };
-                match.SubscribeToPaddleHit(onPaddleHit);
-                return () => match.UnsubscribeFromPaddleHit(onPaddleHit);
-            });
+            return LocalShotBouncing(match, localPlayer, localPlayer, localPlayer.Opponent());
         }
 
         private static EventCondition ReturnLanded(MatchFeed match, Side localPlayer)
         {
+            return LocalShotBouncing(match, localPlayer, localPlayer.Opponent());
+        }
+
+        private static EventCondition LocalShotBouncing(MatchFeed match, Side localPlayer, params Side[] bounces)
+        {
             return new EventCondition(satisfy =>
             {
                 var struck = false;
-                Action<Side> onPaddleHit = side => struck = side == localPlayer;
-                Action<Side, PointReason> onPointWon = (winner, reason) => struck = false;
+                var bouncesSoFar = 0;
+                Action<Side> onPaddleHit = side =>
+                {
+                    struck = side == localPlayer;
+                    bouncesSoFar = 0;
+                };
+                Action abandon = () => struck = false;
+                Action<Side, PointReason> onPointWon = (winner, reason) => abandon();
                 Action<Side> onTableBounce = side =>
                 {
                     if (!struck)
@@ -68,11 +68,14 @@ namespace PingPong.Tutorial
                         return;
                     }
 
-                    if (side == localPlayer)
+                    if (side != bounces[bouncesSoFar])
                     {
-                        struck = false;
+                        abandon();
+                        return;
                     }
-                    else
+
+                    bouncesSoFar++;
+                    if (bouncesSoFar == bounces.Length)
                     {
                         satisfy();
                     }
@@ -80,11 +83,13 @@ namespace PingPong.Tutorial
                 match.SubscribeToPaddleHit(onPaddleHit);
                 match.SubscribeToTableBounce(onTableBounce);
                 match.SubscribeToPointWon(onPointWon);
+                match.SubscribeToLet(abandon);
                 return () =>
                 {
-                    match.UnsubscribeFromPointWon(onPointWon);
                     match.UnsubscribeFromPaddleHit(onPaddleHit);
                     match.UnsubscribeFromTableBounce(onTableBounce);
+                    match.UnsubscribeFromPointWon(onPointWon);
+                    match.UnsubscribeFromLet(abandon);
                 };
             });
         }
