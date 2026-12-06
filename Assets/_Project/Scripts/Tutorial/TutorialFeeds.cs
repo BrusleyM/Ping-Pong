@@ -55,7 +55,8 @@ namespace PingPong.Tutorial
             Action<Action<Side, PointReason>> subscribeToPointWon,
             Action<Action<Side, PointReason>> unsubscribeFromPointWon,
             Action<Action> subscribeToLet,
-            Action<Action> unsubscribeFromLet)
+            Action<Action> unsubscribeFromLet,
+            Func<MatchPhase> phase)
         {
             SubscribeToPaddleHit = subscribeToPaddleHit;
             UnsubscribeFromPaddleHit = unsubscribeFromPaddleHit;
@@ -65,6 +66,7 @@ namespace PingPong.Tutorial
             UnsubscribeFromPointWon = unsubscribeFromPointWon;
             SubscribeToLet = subscribeToLet;
             UnsubscribeFromLet = unsubscribeFromLet;
+            Phase = phase;
         }
 
         public Action<Action<Side>> SubscribeToPaddleHit { get; }
@@ -75,6 +77,7 @@ namespace PingPong.Tutorial
         public Action<Action<Side, PointReason>> UnsubscribeFromPointWon { get; }
         public Action<Action> SubscribeToLet { get; }
         public Action<Action> UnsubscribeFromLet { get; }
+        public Func<MatchPhase> Phase { get; }
 
         public static MatchFeed Of(MatchController match)
         {
@@ -86,7 +89,8 @@ namespace PingPong.Tutorial
                 handler => match.PointWon += handler,
                 handler => match.PointWon -= handler,
                 handler => match.Let += handler,
-                handler => match.Let -= handler);
+                handler => match.Let -= handler,
+                () => match.Phase);
         }
     }
 }

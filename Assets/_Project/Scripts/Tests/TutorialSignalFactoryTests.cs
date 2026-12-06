@@ -33,7 +33,17 @@ namespace PingPong.Tests
                 handler => PointWon += handler,
                 handler => PointWon -= handler,
                 handler => Let += handler,
-                handler => Let -= handler);
+                handler => Let -= handler,
+                () => Phase);
+
+            public MatchPhase Phase = MatchPhase.Rally;
+
+            public void Serve(Side side)
+            {
+                Phase = MatchPhase.WaitingForServe;
+                Hit(side);
+                Phase = MatchPhase.Rally;
+            }
         }
 
         private sealed class FakePaddle
@@ -79,6 +89,7 @@ namespace PingPong.Tests
             _continue = new FakeContinue();
             _match = new FakeMatch();
             _signals = TutorialSignalFactory.Create(_paddle.Feed, _match.Feed, _continue.Feed, LocalSide, PracticePoints);
+            _signals.Observe();
         }
 
         private static int CountSatisfied(Framework.Sequencing.IStepCondition condition, Action raise)
@@ -139,7 +150,7 @@ namespace PingPong.Tests
         {
             Assert.AreEqual(1, CountSatisfied(_signals.ServeLanded, () =>
             {
-                _match.Hit(LocalSide);
+                _match.Serve(LocalSide);
                 _match.Bounce(LocalSide);
                 _match.Bounce(Side.Far);
             }));
@@ -150,7 +161,7 @@ namespace PingPong.Tests
         {
             Assert.AreEqual(0, CountSatisfied(_signals.ServeLanded, () =>
             {
-                _match.Hit(LocalSide);
+                _match.Serve(LocalSide);
                 _match.Bounce(Side.Far);
                 _match.Bounce(LocalSide);
                 _match.Bounce(Side.Far);
@@ -162,7 +173,7 @@ namespace PingPong.Tests
         {
             Assert.AreEqual(0, CountSatisfied(_signals.ServeLanded, () =>
             {
-                _match.Hit(LocalSide);
+                _match.Serve(LocalSide);
                 _match.Bounce(LocalSide);
                 _match.Bounce(LocalSide);
                 _match.Bounce(Side.Far);
@@ -174,7 +185,7 @@ namespace PingPong.Tests
         {
             Assert.AreEqual(0, CountSatisfied(_signals.ServeLanded, () =>
             {
-                _match.Hit(LocalSide);
+                _match.Serve(LocalSide);
                 _match.Bounce(LocalSide);
                 _match.CallLet();
                 _match.Bounce(Side.Far);
@@ -186,7 +197,7 @@ namespace PingPong.Tests
         {
             Assert.AreEqual(0, CountSatisfied(_signals.ServeLanded, () =>
             {
-                _match.Hit(Side.Far);
+                _match.Serve(Side.Far);
                 _match.Bounce(Side.Far);
                 _match.Bounce(LocalSide);
             }));
@@ -197,7 +208,7 @@ namespace PingPong.Tests
         {
             Assert.AreEqual(0, CountSatisfied(_signals.ServeLanded, () =>
             {
-                _match.Hit(LocalSide);
+                _match.Serve(LocalSide);
                 _match.Bounce(LocalSide);
                 _match.WinPoint(Side.Far);
                 _match.Bounce(Side.Far);
@@ -205,20 +216,96 @@ namespace PingPong.Tests
         }
 
         [Test]
-        public void Disarming_the_serve_landed_signal_stops_listening_for_hits_bounces_and_points()
+        public void Observing_the_shots_listens_for_hits_bounces_points_and_lets_and_stopping_releases_them()
         {
-            _signals.ServeLanded.Arm();
-            Assert.AreEqual(1, _match.PaddleHitListenerCount);
-            Assert.AreEqual(1, _match.TableBounceListenerCount);
-            Assert.AreEqual(1, _match.PointWonListenerCount);
-            Assert.AreEqual(1, _match.LetListenerCount);
+            _signals.StopObserving();
+            _signals.Observe();
+            Assert.AreEqual(2, _match.PaddleHitListenerCount);
+            Assert.AreEqual(2, _match.TableBounceListenerCount);
+            Assert.AreEqual(2, _match.PointWonListenerCount);
+            Assert.AreEqual(2, _match.LetListenerCount);
 
-            _signals.ServeLanded.Disarm();
+            _signals.StopObserving();
 
             Assert.AreEqual(0, _match.PaddleHitListenerCount);
             Assert.AreEqual(0, _match.TableBounceListenerCount);
             Assert.AreEqual(0, _match.PointWonListenerCount);
             Assert.AreEqual(0, _match.LetListenerCount);
+        }
+
+        [Test]
+        public void A_serve_landed_before_the_serve_signal_is_armed_satisfies_it_the_moment_it_is_armed()
+        {
+            _match.Serve(LocalSide);
+            _match.Bounce(LocalSide);
+            _match.Bounce(Side.Far);
+
+            Assert.AreEqual(1, CountSatisfied(_signals.ServeLanded, () => { }));
+        }
+
+        [Test]
+        public void A_return_landed_before_the_return_signal_is_armed_satisfies_it_the_moment_it_is_armed()
+        {
+            _match.Hit(LocalSide);
+            _match.Bounce(Side.Far);
+
+            Assert.AreEqual(1, CountSatisfied(_signals.ReturnLanded, () => { }));
+        }
+
+        [Test]
+        public void A_serve_landed_before_does_not_satisfy_the_return_signal()
+        {
+            _match.Serve(LocalSide);
+            _match.Bounce(LocalSide);
+            _match.Bounce(Side.Far);
+
+            Assert.AreEqual(0, CountSatisfied(_signals.ReturnLanded, () => { }));
+        }
+
+        [Test]
+        public void A_return_landed_before_does_not_satisfy_the_serve_signal()
+        {
+            _match.Hit(LocalSide);
+            _match.Bounce(Side.Far);
+
+            Assert.AreEqual(0, CountSatisfied(_signals.ServeLanded, () => { }));
+        }
+
+        [Test]
+        public void The_local_players_own_serve_never_counts_as_a_return_and_is_never_flagged_as_a_wrong_return()
+        {
+            var misses = CollectMisses((IShotMisses)_signals.ReturnLanded, _signals.ReturnLanded, () =>
+            {
+                _match.Serve(LocalSide);
+                _match.Bounce(LocalSide);
+                _match.Bounce(Side.Far);
+            });
+
+            CollectionAssert.IsEmpty(misses);
+            Assert.AreEqual(0, CountSatisfied(_signals.ReturnLanded, () => { }));
+        }
+
+        [Test]
+        public void A_return_never_counts_as_a_serve_and_is_never_flagged_as_a_wrong_serve()
+        {
+            var misses = CollectMisses((IShotMisses)_signals.ServeLanded, _signals.ServeLanded, () =>
+            {
+                _match.Hit(LocalSide);
+                _match.Bounce(LocalSide);
+            });
+
+            CollectionAssert.IsEmpty(misses);
+        }
+
+        [Test]
+        public void A_wrong_shot_made_before_the_signal_is_armed_flags_nothing()
+        {
+            _match.Hit(LocalSide);
+            _match.Bounce(LocalSide);
+
+            var misses = CollectMisses((IShotMisses)_signals.ReturnLanded, _signals.ReturnLanded, () => { });
+
+            CollectionAssert.IsEmpty(misses);
         }
 
         [Test]
@@ -271,21 +358,6 @@ namespace PingPong.Tests
         }
 
         [Test]
-        public void Disarming_the_return_landed_signal_stops_listening_for_hits_and_bounces()
-        {
-            _signals.ReturnLanded.Arm();
-            Assert.AreEqual(1, _match.PaddleHitListenerCount);
-            Assert.AreEqual(1, _match.TableBounceListenerCount);
-            Assert.AreEqual(1, _match.PointWonListenerCount);
-
-            _signals.ReturnLanded.Disarm();
-
-            Assert.AreEqual(0, _match.PaddleHitListenerCount);
-            Assert.AreEqual(0, _match.TableBounceListenerCount);
-            Assert.AreEqual(0, _match.PointWonListenerCount);
-        }
-
-        [Test]
         public void The_local_player_reaching_the_practice_points_satisfies_the_practice_finished_signal()
         {
             var satisfied = 0;
@@ -320,6 +392,7 @@ namespace PingPong.Tests
         [Test]
         public void Disarming_the_practice_finished_signal_stops_listening_for_points()
         {
+            _signals.StopObserving();
             _signals.PracticeFinished.Arm();
             Assert.AreEqual(1, _match.PointWonListenerCount);
 
@@ -349,7 +422,7 @@ namespace PingPong.Tests
         {
             var misses = CollectMisses((IShotMisses)_signals.ServeLanded, _signals.ServeLanded, () =>
             {
-                _match.Hit(LocalSide);
+                _match.Serve(LocalSide);
                 _match.Bounce(Side.Far);
             });
 
@@ -410,7 +483,7 @@ namespace PingPong.Tests
         {
             var misses = CollectMisses((IShotMisses)_signals.ServeLanded, _signals.ServeLanded, () =>
             {
-                _match.Hit(LocalSide);
+                _match.Serve(LocalSide);
                 _match.WinPoint(Side.Far, PointReason.ServeMissedOwnSide);
                 _match.Bounce(Side.Far);
             });

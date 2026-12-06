@@ -8,14 +8,16 @@ namespace PingPong.Tutorial
     {
         private readonly MatchFeed _match;
         private readonly Side _localPlayer;
+        private readonly MatchPhase _strikePhase;
         private readonly Side[] _bounces;
         private bool _struck;
         private int _bouncesSoFar;
 
-        public LocalShotCondition(MatchFeed match, Side localPlayer, params Side[] bounces)
+        public LocalShotCondition(MatchFeed match, Side localPlayer, MatchPhase strikePhase, params Side[] bounces)
         {
             _match = match;
             _localPlayer = localPlayer;
+            _strikePhase = strikePhase;
             _bounces = bounces;
         }
 
@@ -43,7 +45,7 @@ namespace PingPong.Tutorial
 
         private void OnPaddleHit(Side side)
         {
-            _struck = side == _localPlayer;
+            _struck = side == _localPlayer && _match.Phase() == _strikePhase;
             _bouncesSoFar = 0;
         }
 

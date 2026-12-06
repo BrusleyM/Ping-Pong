@@ -19,6 +19,7 @@ namespace PingPong.Tutorial
 
         private SequentialTask _task;
         private SequenceRunner _tutorial;
+        private TutorialSignals _signals;
 
         private void OnValidate()
         {
@@ -34,8 +35,8 @@ namespace PingPong.Tutorial
         private void Awake()
         {
             _task = GetComponent<SequentialTask>();
-            var signals = TutorialSignalFactory.Create(_paddle, _match, ContinueFeed.Of(_prompt), _modes.LocalPlayer, _profile.PracticePoints);
-            _tutorial = TutorialPlan.Build(signals, _prompt, _profile.Timing, _profile.PracticePoints);
+            _signals = TutorialSignalFactory.Create(_paddle, _match, ContinueFeed.Of(_prompt), _modes.LocalPlayer, _profile.PracticePoints);
+            _tutorial = TutorialPlan.Build(_signals, _prompt, _profile.Timing, _profile.PracticePoints);
         }
 
         private void OnEnable()
@@ -52,12 +53,14 @@ namespace PingPong.Tutorial
             _match.PointWon -= ExplainPoint;
             _match.Changed -= UpdatePromptSuppression;
             _banner.ShowingChanged -= UpdatePromptSuppression;
+            _signals.StopObserving();
         }
 
         private void Start()
         {
             if (AppServices.PendingTutorial)
             {
+                _signals.Observe();
                 _task.Play(_tutorial);
                 UpdatePromptSuppression();
             }
