@@ -46,6 +46,7 @@ namespace PingPong.Presentation
         {
             _switcher.Begin(StartingNavigator());
             RefreshChip();
+            StartTutorialIfNeverOffered();
         }
 
         private static MenuNavigator StartingNavigator()
@@ -60,6 +61,14 @@ namespace PingPong.Presentation
             return entry.HasValue ? MenuNavigator.Entering(entry.Value) : new MenuNavigator(MenuScreen.Main);
         }
 
+        private void StartTutorialIfNeverOffered()
+        {
+            if (FirstRunTutorial.IsDue(AppServices.Profile.HasProfile, AppServices.Settings.Current))
+            {
+                PlayTutorial();
+            }
+        }
+
         private void PlayTutorial()
         {
             var loader = _loader.Value;
@@ -70,10 +79,16 @@ namespace PingPong.Presentation
 
             AppServices.PendingTutorial = true;
             loader.Load(SceneNames.Game);
+            FirstRunTutorial.MarkOffered(AppServices.Settings);
         }
 
         private void PlayOnline()
         {
+            if (_loader.Value.IsLoading)
+            {
+                return;
+            }
+
             AppServices.PlayAt(PlayVenue.Online);
             _switcher.Navigator.Go(MenuScreen.Lobby);
         }
@@ -95,6 +110,8 @@ namespace PingPong.Presentation
             {
                 _switcher.Navigator.ResetTo(MenuScreen.Main);
             }
+
+            StartTutorialIfNeverOffered();
         }
 
         private void AskToQuit()

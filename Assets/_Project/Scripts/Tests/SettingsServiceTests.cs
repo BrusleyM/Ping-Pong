@@ -23,6 +23,22 @@ namespace PingPong.Tests
         }
 
         [Test]
+        public void The_tutorial_has_not_been_offered_before_anything_was_saved()
+        {
+            Assert.IsFalse(_service.Current.TutorialOffered);
+        }
+
+        [Test]
+        public void Having_been_offered_the_tutorial_is_saved_and_survives_later_changes()
+        {
+            _service.Update(settings => settings.TutorialOffered = true);
+            _service.Update(settings => settings.EffectsVolume = 0.5f);
+
+            Assert.IsTrue(_service.Current.TutorialOffered);
+            Assert.IsTrue(new SettingsService(_store).Current.TutorialOffered);
+        }
+
+        [Test]
         public void A_change_is_saved_and_announced_and_seen_by_the_next_launch()
         {
             GameSettings announced = null;
