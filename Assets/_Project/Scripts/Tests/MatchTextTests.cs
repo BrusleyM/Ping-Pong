@@ -60,6 +60,12 @@ namespace PingPong.Tests
         }
 
         [Test]
+        public void TheOpponentIsNamedWithItsLevelAndStyleInSoloPlay()
+        {
+            Assert.That(MatchText.Game(Side.Far, Side.Near, MatchText.OpponentName(GameMode.Solo, "Hard · Defender")), Is.EqualTo("AI (Hard · Defender) wins!"));
+        }
+
+        [Test]
         public void OpponentName_IsTheAIWithItsLevelInSoloPlay()
         {
             Assert.That(MatchText.OpponentName(GameMode.Solo, "Hard"), Is.EqualTo("AI (Hard)"));

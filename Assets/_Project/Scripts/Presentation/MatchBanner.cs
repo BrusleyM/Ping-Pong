@@ -38,7 +38,7 @@ namespace PingPong.Presentation
 
         GameMode Mode => _modes != null ? _modes.Mode : GameMode.Online;
 
-        string OpponentName => MatchText.OpponentName(Mode, HudNames.OpponentLevel(_theme, _modes), Friend);
+        string OpponentName => MatchText.OpponentName(Mode, HudNames.OpponentLabel(_theme, _modes), Friend);
 
         string Friend => _modes != null ? _modes.OpponentNickname : null;
 
