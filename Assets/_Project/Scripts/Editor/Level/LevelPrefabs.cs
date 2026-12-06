@@ -40,8 +40,8 @@ namespace PingPong.EditorTools
 
         public static void Layer(Scene scene, LevelPart level)
         {
-            var references = SceneReference.AllIn(scene);
             Arrange(scene, level, null);
+            var references = SceneReference.AllIn(scene);
             Save(scene, level, null, references);
             AssetDatabase.SaveAssets();
         }
@@ -113,7 +113,7 @@ namespace PingPong.EditorTools
             PrefabUtility.SaveAsPrefabAssetAndConnect(target.gameObject, part.PrefabPath, InteractionMode.AutomatedAction);
             foreach (var reference in references)
             {
-                reference.Restore();
+                reference.Restore(scene);
             }
         }
 
@@ -134,6 +134,8 @@ namespace PingPong.EditorTools
             private Component _owner;
             private string _property;
             private UnityEngine.Object _target;
+            private SceneAddress _ownerAddress;
+            private SceneAddress _targetAddress;
 
             public static List<SceneReference> AllIn(Scene scene)
             {
@@ -159,7 +161,7 @@ namespace PingPong.EditorTools
                         var target = property.objectReferenceValue;
                         if (target != null && !EditorUtility.IsPersistent(target))
                         {
-                            references.Add(new SceneReference { _owner = owner, _property = property.propertyPath, _target = target });
+                            references.Add(new SceneReference { _owner = owner, _property = property.propertyPath, _target = target, _ownerAddress = SceneAddress.Of(owner), _targetAddress = SceneAddress.Of(target) });
                         }
                     }
                 }
@@ -167,8 +169,20 @@ namespace PingPong.EditorTools
                 return references;
             }
 
-            public void Restore()
+            public void Restore(Scene scene)
             {
+                if (_targetAddress == null && _target == null)
+                {
+                    return;
+                }
+
+                _owner = _owner != null ? _owner : _ownerAddress.FindIn(scene) as Component;
+                _target = _target != null ? _target : _targetAddress?.FindIn(scene);
+                if (_owner == null || _target == null)
+                {
+                    throw new InvalidOperationException($"Saving the level lost {_ownerAddress}.{_property}, which pointed at {_targetAddress}");
+                }
+
                 var serialized = new SerializedObject(_owner);
                 var property = serialized.FindProperty(_property);
                 if (property.objectReferenceValue == _target)
