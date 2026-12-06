@@ -4,6 +4,7 @@ namespace PingPong.Tutorial
     {
         void ShowPrompt(string text, StepPosition position);
         void ShowContinue();
+        void ShowBackToMenu();
         void HidePrompt();
         void ShowZones(TableZones zones);
         void HideZones();

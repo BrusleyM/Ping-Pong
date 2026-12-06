@@ -26,9 +26,9 @@ namespace PingPong.Tutorial
         }
     }
 
-    public sealed class ContinueFeed
+    public sealed class ButtonFeed
     {
-        public ContinueFeed(Action<Action> subscribe, Action<Action> unsubscribe)
+        public ButtonFeed(Action<Action> subscribe, Action<Action> unsubscribe)
         {
             Subscribe = subscribe;
             Unsubscribe = unsubscribe;
@@ -37,11 +37,18 @@ namespace PingPong.Tutorial
         public Action<Action> Subscribe { get; }
         public Action<Action> Unsubscribe { get; }
 
-        public static ContinueFeed Of(TutorialPromptView prompt)
+        public static ButtonFeed ForContinue(TutorialPromptView prompt)
         {
-            return new ContinueFeed(
+            return new ButtonFeed(
                 handler => prompt.ContinuePressed += handler,
                 handler => prompt.ContinuePressed -= handler);
+        }
+
+        public static ButtonFeed ForBackToMenu(TutorialPromptView prompt)
+        {
+            return new ButtonFeed(
+                handler => prompt.BackToMenuPressed += handler,
+                handler => prompt.BackToMenuPressed -= handler);
         }
     }
 

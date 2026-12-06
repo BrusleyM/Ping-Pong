@@ -8,9 +8,10 @@ namespace PingPong.Tutorial
         private readonly Action _observe;
         private readonly Action _stopObserving;
 
-        public TutorialSignals(IStepCondition continued, IStepCondition paddleHeld, IStepCondition serveLanded, IStepCondition returnLanded, IStepCondition practiceFinished, Action observe = null, Action stopObserving = null)
+        public TutorialSignals(IStepCondition continued, IStepCondition backToMenu, IStepCondition paddleHeld, IStepCondition serveLanded, IStepCondition returnLanded, IStepCondition practiceFinished, Action observe = null, Action stopObserving = null)
         {
             Continued = continued;
+            BackToMenu = backToMenu;
             PaddleHeld = paddleHeld;
             ServeLanded = serveLanded;
             ReturnLanded = returnLanded;
@@ -20,6 +21,7 @@ namespace PingPong.Tutorial
         }
 
         public IStepCondition Continued { get; }
+        public IStepCondition BackToMenu { get; }
         public IStepCondition PaddleHeld { get; }
         public IStepCondition ServeLanded { get; }
         public IStepCondition ReturnLanded { get; }

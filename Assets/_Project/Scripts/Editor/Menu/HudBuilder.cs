@@ -20,6 +20,7 @@ namespace PingPong.EditorTools
         private const float BoardPixels = 1200f;
         private const float BannerCopyWidth = 1160f;
         private static readonly Vector2 ContinueSize = new Vector2(280f, 110f);
+        private static readonly Vector2 BackToMenuSize = new Vector2(440f, 110f);
         private const float BannerCopyMinimumWidth = 560f;
         private const float WrongZoneAlpha = 0.45f;
         private const string RightZoneMaterialPath = "Assets/_Project/Materials/ReturnZone.mat";
@@ -182,13 +183,8 @@ namespace PingPong.EditorTools
             face.Icon.sprite = MenuAssetsBuilder.SpriteAt(HudSprites.BallIcon);
             BannerLooks.Neutral(Theme).Apply(face.Fill, face.Border, face.Title, face.Reason);
             var group = face.Visual.Find("Group");
-            var continueButton = Button(group, "Continue", "Continue", "ui_button_primary", Vector2.zero, new Vector2(ContinueSize.x, ContinueSize.y), 44f, Color.white);
-            FitOnOneLine(continueButton.transform.Find("Label").GetComponent<TMP_Text>());
-            var continueButtonSize = GetOrAdd<LayoutElement>(continueButton.gameObject);
-            continueButtonSize.minWidth = ContinueSize.x;
-            continueButtonSize.preferredWidth = ContinueSize.x;
-            continueButtonSize.preferredHeight = ContinueSize.y;
-            continueButton.gameObject.SetActive(false);
+            var continueButton = FaceButton(group, "Continue", "Continue", ContinueSize);
+            var backToMenuButton = FaceButton(group, "BackToMenu", "Back to menu", BackToMenuSize);
             var canvas = face.Visual.parent.GetComponent<Canvas>();
             GetOrAdd<GraphicRaycaster>(canvas.gameObject);
             ModeMenuBuilder.AddCanvasInteraction(canvas);
@@ -202,11 +198,24 @@ namespace PingPong.EditorTools
                 canvas.transform.Find(surface).gameObject.SetActive(false);
             }
             Set(prompt, "_continueButton", continueButton);
+            Set(prompt, "_backToMenuButton", backToMenuButton);
             Set(prompt, "_wrongZoneMaterial", WrongZoneMaterial());
             Set(prompt, "_visual", face.Visual);
             Set(prompt, "_text", face.Title);
             Set(prompt, "_stepLabel", face.Reason);
             face.Visual.gameObject.SetActive(false);
+        }
+
+        private static PopButton FaceButton(Transform group, string name, string label, Vector2 size)
+        {
+            var button = Button(group, name, label, "ui_button_primary", Vector2.zero, size, 44f, Color.white);
+            FitOnOneLine(button.transform.Find("Label").GetComponent<TMP_Text>());
+            var layout = GetOrAdd<LayoutElement>(button.gameObject);
+            layout.minWidth = size.x;
+            layout.preferredWidth = size.x;
+            layout.preferredHeight = size.y;
+            button.gameObject.SetActive(false);
+            return button;
         }
 
         private static Material WrongZoneMaterial()

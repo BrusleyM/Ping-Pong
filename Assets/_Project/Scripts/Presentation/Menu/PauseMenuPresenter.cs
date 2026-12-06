@@ -41,6 +41,8 @@ namespace PingPong.Presentation
 
         public bool IsOpen => _root.activeSelf;
 
+        private bool AnotherMenuOwnsTheScreen => _modes.IsMenuOpen && !IsOpen;
+
         private void OnValidate()
         {
             Validation.Require(_placer, "the eye height placer", this);
@@ -90,6 +92,11 @@ namespace PingPong.Presentation
 
         public void Toggle()
         {
+            if (AnotherMenuOwnsTheScreen)
+            {
+                return;
+            }
+
             if (_waitingForNewGame || (_resultIsIn && !IsOpen))
             {
                 CancelGameOverOpen();
@@ -115,6 +122,11 @@ namespace PingPong.Presentation
 
         private void OnPauseChanged(bool paused)
         {
+            if (AnotherMenuOwnsTheScreen)
+            {
+                return;
+            }
+
             if (_resultIsIn || _waitingForNewGame)
             {
                 return;
@@ -160,6 +172,11 @@ namespace PingPong.Presentation
 
         public void Open(MenuScreen screen)
         {
+            if (AnotherMenuOwnsTheScreen)
+            {
+                return;
+            }
+
             _placer.Place();
             _root.SetActive(true);
             _modes.SetMenuOpen(true);

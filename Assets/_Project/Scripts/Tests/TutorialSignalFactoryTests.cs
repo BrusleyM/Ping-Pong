@@ -71,7 +71,7 @@ namespace PingPong.Tests
 
             public void Press() => Pressed?.Invoke();
 
-            public ContinueFeed Feed => new ContinueFeed(handler => Pressed += handler, handler => Pressed -= handler);
+            public ButtonFeed Feed => new ButtonFeed(handler => Pressed += handler, handler => Pressed -= handler);
         }
 
         private const Side LocalSide = Side.Near;
@@ -79,6 +79,7 @@ namespace PingPong.Tests
 
         private FakePaddle _paddle;
         private FakeContinue _continue;
+        private FakeContinue _backToMenu;
         private FakeMatch _match;
         private TutorialSignals _signals;
 
@@ -87,8 +88,9 @@ namespace PingPong.Tests
         {
             _paddle = new FakePaddle();
             _continue = new FakeContinue();
+            _backToMenu = new FakeContinue();
             _match = new FakeMatch();
-            _signals = TutorialSignalFactory.Create(_paddle.Feed, _match.Feed, _continue.Feed, LocalSide, PracticePoints);
+            _signals = TutorialSignalFactory.Create(_paddle.Feed, _match.Feed, _continue.Feed, _backToMenu.Feed, LocalSide, PracticePoints);
             _signals.Observe();
         }
 
@@ -428,6 +430,13 @@ namespace PingPong.Tests
         public void Pressing_continue_satisfies_the_continued_signal()
         {
             Assert.AreEqual(1, CountSatisfied(_signals.Continued, () => _continue.Press()));
+        }
+
+        [Test]
+        public void Pressing_back_to_menu_satisfies_only_the_back_to_menu_signal()
+        {
+            Assert.AreEqual(1, CountSatisfied(_signals.BackToMenu, () => _backToMenu.Press()));
+            Assert.AreEqual(0, CountSatisfied(_signals.Continued, () => _backToMenu.Press()));
         }
 
         [Test]
