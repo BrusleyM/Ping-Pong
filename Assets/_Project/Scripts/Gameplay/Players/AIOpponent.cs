@@ -69,10 +69,16 @@ namespace PingPong.Gameplay
 
         void OnPointWon(Side winner, PointReason reason)
         {
-            _streak = AIMomentum.StreakAfter(_streak, winner == _player);
+            bool aiWon = winner == _player;
+            _streak = AIMomentum.StreakAfter(_streak, aiWon);
+            _skillOffset = _profile.Adaptation.OffsetAfter(_skillOffset, aiWon);
         }
 
-        public void BeginMatch() => _streak = 0;
+        public void BeginMatch()
+        {
+            _streak = 0;
+            _skillOffset = 0f;
+        }
 
         void OnGameWon(Side winner) => _streak = 0;
 
@@ -86,6 +92,7 @@ namespace PingPong.Gameplay
         int _level = -1;
         int _styleIndex;
         int _streak;
+        float _skillOffset;
         int _delayedForHit = -1;
         float _reactionDelay;
         Vector3 _target;
@@ -100,7 +107,7 @@ namespace PingPong.Gameplay
 
         Transform Paddle => _model.transform;
         AIStyle Style => _profile.Style(_styleIndex);
-        AIDifficulty Difficulty => _profile.Momentum.Apply(Style.Shape(_profile.Level(Level)), _streak);
+        AIDifficulty Difficulty => _profile.Adaptation.Apply(_profile.Momentum.Apply(Style.Shape(_profile.Level(Level)), _streak), _skillOffset);
         AIBehaviour Behaviour => _profile.Behaviour;
         TableFrame Table => _match.Table.Frame;
         BallFlightModel Model => _match.Ball.Model;
