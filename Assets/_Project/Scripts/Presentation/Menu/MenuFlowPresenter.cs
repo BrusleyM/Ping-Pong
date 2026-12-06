@@ -20,14 +20,20 @@ namespace PingPong.Presentation
         [SerializeField] private Image _chipDot;
         [SerializeField] private ConfirmDialog _confirm;
         [SerializeField] private ToastPresenter _toast;
+        [SerializeField] private Seam<ISceneLoader> _loader;
+
+        private void OnValidate()
+        {
+            Validation.Seam(_loader, nameof(_loader), this);
+        }
 
         private void Awake()
         {
-            _tutorial.Locked = true;
+            AppServices.PendingTutorial = false;
+            _tutorial.Activated += PlayTutorial;
             _online.Locked = AppServices.NetworkAt(PlayVenue.Online) == null;
             _online.Activated += PlayOnline;
             _friend.Locked = AppServices.NetworkAt(PlayVenue.Local) == null;
-            _tutorial.Refused += () => _toast.Show(MenuText.TutorialComingSoon);
             _online.Refused += () => _toast.Show(MenuText.OnlineComingSoon);
             _friend.Refused += () => _toast.Show(MenuText.FriendNeedsTheNetwork);
             _editProfile.Activated += OpenProfileEditor;
@@ -52,6 +58,18 @@ namespace PingPong.Presentation
             var entry = AppServices.MenuEntry;
             AppServices.MenuEntry = null;
             return entry.HasValue ? MenuNavigator.Entering(entry.Value) : new MenuNavigator(MenuScreen.Main);
+        }
+
+        private void PlayTutorial()
+        {
+            var loader = _loader.Value;
+            if (loader.IsLoading)
+            {
+                return;
+            }
+
+            AppServices.PendingTutorial = true;
+            loader.Load(SceneNames.Game);
         }
 
         private void PlayOnline()

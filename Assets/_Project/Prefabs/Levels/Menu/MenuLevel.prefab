@@ -319,7 +319,7 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 4463337646502735008, guid: cf7bcb5ab95fb429aabac2908d98ba23, type: 3}
+    - target: {fileID: 3102701185865775634, guid: cf7bcb5ab95fb429aabac2908d98ba23, type: 3}
       propertyPath: _loader._component
       value: 
       objectReference: {fileID: 8605518085290446693}
@@ -327,6 +327,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: UI
       objectReference: {fileID: 0}
+    - target: {fileID: 5780445345126750796, guid: cf7bcb5ab95fb429aabac2908d98ba23, type: 3}
+      propertyPath: _loader._component
+      value: 
+      objectReference: {fileID: 8605518085290446693}
     - target: {fileID: 8681584793420251640, guid: cf7bcb5ab95fb429aabac2908d98ba23, type: 3}
       propertyPath: _loader._component
       value: 

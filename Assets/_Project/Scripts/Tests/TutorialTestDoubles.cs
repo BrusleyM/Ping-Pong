@@ -40,24 +40,21 @@ namespace PingPong.Tests
         public TutorialScenario()
         {
             PaddleHeld = new TestSignal();
-            MenuOpened = new TestSignal();
-            MatchRunning = new TestSignal();
             BallHit = new TestSignal();
-            PointWon = new TestSignal();
+            PracticeFinished = new TestSignal();
             Cues = new RecordingCues();
-            Signals = new TutorialSignals(PaddleHeld.Condition, MenuOpened.Condition, MatchRunning.Condition, BallHit.Condition, PointWon.Condition);
-            Timing = new TutorialTiming(1f, 2f, 3f);
+            Signals = new TutorialSignals(PaddleHeld.Condition, BallHit.Condition, PracticeFinished.Condition);
+            Timing = new TutorialTiming(1f, 2f, 4f, 3f);
         }
 
         public TestSignal PaddleHeld { get; }
-        public TestSignal MenuOpened { get; }
-        public TestSignal MatchRunning { get; }
         public TestSignal BallHit { get; }
-        public TestSignal PointWon { get; }
+        public TestSignal PracticeFinished { get; }
         public RecordingCues Cues { get; }
         public TutorialSignals Signals { get; }
         public TutorialTiming Timing { get; }
+        public int PracticePoints => 3;
 
-        public Framework.Sequencing.SequenceRunner BuildRunner() => TutorialPlan.Build(Signals, Cues, Timing);
+        public Framework.Sequencing.SequenceRunner BuildRunner() => TutorialPlan.Build(Signals, Cues, Timing, PracticePoints);
     }
 }

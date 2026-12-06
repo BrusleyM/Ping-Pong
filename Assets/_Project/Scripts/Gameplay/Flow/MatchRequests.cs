@@ -2,6 +2,8 @@ namespace PingPong.Gameplay
 {
     public static class MatchRequests
     {
+        public const int TutorialAiLevel = 0;
+
         public static MatchRequest Resolve(MatchRequest? pending, int defaultLevel, PlayerProfile profile)
         {
             if (pending.HasValue)

@@ -15,6 +15,12 @@ namespace PingPong.Gameplay
                 if (_modes.ContinueOnline(role)) return;
             }
 
+            if (AppServices.PendingTutorial)
+            {
+                _modes.StartSolo(MatchRequests.TutorialAiLevel);
+                return;
+            }
+
             var defaultLevel = _modes.AI != null ? _modes.AI.Level : 0;
             var request = MatchRequests.Resolve(AppServices.PendingMatch, defaultLevel, AppServices.Profile.Current);
             AppServices.PendingMatch = null;

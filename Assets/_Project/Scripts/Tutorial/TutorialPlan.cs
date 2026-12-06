@@ -7,21 +7,24 @@ namespace PingPong.Tutorial
         public const string Name = "Tutorial";
         public const string IntroStage = "Intro";
         public const string ControllersStage = "Controllers";
+        public const string RulesStage = "Rules";
         public const string PlayStage = "Play";
 
-        public static SequenceRunner Build(TutorialSignals signals, ITutorialCues cues, TutorialTiming timing)
+        public static SequenceRunner Build(TutorialSignals signals, ITutorialCues cues, TutorialTiming timing, int practicePoints)
         {
             return Sequence.Named(Name)
                 .Stage(IntroStage, intro => intro
                     .Then(PromptStep.ForSeconds(TutorialText.Welcome, cues, timing.WelcomeSeconds))
                     .Then(PromptStep.ForSeconds(TutorialText.Overview, cues, timing.OverviewSeconds)))
                 .Stage(ControllersStage, controllers => controllers
-                    .Then(PromptStep.UntilSatisfied(TutorialText.GrabPaddle, cues, signals.PaddleHeld))
-                    .Then(PromptStep.UntilSatisfied(TutorialText.OpenMenu, cues, signals.MenuOpened)))
+                    .Then(PromptStep.UntilSatisfied(TutorialText.GrabPaddle, cues, signals.PaddleHeld)))
+                .Stage(RulesStage, rules => rules
+                    .Then(PromptStep.ForSeconds(TutorialText.ServeRule, cues, timing.RuleSeconds))
+                    .Then(PromptStep.ForSeconds(TutorialText.ReturnRule, cues, timing.RuleSeconds))
+                    .Then(PromptStep.ForSeconds(TutorialText.ScoringRule, cues, timing.RuleSeconds)))
                 .Stage(PlayStage, play => play
-                    .Then(PromptStep.UntilSatisfied(TutorialText.StartGame, cues, signals.MatchRunning))
                     .Then(PromptStep.UntilSatisfied(TutorialText.HitBall, cues, signals.BallHit))
-                    .Then(PromptStep.UntilSatisfied(TutorialText.WinPoint, cues, signals.PointWon))
+                    .Then(PromptStep.UntilSatisfied(TutorialText.Practice(practicePoints), cues, signals.PracticeFinished))
                     .Then(PromptStep.ForSeconds(TutorialText.Finished, cues, timing.FinishedSeconds)))
                 .Build();
         }

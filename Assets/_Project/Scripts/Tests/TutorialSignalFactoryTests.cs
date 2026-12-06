@@ -8,46 +8,18 @@ namespace PingPong.Tests
 {
     public class TutorialSignalFactoryTests
     {
-        private sealed class FakePlayerCommands : IPlayerCommands
-        {
-            public event Action<Hand> GrabPerformed;
-            public event Action MenuPerformed;
-            public event Action<Hand> ConfirmPerformed { add { } remove { } }
-
-            public int MenuListenerCount => MenuPerformed?.GetInvocationList().Length ?? 0;
-
-
-            public void PressMenu() => MenuPerformed?.Invoke();
-        }
-
-        private sealed class FakeMenuGesture : IMenuGesture
-        {
-            public event Action Performed;
-
-            public int ListenerCount => Performed?.GetInvocationList().Length ?? 0;
-
-            public void Perform() => Performed?.Invoke();
-        }
-
         private sealed class FakeMatch
         {
-            public bool IsRunning;
-            public event Action Started;
             public event Action<Side> PaddleHit;
             public event Action<Side, PointReason> PointWon;
 
-            public int StartedListenerCount => Started?.GetInvocationList().Length ?? 0;
             public int PaddleHitListenerCount => PaddleHit?.GetInvocationList().Length ?? 0;
             public int PointWonListenerCount => PointWon?.GetInvocationList().Length ?? 0;
 
-            public void Start() => Started?.Invoke();
             public void Hit(Side side) => PaddleHit?.Invoke(side);
             public void WinPoint(Side side) => PointWon?.Invoke(side, default);
 
             public MatchFeed Feed => new MatchFeed(
-                () => IsRunning,
-                handler => Started += handler,
-                handler => Started -= handler,
                 handler => PaddleHit += handler,
                 handler => PaddleHit -= handler,
                 handler => PointWon += handler,
@@ -74,10 +46,9 @@ namespace PingPong.Tests
         }
 
         private const Side LocalSide = Side.Near;
+        private const int PracticePoints = 3;
 
         private FakePaddle _paddle;
-        private FakePlayerCommands _commands;
-        private FakeMenuGesture _gesture;
         private FakeMatch _match;
         private TutorialSignals _signals;
 
@@ -85,10 +56,8 @@ namespace PingPong.Tests
         public void SetUp()
         {
             _paddle = new FakePaddle();
-            _commands = new FakePlayerCommands();
-            _gesture = new FakeMenuGesture();
             _match = new FakeMatch();
-            _signals = TutorialSignalFactory.Create(_paddle.Feed, _commands, _gesture, _match.Feed, LocalSide);
+            _signals = TutorialSignalFactory.Create(_paddle.Feed, _match.Feed, LocalSide, PracticePoints);
         }
 
         private static int CountSatisfied(Framework.Sequencing.IStepCondition condition, Action raise)
@@ -145,59 +114,6 @@ namespace PingPong.Tests
         }
 
         [Test]
-        public void Both_the_menu_button_and_the_wrist_gesture_satisfy_the_menu_opened_signal()
-        {
-            Assert.AreEqual(1, CountSatisfied(_signals.MenuOpened, _commands.PressMenu));
-            Assert.AreEqual(1, CountSatisfied(_signals.MenuOpened, _gesture.Perform));
-        }
-
-        [Test]
-        public void Disarming_the_menu_opened_signal_stops_listening_to_the_button_and_the_gesture()
-        {
-            _signals.MenuOpened.Arm();
-            Assert.AreEqual(1, _commands.MenuListenerCount);
-            Assert.AreEqual(1, _gesture.ListenerCount);
-
-            _signals.MenuOpened.Disarm();
-
-            Assert.AreEqual(0, _commands.MenuListenerCount);
-            Assert.AreEqual(0, _gesture.ListenerCount);
-        }
-
-        [Test]
-        public void The_menu_opened_signal_works_without_a_wrist_gesture()
-        {
-            var signals = TutorialSignalFactory.Create(_paddle.Feed, _commands, null, _match.Feed, LocalSide);
-
-            Assert.AreEqual(1, CountSatisfied(signals.MenuOpened, _commands.PressMenu));
-        }
-
-        [Test]
-        public void Starting_a_match_satisfies_the_match_running_signal()
-        {
-            Assert.AreEqual(1, CountSatisfied(_signals.MatchRunning, _match.Start));
-        }
-
-        [Test]
-        public void A_match_already_running_satisfies_the_match_running_signal_on_arming()
-        {
-            _match.IsRunning = true;
-
-            Assert.AreEqual(1, CountSatisfied(_signals.MatchRunning, () => { }));
-        }
-
-        [Test]
-        public void Disarming_the_match_running_signal_stops_listening_for_match_starts()
-        {
-            _signals.MatchRunning.Arm();
-            Assert.AreEqual(1, _match.StartedListenerCount);
-
-            _signals.MatchRunning.Disarm();
-
-            Assert.AreEqual(0, _match.StartedListenerCount);
-        }
-
-        [Test]
         public void Only_a_hit_by_the_local_player_satisfies_the_ball_hit_signal()
         {
             Assert.AreEqual(0, CountSatisfied(_signals.BallHit, () => _match.Hit(Side.Far)));
@@ -216,19 +132,44 @@ namespace PingPong.Tests
         }
 
         [Test]
-        public void Only_a_point_won_by_the_local_player_satisfies_the_point_won_signal()
+        public void The_local_player_reaching_the_practice_points_satisfies_the_practice_finished_signal()
         {
-            Assert.AreEqual(0, CountSatisfied(_signals.PointWon, () => _match.WinPoint(Side.Far)));
-            Assert.AreEqual(1, CountSatisfied(_signals.PointWon, () => _match.WinPoint(LocalSide)));
+            var satisfied = 0;
+            _signals.PracticeFinished.Satisfied += () => satisfied++;
+            _signals.PracticeFinished.Arm();
+
+            _match.WinPoint(LocalSide);
+            _match.WinPoint(Side.Far);
+            _match.WinPoint(LocalSide);
+            Assert.AreEqual(0, satisfied);
+
+            _match.WinPoint(LocalSide);
+            Assert.AreEqual(1, satisfied);
         }
 
         [Test]
-        public void Disarming_the_point_won_signal_stops_listening_for_points()
+        public void The_opponent_reaching_the_practice_points_first_also_satisfies_the_practice_finished_signal()
         {
-            _signals.PointWon.Arm();
+            var satisfied = 0;
+            _signals.PracticeFinished.Satisfied += () => satisfied++;
+            _signals.PracticeFinished.Arm();
+
+            _match.WinPoint(Side.Far);
+            _match.WinPoint(Side.Far);
+            _match.WinPoint(LocalSide);
+            Assert.AreEqual(0, satisfied);
+
+            _match.WinPoint(Side.Far);
+            Assert.AreEqual(1, satisfied);
+        }
+
+        [Test]
+        public void Disarming_the_practice_finished_signal_stops_listening_for_points()
+        {
+            _signals.PracticeFinished.Arm();
             Assert.AreEqual(1, _match.PointWonListenerCount);
 
-            _signals.PointWon.Disarm();
+            _signals.PracticeFinished.Disarm();
 
             Assert.AreEqual(0, _match.PointWonListenerCount);
         }

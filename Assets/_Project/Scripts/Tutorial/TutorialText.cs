@@ -3,12 +3,13 @@ namespace PingPong.Tutorial
     public static class TutorialText
     {
         public const string Welcome = "Welcome to Ping Pong";
-        public const string Overview = "Let's learn the basics";
+        public const string Overview = "Let's learn the rules";
         public const string GrabPaddle = "Press the grab button next to the paddle handle to pick it up";
-        public const string OpenMenu = "Press the menu button to open the menu";
-        public const string StartGame = "Choose Solo in the menu to start a game";
+        public const string ServeRule = "Every serve bounces on your side first, then on theirs";
+        public const string ReturnRule = "Let their ball bounce once on your side, then hit it back onto their side";
+        public const string ScoringRule = "First to 11 wins by 2. Serves change every 2 points";
         public const string HitBall = "Serve and hit the ball";
-        public const string WinPoint = "Win a point against the AI";
+        public static string Practice(int points) => $"Practice game: first to {points} points wins";
         public const string Finished = "You're ready. Have fun!";
     }
 }

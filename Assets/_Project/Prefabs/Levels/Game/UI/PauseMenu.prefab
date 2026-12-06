@@ -82,6 +82,10 @@ MonoBehaviour:
   _passthrough: {fileID: 0}
   _passthroughState: {fileID: 0}
   _quitToMenu: {fileID: 0}
+  _microphone: {fileID: 0}
+  _microphoneState: {fileID: 0}
+  _friendVoice: {fileID: 0}
+  _friendVoiceState: {fileID: 0}
   _playAgain: {fileID: 0}
   _playAgainLabel: {fileID: 0}
   _changeDifficulty: {fileID: 0}

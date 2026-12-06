@@ -6,19 +6,17 @@ namespace PingPong.Tutorial
 {
     public static class TutorialSignalFactory
     {
-        public static TutorialSignals Create(PaddleGrip paddle, IPlayerCommands commands, IMenuGesture menuGesture, MatchController match, GameModeController modes, Side localPlayer)
+        public static TutorialSignals Create(PaddleGrip paddle, MatchController match, Side localPlayer, int practicePoints)
         {
-            return Create(PaddleHoldFeed.Of(paddle), commands, menuGesture, MatchFeed.Of(match, modes), localPlayer);
+            return Create(PaddleHoldFeed.Of(paddle), MatchFeed.Of(match), localPlayer, practicePoints);
         }
 
-        public static TutorialSignals Create(PaddleHoldFeed paddle, IPlayerCommands commands, IMenuGesture menuGesture, MatchFeed match, Side localPlayer)
+        public static TutorialSignals Create(PaddleHoldFeed paddle, MatchFeed match, Side localPlayer, int practicePoints)
         {
             return new TutorialSignals(
                 PaddleHeld(paddle),
-                MenuOpened(commands, menuGesture),
-                MatchRunning(match),
                 BallHit(match, localPlayer),
-                PointWon(match, localPlayer));
+                PracticeFinished(match, practicePoints));
         }
 
         private static EventCondition PaddleHeld(PaddleHoldFeed paddle)
@@ -39,38 +37,6 @@ namespace PingPong.Tutorial
                 () => paddle.HeldBy() != Hand.None);
         }
 
-        private static EventCondition MenuOpened(IPlayerCommands commands, IMenuGesture menuGesture)
-        {
-            return new EventCondition(satisfy =>
-            {
-                commands.MenuPerformed += satisfy;
-                if (menuGesture != null)
-                {
-                    menuGesture.Performed += satisfy;
-                }
-
-                return () =>
-                {
-                    commands.MenuPerformed -= satisfy;
-                    if (menuGesture != null)
-                    {
-                        menuGesture.Performed -= satisfy;
-                    }
-                };
-            });
-        }
-
-        private static EventCondition MatchRunning(MatchFeed match)
-        {
-            return new EventCondition(
-                satisfy =>
-                {
-                    match.SubscribeToMatchStarted(satisfy);
-                    return () => match.UnsubscribeFromMatchStarted(satisfy);
-                },
-                match.IsMatchRunning);
-        }
-
         private static EventCondition BallHit(MatchFeed match, Side localPlayer)
         {
             return new EventCondition(satisfy =>
@@ -87,13 +53,24 @@ namespace PingPong.Tutorial
             });
         }
 
-        private static EventCondition PointWon(MatchFeed match, Side localPlayer)
+        private static EventCondition PracticeFinished(MatchFeed match, int pointsToEnd)
         {
             return new EventCondition(satisfy =>
             {
+                var near = 0;
+                var far = 0;
                 Action<Side, PointReason> onPointWon = (winner, reason) =>
                 {
-                    if (winner == localPlayer)
+                    if (winner == Side.Near)
+                    {
+                        near++;
+                    }
+                    else if (winner == Side.Far)
+                    {
+                        far++;
+                    }
+
+                    if (near >= pointsToEnd || far >= pointsToEnd)
                     {
                         satisfy();
                     }

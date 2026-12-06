@@ -55,6 +55,8 @@ namespace PingPong.Gameplay
 
         public static PingPong.Core.OnlineRole? PendingOnline { get; set; }
 
+        public static bool PendingTutorial { get; set; }
+
         public static PingPong.Core.MenuScreen? MenuEntry { get; set; }
 
         public static void Replace(ProfileService profile, SettingsService settings)
@@ -63,6 +65,7 @@ namespace PingPong.Gameplay
             _settings = settings;
             PendingMatch = null;
             PendingOnline = null;
+            PendingTutorial = false;
             MenuEntry = null;
         }
     }

@@ -19,12 +19,11 @@ namespace PingPong.Presentation
         public const string ReplayTutorial = "Replay tutorial";
         public const string Close = "Close";
         public const string Hint = "Menu button opens and closes this menu";
-        public const string TutorialComingSoon = "The tutorial is coming soon!";
         public const string OnlineComingSoon = "Online play is coming soon!";
         public const string FriendNeedsTheNetwork = "Playing with a friend needs the network layer.";
         public const string ProfileSaved = "Profile saved!";
 
-        public static readonly string[] ToastMessages = { TutorialComingSoon, OnlineComingSoon, FriendNeedsTheNetwork, ProfileSaved };
+        public static readonly string[] ToastMessages = { OnlineComingSoon, FriendNeedsTheNetwork, ProfileSaved };
 
         /// <summary>A difficulty button; the level being played is marked.</summary>
         public static string Level(string name, bool current) => current ? $"<b>> {name} <</b>" : name;
