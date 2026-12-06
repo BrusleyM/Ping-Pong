@@ -9,31 +9,31 @@ namespace PingPong.Tutorial
         private readonly ITutorialCues _cues;
         private readonly IStepCondition _condition;
         private readonly float _seconds;
-        private readonly bool _showsReturnZone;
+        private readonly TableZones? _zones;
         private float _elapsedSeconds;
 
-        private PromptStep(string name, string text, ITutorialCues cues, IStepCondition condition, float seconds, bool showsReturnZone) : base(name)
+        private PromptStep(string name, string text, ITutorialCues cues, IStepCondition condition, float seconds, TableZones? zones) : base(name)
         {
             _text = text;
             _cues = cues;
             _condition = condition;
             _seconds = seconds;
-            _showsReturnZone = showsReturnZone;
+            _zones = zones;
         }
 
         public static PromptStep ForSeconds(string text, ITutorialCues cues, float seconds)
         {
-            return new PromptStep(NameOf(text), text, cues, null, seconds, false);
+            return new PromptStep(NameOf(text), text, cues, null, seconds, null);
         }
 
         public static PromptStep UntilSatisfied(string text, ITutorialCues cues, IStepCondition condition)
         {
-            return new PromptStep(NameOf(text), text, cues, condition, 0f, false);
+            return new PromptStep(NameOf(text), text, cues, condition, 0f, null);
         }
 
-        public static PromptStep UntilSatisfiedOnReturnZone(string text, ITutorialCues cues, IStepCondition condition)
+        public static PromptStep UntilSatisfiedOnZones(string text, ITutorialCues cues, IStepCondition condition, TableZones zones)
         {
-            return new PromptStep(NameOf(text), text, cues, condition, 0f, true);
+            return new PromptStep(NameOf(text), text, cues, condition, 0f, zones);
         }
 
         private static string NameOf(string text)
@@ -46,9 +46,9 @@ namespace PingPong.Tutorial
             _elapsedSeconds = 0f;
             _cues.ShowPrompt(_text);
 
-            if (_showsReturnZone)
+            if (_zones.HasValue)
             {
-                _cues.ShowReturnZone();
+                _cues.ShowZones(_zones.Value);
             }
 
             if (_condition != null)
@@ -84,9 +84,9 @@ namespace PingPong.Tutorial
                 _condition.Disarm();
             }
 
-            if (_showsReturnZone)
+            if (_zones.HasValue)
             {
-                _cues.HideReturnZone();
+                _cues.HideZones();
             }
 
             _cues.HidePrompt();

@@ -13,11 +13,14 @@ namespace PingPong.Tests
             public event Action<Side> PaddleHit;
             public event Action<Side> TableBounce;
             public event Action<Side, PointReason> PointWon;
+            public event Action Let;
 
             public int PaddleHitListenerCount => PaddleHit?.GetInvocationList().Length ?? 0;
+            public int LetListenerCount => Let?.GetInvocationList().Length ?? 0;
             public int PointWonListenerCount => PointWon?.GetInvocationList().Length ?? 0;
 
             public void Hit(Side side) => PaddleHit?.Invoke(side);
+            public void CallLet() => Let?.Invoke();
             public void Bounce(Side side) => TableBounce?.Invoke(side);
             public int TableBounceListenerCount => TableBounce?.GetInvocationList().Length ?? 0;
             public void WinPoint(Side side) => PointWon?.Invoke(side, default);
@@ -28,7 +31,9 @@ namespace PingPong.Tests
                 handler => TableBounce += handler,
                 handler => TableBounce -= handler,
                 handler => PointWon += handler,
-                handler => PointWon -= handler);
+                handler => PointWon -= handler,
+                handler => Let += handler,
+                handler => Let -= handler);
         }
 
         private sealed class FakePaddle
@@ -119,21 +124,90 @@ namespace PingPong.Tests
         }
 
         [Test]
-        public void Only_a_hit_by_the_local_player_satisfies_the_ball_hit_signal()
+        public void A_local_hit_a_bounce_on_the_local_side_and_then_one_on_the_opponents_side_satisfies_the_serve_landed_signal()
         {
-            Assert.AreEqual(0, CountSatisfied(_signals.BallHit, () => _match.Hit(Side.Far)));
-            Assert.AreEqual(1, CountSatisfied(_signals.BallHit, () => _match.Hit(LocalSide)));
+            Assert.AreEqual(1, CountSatisfied(_signals.ServeLanded, () =>
+            {
+                _match.Hit(LocalSide);
+                _match.Bounce(LocalSide);
+                _match.Bounce(Side.Far);
+            }));
         }
 
         [Test]
-        public void Disarming_the_ball_hit_signal_stops_listening_for_hits()
+        public void A_serve_that_skips_the_local_side_does_not_satisfy_the_serve_landed_signal()
         {
-            _signals.BallHit.Arm();
-            Assert.AreEqual(1, _match.PaddleHitListenerCount);
+            Assert.AreEqual(0, CountSatisfied(_signals.ServeLanded, () =>
+            {
+                _match.Hit(LocalSide);
+                _match.Bounce(Side.Far);
+                _match.Bounce(LocalSide);
+                _match.Bounce(Side.Far);
+            }));
+        }
 
-            _signals.BallHit.Disarm();
+        [Test]
+        public void A_serve_that_bounces_twice_on_the_local_side_does_not_satisfy_the_serve_landed_signal()
+        {
+            Assert.AreEqual(0, CountSatisfied(_signals.ServeLanded, () =>
+            {
+                _match.Hit(LocalSide);
+                _match.Bounce(LocalSide);
+                _match.Bounce(LocalSide);
+                _match.Bounce(Side.Far);
+            }));
+        }
+
+        [Test]
+        public void A_let_after_the_local_side_bounce_means_the_serve_must_be_hit_again()
+        {
+            Assert.AreEqual(0, CountSatisfied(_signals.ServeLanded, () =>
+            {
+                _match.Hit(LocalSide);
+                _match.Bounce(LocalSide);
+                _match.CallLet();
+                _match.Bounce(Side.Far);
+            }));
+        }
+
+        [Test]
+        public void An_opponent_serve_does_not_satisfy_the_serve_landed_signal()
+        {
+            Assert.AreEqual(0, CountSatisfied(_signals.ServeLanded, () =>
+            {
+                _match.Hit(Side.Far);
+                _match.Bounce(Side.Far);
+                _match.Bounce(LocalSide);
+            }));
+        }
+
+        [Test]
+        public void A_serve_that_loses_the_point_does_not_satisfy_the_serve_landed_signal_later()
+        {
+            Assert.AreEqual(0, CountSatisfied(_signals.ServeLanded, () =>
+            {
+                _match.Hit(LocalSide);
+                _match.Bounce(LocalSide);
+                _match.WinPoint(Side.Far);
+                _match.Bounce(Side.Far);
+            }));
+        }
+
+        [Test]
+        public void Disarming_the_serve_landed_signal_stops_listening_for_hits_bounces_and_points()
+        {
+            _signals.ServeLanded.Arm();
+            Assert.AreEqual(1, _match.PaddleHitListenerCount);
+            Assert.AreEqual(1, _match.TableBounceListenerCount);
+            Assert.AreEqual(1, _match.PointWonListenerCount);
+            Assert.AreEqual(1, _match.LetListenerCount);
+
+            _signals.ServeLanded.Disarm();
 
             Assert.AreEqual(0, _match.PaddleHitListenerCount);
+            Assert.AreEqual(0, _match.TableBounceListenerCount);
+            Assert.AreEqual(0, _match.PointWonListenerCount);
+            Assert.AreEqual(0, _match.LetListenerCount);
         }
 
         [Test]

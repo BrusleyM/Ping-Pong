@@ -4,7 +4,7 @@ namespace PingPong.Tutorial
     {
         void ShowPrompt(string text);
         void HidePrompt();
-        void ShowReturnZone();
-        void HideReturnZone();
+        void ShowZones(TableZones zones);
+        void HideZones();
     }
 }
