@@ -88,12 +88,10 @@ namespace PingPong.EditorTools
             return tmp;
         }
 
-        internal const float ButtonLabelInset = 8f;
-
-        internal static void FitOnOneLine(TMP_Text label, float maxWidth)
+        internal static void FitOnOneLine(TMP_Text label)
         {
             label.textWrappingMode = TextWrappingModes.NoWrap;
-            label.fontSize = TextFit.Size(label.fontSize, label.GetPreferredValues(label.text).x, maxWidth);
+            label.fontSize = TextFit.Size(label.fontSize, label.GetPreferredValues(label.text).x, label.rectTransform.rect.width);
         }
 
         internal static PopButton Button(Transform parent, string name, string label, string sprite, Vector2 position, Vector2 size, float labelSize, Color labelColour, bool title = true, bool soonTag = false)
@@ -108,7 +106,7 @@ namespace PingPong.EditorTools
             button.transition = Selectable.Transition.None;
             button.navigation = new Navigation { mode = Navigation.Mode.None };
             var text = Label(rect, "Label", label, labelSize, title, labelColour, new Vector2(0f, 5f), size);
-            Fill(text.rectTransform, ButtonLabelInset);
+            Fill(text.rectTransform, 8f);
             var pop = GetOrAdd<PopButton>(rect.gameObject);
             Set(pop, "_theme", Theme);
             if (soonTag)
