@@ -88,6 +88,12 @@ namespace PingPong.EditorTools
             return tmp;
         }
 
+        internal static void FitOnOneLine(TMP_Text label)
+        {
+            label.textWrappingMode = TextWrappingModes.NoWrap;
+            label.fontSize = TextFit.Size(label.fontSize, label.GetPreferredValues(label.text).x, label.rectTransform.rect.width);
+        }
+
         internal static PopButton Button(Transform parent, string name, string label, string sprite, Vector2 position, Vector2 size, float labelSize, Color labelColour, bool title = true, bool soonTag = false)
         {
             var rect = Rect(parent, name, position, size);
