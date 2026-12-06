@@ -50,6 +50,9 @@ namespace PingPong.Gameplay
         void OnEnable()
         {
             _styleIndex = Random.Range(0, _profile.StyleCount);
+            BeginMatch();
+            _match.PointWon += OnPointWon;
+            _match.GameWon += OnGameWon;
             ActiveChanged?.Invoke(true);
         }
 
@@ -59,8 +62,19 @@ namespace PingPong.Gameplay
             _serveTimer = 0f;
             _atRest = false;
             if (_model != null) Paddle.SetPositionAndRotation(_pose.position, _pose.rotation);
+            _match.PointWon -= OnPointWon;
+            _match.GameWon -= OnGameWon;
             ActiveChanged?.Invoke(false);
         }
+
+        void OnPointWon(Side winner, PointReason reason)
+        {
+            _streak = AIMomentum.StreakAfter(_streak, winner == _player);
+        }
+
+        public void BeginMatch() => _streak = 0;
+
+        void OnGameWon(Side winner) => _streak = 0;
 
         // Search limits (not design tuning; design values live in the AI profile).
         const float PredictionTime = 3f;
@@ -71,6 +85,9 @@ namespace PingPong.Gameplay
         readonly BallBounce[] _bounces = new BallBounce[2];
         int _level = -1;
         int _styleIndex;
+        int _streak;
+        int _delayedForHit = -1;
+        float _reactionDelay;
         Vector3 _target;
         float _strikeTime = -1f;
         bool _willMiss;
@@ -83,7 +100,7 @@ namespace PingPong.Gameplay
 
         Transform Paddle => _model.transform;
         AIStyle Style => _profile.Style(_styleIndex);
-        AIDifficulty Difficulty => Style.Shape(_profile.Level(Level));
+        AIDifficulty Difficulty => _profile.Momentum.Apply(Style.Shape(_profile.Level(Level)), _streak);
         AIBehaviour Behaviour => _profile.Behaviour;
         TableFrame Table => _match.Table.Frame;
         BallFlightModel Model => _match.Ball.Model;
@@ -142,7 +159,12 @@ namespace PingPong.Gameplay
                     break;
                 case MatchPhase.Rally when _match.LastHitter == _player.Opponent():
                     _serveTimer = 0f;
-                    if (Time.time - _match.LastHitTime > Difficulty.ReactionTime && _plannedForHit != _match.HitCount)
+                    if (_delayedForHit != _match.HitCount)
+                    {
+                        _delayedForHit = _match.HitCount;
+                        _reactionDelay = _profile.Momentum.JitteredReaction(Difficulty.ReactionTime, Random.value);
+                    }
+                    if (Time.time - _match.LastHitTime > _reactionDelay && _plannedForHit != _match.HitCount)
                         Plan();
                     break;
                 default:
