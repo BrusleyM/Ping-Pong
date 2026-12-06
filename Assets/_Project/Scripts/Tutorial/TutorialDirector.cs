@@ -42,7 +42,6 @@ namespace PingPong.Tutorial
         {
             _tutorial.Completed += ReturnToMenu;
             _match.PointWon += ExplainPoint;
-            _match.ServeOpened += ShowStepPromptAgain;
             _match.Changed += UpdatePromptSuppression;
             _banner.ShowingChanged += UpdatePromptSuppression;
         }
@@ -51,7 +50,6 @@ namespace PingPong.Tutorial
         {
             _tutorial.Completed -= ReturnToMenu;
             _match.PointWon -= ExplainPoint;
-            _match.ServeOpened -= ShowStepPromptAgain;
             _match.Changed -= UpdatePromptSuppression;
             _banner.ShowingChanged -= UpdatePromptSuppression;
         }
@@ -61,11 +59,17 @@ namespace PingPong.Tutorial
             if (AppServices.PendingTutorial)
             {
                 _task.Play(_tutorial);
+                UpdatePromptSuppression();
             }
         }
 
         private void UpdatePromptSuppression()
         {
+            if (_tutorial.State != SequenceState.Running)
+            {
+                return;
+            }
+
             _prompt.SetSuppressed(PromptVisibility.IsSuppressed(_match.Phase, _banner.IsShowing));
         }
 
@@ -74,14 +78,6 @@ namespace PingPong.Tutorial
             if (_tutorial.State == SequenceState.Running)
             {
                 _prompt.ShowNote(PointLesson.Explain(_modes.LocalPlayer, winner, reason));
-            }
-        }
-
-        private void ShowStepPromptAgain(Side server)
-        {
-            if (_tutorial.State == SequenceState.Running)
-            {
-                _prompt.ShowStepPromptAgain();
             }
         }
 

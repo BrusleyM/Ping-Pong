@@ -16,6 +16,7 @@ namespace PingPong.Tests
         public void The_prompt_is_hidden_while_the_match_banner_is_up_in_any_phase()
         {
             Assert.That(PromptVisibility.IsSuppressed(MatchPhase.PointOver, true), Is.True);
+            Assert.That(PromptVisibility.IsSuppressed(MatchPhase.Rally, true), Is.True);
             Assert.That(PromptVisibility.IsSuppressed(MatchPhase.WaitingForServe, true), Is.True);
         }
 

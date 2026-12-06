@@ -77,6 +77,7 @@ namespace PingPong.Presentation
             _match.Let -= OnLet;
             _match.ServeOpened -= OnServeOpened;
             if (_modes != null) _modes.MatchStarted -= Hide;
+            Hide();
         }
 
         void OnPointWon(Side winner, PointReason reason)

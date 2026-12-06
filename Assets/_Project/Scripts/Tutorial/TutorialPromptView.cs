@@ -19,6 +19,7 @@ namespace PingPong.Tutorial
         [SerializeField, Min(0f)] private float _continueDelaySeconds = 0.8f;
         [SerializeField] private Material _wrongZoneMaterial;
         [SerializeField, Min(0.1f)] private float _wrongZoneSeconds = 1f;
+        [SerializeField, Min(0.5f)] private float _noteSeconds = 4f;
         [SerializeField, Min(0.05f)] private float _popInSeconds = 0.25f;
 
         private Coroutine _popIn;
@@ -26,6 +27,7 @@ namespace PingPong.Tutorial
         private Coroutine _wrongFlash;
         private Coroutine _continueDelay;
         private bool _shown;
+        private float _noteSecondsLeft;
         private bool _suppressed;
         private bool _continueAvailable;
         private bool _ownZoneLit;
@@ -89,7 +91,14 @@ namespace PingPong.Tutorial
 
         private void ApplyVisibility()
         {
-            _visual.gameObject.SetActive(_shown && !_suppressed);
+            var visible = _shown && !_suppressed;
+            var appearing = visible && !_visual.gameObject.activeSelf;
+            _visual.gameObject.SetActive(visible);
+            if (appearing)
+            {
+                StartPopIn();
+            }
+
             foreach (var surface in _interactionSurfaces)
             {
                 surface.SetActive(_continueAvailable && !_suppressed);
@@ -112,18 +121,26 @@ namespace PingPong.Tutorial
             StopContinueDelay();
             SetContinueAvailable(false);
             _stepText = text;
+            _noteSecondsLeft = 0f;
             _stepLabel.text = position.Label;
             Display(text);
         }
 
         public void ShowNote(string text)
         {
+            _noteSecondsLeft = _noteSeconds;
             Display(text);
         }
 
-        public void ShowStepPromptAgain()
+        private void Update()
         {
-            if (_stepText != null)
+            if (_noteSecondsLeft <= 0f || !_visual.gameObject.activeSelf)
+            {
+                return;
+            }
+
+            _noteSecondsLeft -= Time.unscaledDeltaTime;
+            if (_noteSecondsLeft <= 0f && _stepText != null)
             {
                 Display(_stepText);
             }
@@ -135,12 +152,19 @@ namespace PingPong.Tutorial
             _text.text = text;
             _shown = true;
             ApplyVisibility();
+            StartPopIn();
+        }
+
+        private void StartPopIn()
+        {
+            StopPopIn();
             _popIn = StartCoroutine(UiTween.Run(_popInSeconds, progress => _visual.localScale = Vector3.one * UiTween.EaseOutBack(progress)));
         }
 
         public void HidePrompt()
         {
             _stepText = null;
+            _noteSecondsLeft = 0f;
             StopContinueDelay();
             SetContinueAvailable(false);
             StopPopIn();
