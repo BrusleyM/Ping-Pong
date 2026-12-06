@@ -33,6 +33,10 @@ namespace PingPong.Tests
         public void ShowPrompt(string text) => Journal.Add($"show {text}");
 
         public void HidePrompt() => Journal.Add("hide");
+
+        public void ShowReturnZone() => Journal.Add("zone on");
+
+        public void HideReturnZone() => Journal.Add("zone off");
     }
 
     internal sealed class TutorialScenario
@@ -41,14 +45,16 @@ namespace PingPong.Tests
         {
             PaddleHeld = new TestSignal();
             BallHit = new TestSignal();
+            ReturnLanded = new TestSignal();
             PracticeFinished = new TestSignal();
             Cues = new RecordingCues();
-            Signals = new TutorialSignals(PaddleHeld.Condition, BallHit.Condition, PracticeFinished.Condition);
+            Signals = new TutorialSignals(PaddleHeld.Condition, BallHit.Condition, ReturnLanded.Condition, PracticeFinished.Condition);
             Timing = new TutorialTiming(1f, 2f, 4f, 3f);
         }
 
         public TestSignal PaddleHeld { get; }
         public TestSignal BallHit { get; }
+        public TestSignal ReturnLanded { get; }
         public TestSignal PracticeFinished { get; }
         public RecordingCues Cues { get; }
         public TutorialSignals Signals { get; }

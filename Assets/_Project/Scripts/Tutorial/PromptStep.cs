@@ -9,24 +9,31 @@ namespace PingPong.Tutorial
         private readonly ITutorialCues _cues;
         private readonly IStepCondition _condition;
         private readonly float _seconds;
+        private readonly bool _showsReturnZone;
         private float _elapsedSeconds;
 
-        private PromptStep(string name, string text, ITutorialCues cues, IStepCondition condition, float seconds) : base(name)
+        private PromptStep(string name, string text, ITutorialCues cues, IStepCondition condition, float seconds, bool showsReturnZone) : base(name)
         {
             _text = text;
             _cues = cues;
             _condition = condition;
             _seconds = seconds;
+            _showsReturnZone = showsReturnZone;
         }
 
         public static PromptStep ForSeconds(string text, ITutorialCues cues, float seconds)
         {
-            return new PromptStep(NameOf(text), text, cues, null, seconds);
+            return new PromptStep(NameOf(text), text, cues, null, seconds, false);
         }
 
         public static PromptStep UntilSatisfied(string text, ITutorialCues cues, IStepCondition condition)
         {
-            return new PromptStep(NameOf(text), text, cues, condition, 0f);
+            return new PromptStep(NameOf(text), text, cues, condition, 0f, false);
+        }
+
+        public static PromptStep UntilSatisfiedOnReturnZone(string text, ITutorialCues cues, IStepCondition condition)
+        {
+            return new PromptStep(NameOf(text), text, cues, condition, 0f, true);
         }
 
         private static string NameOf(string text)
@@ -38,6 +45,11 @@ namespace PingPong.Tutorial
         {
             _elapsedSeconds = 0f;
             _cues.ShowPrompt(_text);
+
+            if (_showsReturnZone)
+            {
+                _cues.ShowReturnZone();
+            }
 
             if (_condition != null)
             {
@@ -70,6 +82,11 @@ namespace PingPong.Tutorial
             {
                 _condition.Satisfied -= Finish;
                 _condition.Disarm();
+            }
+
+            if (_showsReturnZone)
+            {
+                _cues.HideReturnZone();
             }
 
             _cues.HidePrompt();
