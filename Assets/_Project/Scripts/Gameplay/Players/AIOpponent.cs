@@ -69,13 +69,15 @@ namespace PingPong.Gameplay
 
         void OnPointWon(Side winner, PointReason reason)
         {
+            if (_steady) return;
             bool aiWon = winner == _player;
             _streak = AIMomentum.StreakAfter(_streak, aiWon);
             _skillOffset = _profile.Adaptation.OffsetAfter(_skillOffset, aiWon);
         }
 
-        public void BeginMatch()
+        public void BeginMatch(bool steady = false)
         {
+            _steady = steady;
             _streak = 0;
             _skillOffset = 0f;
         }
@@ -93,6 +95,7 @@ namespace PingPong.Gameplay
         int _styleIndex;
         int _streak;
         float _skillOffset;
+        bool _steady;
         int _delayedForHit = -1;
         float _reactionDelay;
         Vector3 _target;

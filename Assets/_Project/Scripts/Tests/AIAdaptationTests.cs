@@ -90,5 +90,37 @@ namespace PingPong.Tests
             Assert.That(wild.Apply(hopeless, 0.5f).MissChance, Is.InRange(0f, 1f));
             Assert.That(wild.Apply(hopeless, -0.5f).MissChance, Is.InRange(0f, 1f));
         }
+
+        [Test]
+        public void TheShippedTuningKeepsEveryLevelPlayableAtBothLimits()
+        {
+            AIAdaptation shipped = AIAdaptation.Default;
+            foreach (AIDifficulty level in AIDifficulty.Defaults)
+            foreach (float offset in new[] { -shipped.MaxOffset, shipped.MaxOffset })
+            {
+                AIDifficulty shaped = shipped.Apply(level, offset);
+                Assert.That(shaped.ReactionTime, Is.GreaterThan(0f));
+                Assert.That(shaped.MoveSpeed, Is.GreaterThan(level.MoveSpeed * 0.8f));
+                Assert.That(shaped.MoveSpeed, Is.LessThan(level.MoveSpeed * 1.2f));
+                Assert.That(shaped.ReactionTime, Is.GreaterThan(level.ReactionTime * 0.8f));
+            }
+        }
+
+        [Test]
+        public void AColdStreakStillHesitatesClearlyAfterThePlayerWinsThreePointsInARow()
+        {
+            float offset = 0f;
+            for (int point = 0; point < AIMomentum.Default.StreakThreshold; point++) offset = AIAdaptation.Default.OffsetAfter(offset, false);
+            AIDifficulty cold = AIAdaptation.Default.Apply(AIMomentum.Default.Apply(Normal, -AIMomentum.Default.StreakThreshold), offset);
+            Assert.That(cold.ReactionTime, Is.GreaterThan(Normal.ReactionTime * 1.15f));
+        }
+
+        [Test]
+        public void AHugePaddleSpeedSwingNeverStopsOrReversesThePaddle()
+        {
+            AIAdaptation wild = Adaptation;
+            wild.SpeedSwing = 5f;
+            Assert.That(wild.Apply(Normal, -wild.MaxOffset).MoveSpeed, Is.GreaterThan(0f));
+        }
     }
 }
