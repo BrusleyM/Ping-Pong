@@ -9,6 +9,7 @@ namespace PingPong.Tutorial
         public const string ControllersStage = "Controllers";
         public const string RulesStage = "Rules";
         public const string PlayStage = "Play";
+        public const string FinishStage = "Finish";
 
         public static SequenceRunner Build(TutorialSignals signals, ITutorialCues cues, TutorialTiming timing, int practicePoints)
         {
@@ -20,12 +21,13 @@ namespace PingPong.Tutorial
                 .Stage(ControllersStage, controllers => controllers
                     .Then(PromptStep.UntilSatisfied(TutorialText.GrabPaddle, cues, numbering, signals.PaddleHeld)))
                 .Stage(RulesStage, rules => rules
-                    .Then(PromptStep.UntilSatisfiedOnZones(TutorialText.ServeLesson, cues, numbering, signals.ServeLanded, TableZones.BothHalves))
-                    .Then(PromptStep.UntilSatisfiedOnZones(TutorialText.ReturnLesson, cues, numbering, signals.ReturnLanded, TableZones.OpponentHalf))
-                    .Then(PromptStep.UntilContinued(TutorialText.ScoringRule, cues, numbering, signals.Continued)))
+                    .Then(PromptStep.UntilSatisfiedOnZones(TutorialText.ServeLesson, cues, numbering, signals.ServeLanded, TableZones.BothHalves, timing.LessonMinimumSecondsWhenAlreadyDone))
+                    .Then(PromptStep.UntilSatisfiedOnZones(TutorialText.ReturnLesson, cues, numbering, signals.ReturnLanded, TableZones.OpponentHalf, timing.LessonMinimumSecondsWhenAlreadyDone)))
                 .Stage(PlayStage, play => play
-                    .Then(PromptStep.UntilSatisfied(TutorialText.Practice(practicePoints), cues, numbering, signals.PracticeFinished))
-                    .Then(PromptStep.ForSeconds(TutorialText.Finished, cues, numbering, timing.FinishedSeconds)))
+                    .Then(PromptStep.UntilSatisfied(TutorialText.Practice(practicePoints), cues, numbering, signals.PracticeFinished)))
+                .Stage(FinishStage, finish => finish
+                    .Then(PromptStep.UntilContinued(TutorialText.ScoringRule, cues, numbering, signals.Continued))
+                    .Then(PromptStep.UntilBackToMenu(TutorialText.Finished, cues, numbering, signals.BackToMenu)))
                 .Build();
         }
     }

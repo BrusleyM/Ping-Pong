@@ -46,6 +46,8 @@ namespace PingPong.Tests
 
         public void ShowContinue() => Journal.Add("continue");
 
+        public void ShowBackToMenu() => Journal.Add("back to menu");
+
         public void FlagWrong(TableHalf half) => Journal.Add($"wrong {half}");
     }
 
@@ -54,16 +56,18 @@ namespace PingPong.Tests
         public TutorialScenario()
         {
             Continued = new TestSignal();
+            BackToMenu = new TestSignal();
             PaddleHeld = new TestSignal();
             ServeLanded = new TestSignal();
             ReturnLanded = new TestSignal();
             PracticeFinished = new TestSignal();
             Cues = new RecordingCues();
-            Signals = new TutorialSignals(Continued.Condition, PaddleHeld.Condition, ServeLanded.Condition, ReturnLanded.Condition, PracticeFinished.Condition);
-            Timing = new TutorialTiming(3f);
+            Timing = new TutorialTiming(2.5f);
+            Signals = new TutorialSignals(Continued.Condition, BackToMenu.Condition, PaddleHeld.Condition, ServeLanded.Condition, ReturnLanded.Condition, PracticeFinished.Condition);
         }
 
         public TestSignal Continued { get; }
+        public TestSignal BackToMenu { get; }
         public TestSignal PaddleHeld { get; }
         public TestSignal ServeLanded { get; }
         public TestSignal ReturnLanded { get; }

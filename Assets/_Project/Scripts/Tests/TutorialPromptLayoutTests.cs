@@ -11,8 +11,6 @@ namespace PingPong.Tests
     {
         private const string TutorialPrefabPath = "Assets/_Project/Prefabs/Tutorial/Tutorial.prefab";
 
-        private const float AuthoredContinueWidth = 280f;
-
         private GameObject _prompt;
 
         [SetUp]
@@ -27,15 +25,14 @@ namespace PingPong.Tests
             PrefabUtility.UnloadPrefabContents(_prompt);
         }
 
-        private Component ContinueButton()
+        private Component ButtonOf(string field)
         {
             var view = _prompt.GetComponentInChildren<TutorialPromptView>(true);
-            return new SerializedObject(view).FindProperty("_continueButton").objectReferenceValue as Component;
+            return new SerializedObject(view).FindProperty(field).objectReferenceValue as Component;
         }
 
-        private TMP_Text LaidOutContinueLabel()
+        private TMP_Text LaidOutLabel(Component button)
         {
-            var button = ContinueButton();
             for (var node = button.transform; node != null; node = node.parent)
             {
                 node.gameObject.SetActive(true);
@@ -47,26 +44,15 @@ namespace PingPong.Tests
             return button.transform.Find("Label").GetComponent<TMP_Text>();
         }
 
-        [Test]
-        public void The_continue_label_stays_on_one_line()
+        [TestCase("_continueButton", 280f)]
+        [TestCase("_backToMenuButton", 440f)]
+        public void A_prompt_button_keeps_its_authored_width_and_its_label_stays_on_one_line_inside_it(string field, float authoredWidth)
         {
-            Assert.AreEqual(TextWrappingModes.NoWrap, LaidOutContinueLabel().textWrappingMode);
-        }
+            var button = ButtonOf(field);
+            var label = LaidOutLabel(button);
 
-        [Test]
-        public void The_banner_layout_does_not_squeeze_the_continue_button_below_its_authored_width()
-        {
-            var button = ContinueButton();
-            LaidOutContinueLabel();
-
-            Assert.GreaterOrEqual(((RectTransform)button.transform).rect.width, AuthoredContinueWidth);
-        }
-
-        [Test]
-        public void The_continue_label_text_fits_inside_its_button_once_laid_out()
-        {
-            var label = LaidOutContinueLabel();
-
+            Assert.GreaterOrEqual(((RectTransform)button.transform).rect.width, authoredWidth);
+            Assert.AreEqual(TextWrappingModes.NoWrap, label.textWrappingMode);
             Assert.LessOrEqual(label.GetPreferredValues(label.text).x, label.rectTransform.rect.width);
         }
     }

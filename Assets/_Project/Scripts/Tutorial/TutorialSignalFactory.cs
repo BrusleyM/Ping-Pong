@@ -6,17 +6,18 @@ namespace PingPong.Tutorial
 {
     public static class TutorialSignalFactory
     {
-        public static TutorialSignals Create(PaddleGrip paddle, MatchController match, ContinueFeed continueFeed, Side localPlayer, int practicePoints)
+        public static TutorialSignals Create(PaddleGrip paddle, MatchController match, ButtonFeed continueFeed, ButtonFeed backToMenuFeed, Side localPlayer, int practicePoints)
         {
-            return Create(PaddleHoldFeed.Of(paddle), MatchFeed.Of(match), continueFeed, localPlayer, practicePoints);
+            return Create(PaddleHoldFeed.Of(paddle), MatchFeed.Of(match), continueFeed, backToMenuFeed, localPlayer, practicePoints);
         }
 
-        public static TutorialSignals Create(PaddleHoldFeed paddle, MatchFeed match, ContinueFeed continueFeed, Side localPlayer, int practicePoints)
+        public static TutorialSignals Create(PaddleHoldFeed paddle, MatchFeed match, ButtonFeed continueFeed, ButtonFeed backToMenuFeed, Side localPlayer, int practicePoints)
         {
             var serve = ServeLanded(match, localPlayer);
             var returned = ReturnLanded(match, localPlayer);
             return new TutorialSignals(
-                Continued(continueFeed),
+                Pressed(continueFeed),
+                Pressed(backToMenuFeed),
                 PaddleHeld(paddle),
                 serve,
                 returned,
@@ -33,7 +34,7 @@ namespace PingPong.Tutorial
                 });
         }
 
-        private static EventCondition Continued(ContinueFeed feed)
+        private static EventCondition Pressed(ButtonFeed feed)
         {
             return new EventCondition(satisfy =>
             {

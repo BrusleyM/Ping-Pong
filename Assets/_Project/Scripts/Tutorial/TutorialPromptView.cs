@@ -15,6 +15,7 @@ namespace PingPong.Tutorial
         [SerializeField] private GameObject _ownZone;
         [SerializeField] private GameObject _opponentZone;
         [SerializeField] private PopButton _continueButton;
+        [SerializeField] private PopButton _backToMenuButton;
         [SerializeField] private GameObject[] _interactionSurfaces;
         [SerializeField, Min(0f)] private float _continueDelaySeconds = 0.8f;
         [SerializeField] private Material _wrongZoneMaterial;
@@ -29,16 +30,18 @@ namespace PingPong.Tutorial
         private bool _shown;
         private float _noteSecondsLeft;
         private bool _suppressed;
-        private bool _continueAvailable;
+        private PopButton _availableButton;
         private bool _ownZoneLit;
         private bool _opponentZoneLit;
         private Material _rightZoneMaterial;
 
         public event Action ContinuePressed;
+        public event Action BackToMenuPressed;
 
         private void OnValidate()
         {
             Validation.Require(_continueButton, "the continue button", this);
+            Validation.Require(_backToMenuButton, "the back to menu button", this);
             Validation.Require(_wrongZoneMaterial, "the wrong zone material", this);
             Validation.Require(_visual, "the visual root", this);
             Validation.Require(_text, "the text", this);
@@ -50,6 +53,7 @@ namespace PingPong.Tutorial
         private void OnEnable()
         {
             _continueButton.Activated += RaiseContinuePressed;
+            _backToMenuButton.Activated += RaiseBackToMenuPressed;
             _shown = false;
             _suppressed = false;
             ApplyVisibility();
@@ -59,9 +63,18 @@ namespace PingPong.Tutorial
         private void OnDisable()
         {
             _continueButton.Activated -= RaiseContinuePressed;
+            _backToMenuButton.Activated -= RaiseBackToMenuPressed;
         }
 
         private void RaiseContinuePressed() => ContinuePressed?.Invoke();
+
+        private void RaiseBackToMenuPressed() => BackToMenuPressed?.Invoke();
+
+        public void ShowBackToMenu()
+        {
+            StopContinueDelay();
+            SetAvailableButton(_backToMenuButton);
+        }
 
         public void ShowContinue()
         {
@@ -71,15 +84,16 @@ namespace PingPong.Tutorial
 
         private IEnumerator ShowContinueAfterDelay()
         {
-            yield return new WaitForSeconds(_continueDelaySeconds);
+            yield return new WaitForSecondsRealtime(_continueDelaySeconds);
             _continueDelay = null;
-            SetContinueAvailable(true);
+            SetAvailableButton(_continueButton);
         }
 
-        private void SetContinueAvailable(bool available)
+        private void SetAvailableButton(PopButton button)
         {
-            _continueAvailable = available;
-            _continueButton.gameObject.SetActive(available);
+            _availableButton = button;
+            _continueButton.gameObject.SetActive(button == _continueButton);
+            _backToMenuButton.gameObject.SetActive(button == _backToMenuButton);
             ApplyVisibility();
         }
 
@@ -101,7 +115,7 @@ namespace PingPong.Tutorial
 
             foreach (var surface in _interactionSurfaces)
             {
-                surface.SetActive(_continueAvailable && !_suppressed);
+                surface.SetActive(_availableButton != null && !_suppressed);
             }
         }
 
@@ -119,7 +133,7 @@ namespace PingPong.Tutorial
         public void ShowPrompt(string text, StepPosition position)
         {
             StopContinueDelay();
-            SetContinueAvailable(false);
+            SetAvailableButton(null);
             _stepText = text;
             _noteSecondsLeft = 0f;
             _stepLabel.text = position.Label;
@@ -166,7 +180,7 @@ namespace PingPong.Tutorial
             _stepText = null;
             _noteSecondsLeft = 0f;
             StopContinueDelay();
-            SetContinueAvailable(false);
+            SetAvailableButton(null);
             StopPopIn();
             _shown = false;
             ApplyVisibility();
