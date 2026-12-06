@@ -1,4 +1,5 @@
 using PingPong.Presentation;
+using PingPong.Tutorial;
 using TMPro;
 using UnityEditor;
 using UnityEngine;
@@ -13,9 +14,12 @@ namespace PingPong.EditorTools
         internal const string ScoreboardPrefabPath = "Assets/_Project/Prefabs/UI/Scoreboard.prefab";
         internal const string MatchPrefabPath = "Assets/_Project/Prefabs/Match.prefab";
 
+        internal const string TutorialPrefabPath = "Assets/_Project/Prefabs/Tutorial/Tutorial.prefab";
+
         private const float BoardMetres = 1.8f;
         private const float BoardPixels = 1200f;
         private const float BannerMetres = 2.4f;
+        private const float BannerCopyWidth = 1160f;
 
         [MenuItem("Ping Pong/Build HUD")]
         internal static void Build()
@@ -26,6 +30,15 @@ namespace PingPong.EditorTools
             EditPrefab(MatchPrefabPath, root => BuildBanner(root.GetComponentInChildren<MatchBanner>(true)));
             AssetDatabase.SaveAssets();
             Debug.Log("Ping Pong: HUD built.");
+        }
+
+        [MenuItem("Ping Pong/Build Tutorial Prompt")]
+        internal static void BuildTutorialPromptPanel()
+        {
+            Theme = AssetDatabase.LoadAssetAtPath<UiTheme>(MenuAssetsBuilder.ThemePath);
+            EditPrefab(TutorialPrefabPath, root => BuildTutorialPrompt(root.GetComponentInChildren<TutorialPromptView>(true)));
+            AssetDatabase.SaveAssets();
+            Debug.Log("Ping Pong: Tutorial prompt built.");
         }
 
         private static void BuildScoreboard(GameObject root)
@@ -88,10 +101,29 @@ namespace PingPong.EditorTools
             return (fill, border, title, level, score, serve.gameObject);
         }
 
-        private static void BuildBanner(MatchBanner banner)
+        internal readonly struct BannerFace
         {
-            Clear(banner.transform);
-            var canvas = WorldCanvas(banner.transform, "Canvas", new Vector2(1600f, 300f), BannerMetres / HudLayout.BannerSize.x);
+            internal BannerFace(RectTransform visual, Image fill, Image border, Image icon, TextMeshProUGUI title, TextMeshProUGUI reason)
+            {
+                Visual = visual;
+                Fill = fill;
+                Border = border;
+                Icon = icon;
+                Title = title;
+                Reason = reason;
+            }
+
+            internal RectTransform Visual { get; }
+            internal Image Fill { get; }
+            internal Image Border { get; }
+            internal Image Icon { get; }
+            internal TextMeshProUGUI Title { get; }
+            internal TextMeshProUGUI Reason { get; }
+        }
+
+        internal static BannerFace BuildBannerFace(Transform parent, float titleSize, float reasonSize, bool wrapTitle)
+        {
+            var canvas = WorldCanvas(parent, "Canvas", new Vector2(1600f, 300f), BannerMetres / HudLayout.BannerSize.x);
             var visual = Rect(canvas, "Visual", Vector2.zero, HudLayout.BannerSize);
             var fill = Picture(visual, "Fill", HudSprites.BannerFill, Vector2.zero, HudLayout.BannerSize);
             var border = Picture(visual, "Border", HudSprites.BannerOutline, Vector2.zero, HudLayout.BannerSize);
@@ -116,10 +148,44 @@ namespace PingPong.EditorTools
             vertical.spacing = 6f;
             vertical.childControlWidth = vertical.childControlHeight = true;
             vertical.childForceExpandWidth = vertical.childForceExpandHeight = false;
-            var title = Label(copy, "Title", "You score", 96f, true, Theme.Ink, Vector2.zero, new Vector2(400f, 100f), TextAlignmentOptions.Left);
-            title.textWrappingMode = TextWrappingModes.NoWrap;
-            var reason = Label(copy, "Reason", "not returned", 48f, false, Theme.Ink, Vector2.zero, new Vector2(400f, 52f), TextAlignmentOptions.Left);
+            var title = Label(copy, "Title", "You score", titleSize, true, Theme.Ink, Vector2.zero, new Vector2(400f, 100f), TextAlignmentOptions.Left);
+            title.textWrappingMode = wrapTitle ? TextWrappingModes.Normal : TextWrappingModes.NoWrap;
+            var reason = Label(copy, "Reason", "not returned", reasonSize, false, Theme.Ink, Vector2.zero, new Vector2(400f, 52f), TextAlignmentOptions.Left);
             reason.textWrappingMode = TextWrappingModes.NoWrap;
+            if (wrapTitle)
+            {
+                GetOrAdd<LayoutElement>(copy.gameObject).preferredWidth = BannerCopyWidth;
+            }
+
+            return new BannerFace(visual, fill, border, icon, title, reason);
+        }
+
+        private static void BuildTutorialPrompt(TutorialPromptView prompt)
+        {
+            Clear(prompt.transform);
+            var face = BuildBannerFace(prompt.transform, 52f, 40f, true);
+            face.Title.text = "Press the grab button next to the paddle handle to pick it up";
+            face.Reason.text = new StepPosition(1, 10).Label;
+            face.Icon.sprite = MenuAssetsBuilder.SpriteAt(HudSprites.BallIcon);
+            Set(prompt, "_theme", Theme);
+            Set(prompt, "_visual", face.Visual);
+            Set(prompt, "_fill", face.Fill);
+            Set(prompt, "_border", face.Border);
+            Set(prompt, "_text", face.Title);
+            Set(prompt, "_stepLabel", face.Reason);
+            face.Visual.gameObject.SetActive(false);
+        }
+
+        private static void BuildBanner(MatchBanner banner)
+        {
+            Clear(banner.transform);
+            var face = BuildBannerFace(banner.transform, 96f, 48f, false);
+            var visual = face.Visual;
+            var fill = face.Fill;
+            var border = face.Border;
+            var icon = face.Icon;
+            var title = face.Title;
+            var reason = face.Reason;
 
             var confetti = Rect(visual, "Confetti", Vector2.zero, HudLayout.BannerSize);
             Dot(confetti, "Dot1", new Vector2(-690f, 90f), 28f, Theme.Primary);

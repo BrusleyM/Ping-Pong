@@ -1,7 +1,9 @@
 using NUnit.Framework;
 using PingPong.Core;
 using PingPong.Presentation;
+using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace PingPong.Tests
 {
@@ -56,6 +58,25 @@ namespace PingPong.Tests
             Assert.That(border.r, Is.LessThan(_theme.TeamRed.r));
             Assert.That(border.g, Is.LessThan(_theme.TeamRed.g));
             Assert.That(border.b, Is.LessThan(_theme.TeamRed.b));
+        }
+
+        [Test]
+        public void ApplyingALookDressesTheFillTheBorderAndEveryText()
+        {
+            var host = new GameObject("host");
+            var fill = host.AddComponent<Image>();
+            var border = new GameObject("border").AddComponent<Image>();
+            var text = new GameObject("text").AddComponent<TextMeshProUGUI>();
+            var look = BannerLooks.Neutral(_theme);
+
+            look.Apply(fill, border, text);
+
+            Assert.That(fill.color, Is.EqualTo(look.Fill));
+            Assert.That(border.color, Is.EqualTo(look.Border));
+            Assert.That(text.color, Is.EqualTo(look.Text));
+            Object.DestroyImmediate(host);
+            Object.DestroyImmediate(border.gameObject);
+            Object.DestroyImmediate(text.gameObject);
         }
     }
 }

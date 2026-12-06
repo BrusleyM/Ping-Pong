@@ -110,11 +110,7 @@ namespace PingPong.Presentation
 
         void Dress(BannerKind kind, string title, string reason)
         {
-            BannerLook look = BannerLooks.For(_theme, kind);
-            _fill.color = look.Fill;
-            _border.color = look.Border;
-            _title.color = look.Text;
-            _reason.color = look.Text;
+            BannerLooks.For(_theme, kind).Apply(_fill, _border, _title, _reason);
             Fit(_title, title, _titleSize);
             Fit(_reason, reason, _reasonSize);
             _reason.gameObject.SetActive(reason.Length > 0);

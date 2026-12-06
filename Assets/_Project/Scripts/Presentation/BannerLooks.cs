@@ -1,5 +1,7 @@
 using PingPong.Core;
+using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace PingPong.Presentation
 {
@@ -17,6 +19,16 @@ namespace PingPong.Presentation
         public Color Border { get; }
 
         public Color Text { get; }
+
+        public void Apply(Image fill, Image border, params TMP_Text[] texts)
+        {
+            fill.color = Fill;
+            border.color = Border;
+            foreach (var text in texts)
+            {
+                text.color = Text;
+            }
+        }
     }
 
     public static class BannerLooks
@@ -30,9 +42,11 @@ namespace PingPong.Presentation
                 case BannerKind.Let: return new BannerLook(theme.Secondary, theme.SecondaryDark, theme.Ink);
                 case BannerKind.YourServe: return new BannerLook(theme.Accent, theme.AccentDark, theme.Ink);
                 case BannerKind.GameWon: return new BannerLook(theme.Accent, theme.AccentDark, theme.Ink);
-                default: return new BannerLook(theme.Surface, theme.Accent, Color.white);
+                default: return Neutral(theme);
             }
         }
+
+        public static BannerLook Neutral(UiTheme theme) => new BannerLook(theme.Surface, theme.Accent, Color.white);
     }
 
     public static class PlateLooks

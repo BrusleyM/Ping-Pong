@@ -171,6 +171,27 @@ namespace PingPong.Tests
         }
 
         [Test]
+        public void Every_prompt_is_numbered_in_order_out_of_the_ten_steps_of_the_tutorial()
+        {
+            _tutorial.Start();
+            PlayThroughIntroAndPaddle();
+            PlayThroughRules();
+            _scenario.ServeLanded.Raise();
+            _scenario.ReturnLanded.Raise();
+            _scenario.PracticeFinished.Raise();
+
+            var numbers = _scenario.Cues.Positions.ConvertAll(position => position.Number);
+            Assert.AreEqual(new[] { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 }, numbers);
+            Assert.That(_scenario.Cues.Positions, Has.All.Matches<StepPosition>(position => position.Total == 10));
+        }
+
+        [Test]
+        public void A_step_position_reads_as_step_n_of_m()
+        {
+            Assert.AreEqual("Step 3 of 10", new StepPosition(3, 10).Label);
+        }
+
+        [Test]
         public void Cancelling_the_tutorial_hides_the_prompt_and_releases_every_signal()
         {
             _tutorial.Start();
