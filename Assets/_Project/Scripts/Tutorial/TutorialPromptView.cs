@@ -9,6 +9,7 @@ namespace PingPong.Tutorial
     {
         [SerializeField] private Transform _visual;
         [SerializeField] private TMP_Text _text;
+        [SerializeField] private TMP_Text _stepLabel;
         [SerializeField] private GameObject _ownZone;
         [SerializeField] private GameObject _opponentZone;
         [SerializeField, Min(0.05f)] private float _popInSeconds = 0.25f;
@@ -20,6 +21,7 @@ namespace PingPong.Tutorial
         {
             Validation.Require(_visual, "the visual root", this);
             Validation.Require(_text, "the text", this);
+            Validation.Require(_stepLabel, "the step label", this);
             Validation.Require(_ownZone, "the own half zone", this);
             Validation.Require(_opponentZone, "the opponent half zone", this);
         }
@@ -30,9 +32,10 @@ namespace PingPong.Tutorial
             HideZones();
         }
 
-        public void ShowPrompt(string text)
+        public void ShowPrompt(string text, StepPosition position)
         {
             _stepText = text;
+            _stepLabel.text = position.Label;
             Display(text);
         }
 

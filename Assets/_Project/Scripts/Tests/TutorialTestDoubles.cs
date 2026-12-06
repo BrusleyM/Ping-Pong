@@ -30,7 +30,13 @@ namespace PingPong.Tests
     {
         public List<string> Journal { get; } = new List<string>();
 
-        public void ShowPrompt(string text) => Journal.Add($"show {text}");
+        public List<StepPosition> Positions { get; } = new List<StepPosition>();
+
+        public void ShowPrompt(string text, StepPosition position)
+        {
+            Journal.Add($"show {text}");
+            Positions.Add(position);
+        }
 
         public void HidePrompt() => Journal.Add("hide");
 

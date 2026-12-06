@@ -10,30 +10,34 @@ namespace PingPong.Tutorial
         private readonly IStepCondition _condition;
         private readonly float _seconds;
         private readonly TableZones? _zones;
+        private readonly StepNumbering _numbering;
+        private readonly int _number;
         private float _elapsedSeconds;
 
-        private PromptStep(string name, string text, ITutorialCues cues, IStepCondition condition, float seconds, TableZones? zones) : base(name)
+        private PromptStep(string name, string text, ITutorialCues cues, IStepCondition condition, float seconds, TableZones? zones, StepNumbering numbering) : base(name)
         {
             _text = text;
             _cues = cues;
             _condition = condition;
             _seconds = seconds;
             _zones = zones;
+            _numbering = numbering;
+            _number = numbering.Claim();
         }
 
-        public static PromptStep ForSeconds(string text, ITutorialCues cues, float seconds)
+        public static PromptStep ForSeconds(string text, ITutorialCues cues, StepNumbering numbering, float seconds)
         {
-            return new PromptStep(NameOf(text), text, cues, null, seconds, null);
+            return new PromptStep(NameOf(text), text, cues, null, seconds, null, numbering);
         }
 
-        public static PromptStep UntilSatisfied(string text, ITutorialCues cues, IStepCondition condition)
+        public static PromptStep UntilSatisfied(string text, ITutorialCues cues, StepNumbering numbering, IStepCondition condition)
         {
-            return new PromptStep(NameOf(text), text, cues, condition, 0f, null);
+            return new PromptStep(NameOf(text), text, cues, condition, 0f, null, numbering);
         }
 
-        public static PromptStep UntilSatisfiedOnZones(string text, ITutorialCues cues, IStepCondition condition, TableZones zones)
+        public static PromptStep UntilSatisfiedOnZones(string text, ITutorialCues cues, StepNumbering numbering, IStepCondition condition, TableZones zones)
         {
-            return new PromptStep(NameOf(text), text, cues, condition, 0f, zones);
+            return new PromptStep(NameOf(text), text, cues, condition, 0f, zones, numbering);
         }
 
         private static string NameOf(string text)
@@ -44,7 +48,7 @@ namespace PingPong.Tutorial
         protected override void OnEnter()
         {
             _elapsedSeconds = 0f;
-            _cues.ShowPrompt(_text);
+            _cues.ShowPrompt(_text, _numbering.PositionOf(_number));
 
             if (_zones.HasValue)
             {
