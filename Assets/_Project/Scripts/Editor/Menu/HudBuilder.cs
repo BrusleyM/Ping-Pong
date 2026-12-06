@@ -184,6 +184,7 @@ namespace PingPong.EditorTools
             BannerLooks.Neutral(Theme).Apply(face.Fill, face.Border, face.Title, face.Reason);
             var group = face.Visual.Find("Group");
             var continueButton = Button(group, "Continue", "Continue", "ui_button_primary", Vector2.zero, new Vector2(ContinueSize.x, ContinueSize.y), 44f, Color.white);
+            FitOnOneLine(continueButton.transform.Find("Label").GetComponent<TMP_Text>(), ContinueSize.x - 2f * ButtonLabelInset);
             var continueButtonSize = GetOrAdd<LayoutElement>(continueButton.gameObject);
             continueButtonSize.preferredWidth = ContinueSize.x;
             continueButtonSize.preferredHeight = ContinueSize.y;
