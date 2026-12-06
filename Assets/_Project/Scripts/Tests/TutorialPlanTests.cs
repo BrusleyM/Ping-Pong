@@ -19,7 +19,7 @@ namespace PingPong.Tests
             _tutorial = _scenario.BuildRunner();
         }
 
-        private string LastPrompt => _scenario.Cues.Journal.FindLast(entry => entry != "continue" && !entry.StartsWith("zones"));
+        private string LastPrompt => _scenario.Cues.Journal.FindLast(entry => entry != "continue" && entry != "back to menu" && !entry.StartsWith("zones"));
 
         private void PlayThroughIntroAndPaddle()
         {
@@ -28,20 +28,14 @@ namespace PingPong.Tests
             _scenario.PaddleHeld.Raise();
         }
 
-        private void PlayThroughRulesUpToScoringCard()
+        private void PlayThroughRules()
         {
             _scenario.ServeLanded.Raise();
             _scenario.ReturnLanded.Raise();
         }
 
-        private void PlayThroughRules()
-        {
-            PlayThroughRulesUpToScoringCard();
-            _scenario.Continued.Raise();
-        }
-
         [Test]
-        public void The_tutorial_has_an_intro_a_controllers_a_rules_and_a_play_stage_in_that_order()
+        public void The_tutorial_has_an_intro_a_controllers_a_rules_a_play_and_a_finish_stage_in_that_order()
         {
             var stageNames = new List<string>();
             _tutorial.StepEntered += (step, index) => stageNames.Add(step.Name);
@@ -50,8 +44,9 @@ namespace PingPong.Tests
             _tutorial.SkipCurrentStep();
             _tutorial.SkipCurrentStep();
             _tutorial.SkipCurrentStep();
+            _tutorial.SkipCurrentStep();
 
-            Assert.AreEqual(new[] { TutorialPlan.IntroStage, TutorialPlan.ControllersStage, TutorialPlan.RulesStage, TutorialPlan.PlayStage }, stageNames);
+            Assert.AreEqual(new[] { TutorialPlan.IntroStage, TutorialPlan.ControllersStage, TutorialPlan.RulesStage, TutorialPlan.PlayStage, TutorialPlan.FinishStage }, stageNames);
         }
 
         [Test]
@@ -92,7 +87,7 @@ namespace PingPong.Tests
         }
 
         [Test]
-        public void The_serve_lesson_explains_and_practises_the_serve_in_one_step_then_the_return_lesson_does_the_same_then_the_scoring_card_follows()
+        public void The_serve_lesson_explains_and_practises_the_serve_in_one_step_then_the_return_lesson_does_the_same_then_the_practice_game_follows()
         {
             _tutorial.Start();
             PlayThroughIntroAndPaddle();
@@ -102,7 +97,7 @@ namespace PingPong.Tests
             CollectionAssert.Contains(_scenario.Cues.Journal, $"show {TutorialText.ReturnLesson}");
 
             _scenario.ReturnLanded.Raise();
-            Assert.AreEqual($"show {TutorialText.ScoringRule}", LastPrompt);
+            Assert.AreEqual($"show {TutorialText.Practice(_scenario.PracticePoints)}", LastPrompt);
         }
 
         [Test]
@@ -115,6 +110,18 @@ namespace PingPong.Tests
             var shown = _scenario.Cues.Journal.FindAll(entry => entry.StartsWith("show "));
             Assert.AreEqual(1, shown.FindAll(entry => entry == $"show {TutorialText.ServeLesson}").Count);
             Assert.AreEqual(1, shown.FindAll(entry => entry == $"show {TutorialText.ReturnLesson}").Count);
+        }
+
+        [Test]
+        public void A_serve_made_before_the_serve_lesson_completes_only_the_serve_lesson_after_the_minimum_time()
+        {
+            _scenario.ServeLanded.AlreadySatisfied = true;
+            _tutorial.Start();
+
+            PlayThroughIntroAndPaddle();
+            _tutorial.Advance(Minimum + 0.1f);
+
+            Assert.AreEqual($"show {TutorialText.ReturnLesson}", LastPrompt);
         }
 
         [Test]
@@ -134,20 +141,7 @@ namespace PingPong.Tests
             Assert.AreEqual($"show {TutorialText.ReturnLesson}", LastPrompt);
 
             _tutorial.Advance(Minimum + 0.1f);
-            Assert.AreEqual($"show {TutorialText.ScoringRule}", LastPrompt);
-            Assert.AreEqual(TutorialPlan.RulesStage, _tutorial.CurrentStep.Name);
-        }
-
-        [Test]
-        public void A_serve_made_before_the_serve_lesson_completes_only_the_serve_lesson_after_the_minimum_time()
-        {
-            _scenario.ServeLanded.AlreadySatisfied = true;
-            _tutorial.Start();
-
-            PlayThroughIntroAndPaddle();
-            _tutorial.Advance(Minimum + 0.1f);
-
-            Assert.AreEqual($"show {TutorialText.ReturnLesson}", LastPrompt);
+            Assert.AreEqual($"show {TutorialText.Practice(_scenario.PracticePoints)}", LastPrompt);
         }
 
         [Test]
@@ -187,17 +181,47 @@ namespace PingPong.Tests
         }
 
         [Test]
-        public void The_practice_game_and_finishing_it_lead_to_the_closing_message_and_completion()
+        public void Finishing_the_practice_game_shows_the_scoring_rule_card_and_then_the_congratulations_with_a_back_to_menu_button()
         {
             _tutorial.Start();
             PlayThroughIntroAndPaddle();
             PlayThroughRules();
 
             _scenario.PracticeFinished.Raise();
-            Assert.AreEqual($"show {TutorialText.Finished}", LastPrompt);
+            Assert.AreEqual(TutorialPlan.FinishStage, _tutorial.CurrentStep.Name);
+            Assert.AreEqual($"show {TutorialText.ScoringRule}", LastPrompt);
 
-            _tutorial.Advance(3f);
+            _scenario.Continued.Raise();
+            Assert.AreEqual(new[] { $"show {TutorialText.Finished}", "back to menu" }, _scenario.Cues.Journal.GetRange(_scenario.Cues.Journal.Count - 2, 2));
+        }
+
+        [Test]
+        public void The_congratulations_never_ends_by_itself_and_ends_the_tutorial_only_when_back_to_menu_is_pressed()
+        {
+            _tutorial.Start();
+            PlayThroughIntroAndPaddle();
+            PlayThroughRules();
+            _scenario.PracticeFinished.Raise();
+            _scenario.Continued.Raise();
+
+            _tutorial.Advance(600f);
+            Assert.AreEqual(SequenceState.Running, _tutorial.State);
+
+            _scenario.BackToMenu.Raise();
             Assert.AreEqual(SequenceState.Completed, _tutorial.State);
+        }
+
+        [Test]
+        public void Pressing_back_to_menu_before_the_congratulations_does_nothing()
+        {
+            _tutorial.Start();
+            PlayThroughIntroAndPaddle();
+            PlayThroughRules();
+
+            _scenario.BackToMenu.Raise();
+
+            Assert.AreEqual(SequenceState.Running, _tutorial.State);
+            Assert.AreEqual(TutorialPlan.PlayStage, _tutorial.CurrentStep.Name);
         }
 
         [Test]
@@ -213,7 +237,7 @@ namespace PingPong.Tests
 
             _scenario.ReturnLanded.Raise();
             Assert.Greater(journal.LastIndexOf("zones off"), journal.LastIndexOf($"zones on {TableZones.OpponentHalf}"));
-            Assert.Less(journal.LastIndexOf("zones off"), journal.LastIndexOf($"show {TutorialText.ScoringRule}"));
+            Assert.Less(journal.LastIndexOf("zones off"), journal.LastIndexOf($"show {TutorialText.Practice(_scenario.PracticePoints)}"));
         }
 
         [Test]
@@ -249,6 +273,7 @@ namespace PingPong.Tests
             PlayThroughIntroAndPaddle();
             PlayThroughRules();
             _scenario.PracticeFinished.Raise();
+            _scenario.Continued.Raise();
 
             var numbers = _scenario.Cues.Positions.ConvertAll(position => position.Number);
             Assert.AreEqual(new[] { 1, 2, 3, 4, 5, 6, 7, 8 }, numbers);
@@ -286,15 +311,6 @@ namespace PingPong.Tests
         }
 
         [Test]
-        public void The_default_timing_profile_gives_the_closing_message_3_seconds()
-        {
-            var profile = UnityEngine.ScriptableObject.CreateInstance<TutorialProfile>();
-
-            Assert.AreEqual(3f, profile.Timing.FinishedSeconds);
-            UnityEngine.Object.DestroyImmediate(profile);
-        }
-
-        [Test]
         public void The_intro_and_the_rule_cards_never_move_on_by_themselves()
         {
             _tutorial.Start();
@@ -303,7 +319,8 @@ namespace PingPong.Tests
             Assert.AreEqual(1, _scenario.Cues.Positions.Count);
 
             PlayThroughIntroAndPaddle();
-            PlayThroughRulesUpToScoringCard();
+            PlayThroughRules();
+            _scenario.PracticeFinished.Raise();
             _tutorial.Advance(60f);
             Assert.AreEqual("continue", _scenario.Cues.Journal[_scenario.Cues.Journal.Count - 1]);
         }

@@ -9,6 +9,6 @@ namespace PingPong.Tutorial
         public const string ReturnLesson = "Let their ball bounce once on your side, then hit it back onto the lit zone";
         public const string ServeLesson = "Serve: let it bounce on your side first, then land it on theirs";
         public static string Practice(int points) => $"Practice game: first to {points} points wins";
-        public const string Finished = "You're ready. Have fun!";
+        public const string Finished = "Congratulations, you completed the tutorial!";
     }
 }

@@ -3,14 +3,20 @@ using Framework.Sequencing;
 
 namespace PingPong.Tutorial
 {
+    public enum PromptButton
+    {
+        None,
+        Continue,
+        BackToMenu,
+    }
+
     public sealed class PromptStep : StepBase
     {
         private readonly string _text;
         private readonly ITutorialCues _cues;
         private readonly IStepCondition _condition;
-        private readonly float _seconds;
         private readonly TableZones? _zones;
-        private readonly bool _offersContinue;
+        private readonly PromptButton _button;
         private readonly float _minimumSecondsWhenAlreadyDone;
         private readonly StepNumbering _numbering;
         private readonly int _number;
@@ -18,37 +24,36 @@ namespace PingPong.Tutorial
         private bool _arming;
         private bool _holdingAlreadyDone;
 
-        private PromptStep(string name, string text, ITutorialCues cues, IStepCondition condition, float seconds, TableZones? zones, bool offersContinue, float minimumSecondsWhenAlreadyDone, StepNumbering numbering) : base(name)
+        private PromptStep(string name, string text, ITutorialCues cues, IStepCondition condition, TableZones? zones, PromptButton button, float minimumSecondsWhenAlreadyDone, StepNumbering numbering) : base(name)
         {
             _text = text;
             _cues = cues;
             _condition = condition;
-            _seconds = seconds;
             _zones = zones;
-            _offersContinue = offersContinue;
+            _button = button;
             _minimumSecondsWhenAlreadyDone = minimumSecondsWhenAlreadyDone;
             _numbering = numbering;
             _number = numbering.Claim();
         }
 
-        public static PromptStep ForSeconds(string text, ITutorialCues cues, StepNumbering numbering, float seconds)
-        {
-            return new PromptStep(NameOf(text), text, cues, null, seconds, null, false, 0f, numbering);
-        }
-
         public static PromptStep UntilContinued(string text, ITutorialCues cues, StepNumbering numbering, IStepCondition continued)
         {
-            return new PromptStep(NameOf(text), text, cues, continued, 0f, null, true, 0f, numbering);
+            return new PromptStep(NameOf(text), text, cues, continued, null, PromptButton.Continue, 0f, numbering);
+        }
+
+        public static PromptStep UntilBackToMenu(string text, ITutorialCues cues, StepNumbering numbering, IStepCondition backToMenu)
+        {
+            return new PromptStep(NameOf(text), text, cues, backToMenu, null, PromptButton.BackToMenu, 0f, numbering);
         }
 
         public static PromptStep UntilSatisfied(string text, ITutorialCues cues, StepNumbering numbering, IStepCondition condition)
         {
-            return new PromptStep(NameOf(text), text, cues, condition, 0f, null, false, 0f, numbering);
+            return new PromptStep(NameOf(text), text, cues, condition, null, PromptButton.None, 0f, numbering);
         }
 
         public static PromptStep UntilSatisfiedOnZones(string text, ITutorialCues cues, StepNumbering numbering, IStepCondition condition, TableZones zones, float minimumSecondsWhenAlreadyDone)
         {
-            return new PromptStep(NameOf(text), text, cues, condition, 0f, zones, false, minimumSecondsWhenAlreadyDone, numbering);
+            return new PromptStep(NameOf(text), text, cues, condition, zones, PromptButton.None, minimumSecondsWhenAlreadyDone, numbering);
         }
 
         private static string NameOf(string text)
@@ -72,27 +77,25 @@ namespace PingPong.Tutorial
                 misses.Missed += _cues.FlagWrong;
             }
 
-            if (_offersContinue)
+            switch (_button)
             {
-                _cues.ShowContinue();
+                case PromptButton.Continue:
+                    _cues.ShowContinue();
+                    break;
+                case PromptButton.BackToMenu:
+                    _cues.ShowBackToMenu();
+                    break;
             }
 
-            if (_condition != null)
+            _condition.Satisfied += OnConditionMet;
+            _arming = true;
+            try
             {
-                _condition.Satisfied += OnConditionMet;
-                _arming = true;
-                try
-                {
-                    _condition.Arm();
-                }
-                finally
-                {
-                    _arming = false;
-                }
+                _condition.Arm();
             }
-            else if (_seconds <= 0f)
+            finally
             {
-                Finish();
+                _arming = false;
             }
         }
 
@@ -119,23 +122,13 @@ namespace PingPong.Tutorial
 
         protected override void OnAdvance(float deltaSeconds)
         {
-            if (_condition != null && !_holdingAlreadyDone)
+            if (!_holdingAlreadyDone)
             {
                 return;
             }
 
             _elapsedSeconds += deltaSeconds;
-            if (_holdingAlreadyDone)
-            {
-                if (_elapsedSeconds >= _minimumSecondsWhenAlreadyDone)
-                {
-                    Finish();
-                }
-
-                return;
-            }
-
-            if (_elapsedSeconds >= _seconds)
+            if (_elapsedSeconds >= _minimumSecondsWhenAlreadyDone)
             {
                 Finish();
             }
@@ -148,11 +141,8 @@ namespace PingPong.Tutorial
                 misses.Missed -= _cues.FlagWrong;
             }
 
-            if (_condition != null)
-            {
-                _condition.Satisfied -= OnConditionMet;
-                _condition.Disarm();
-            }
+            _condition.Satisfied -= OnConditionMet;
+            _condition.Disarm();
 
             if (_zones.HasValue)
             {

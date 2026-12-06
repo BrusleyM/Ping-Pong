@@ -66,7 +66,12 @@ namespace PingPong.Presentation
             _match.GameWon += OnGameWon;
             _match.Let += OnLet;
             _match.ServeOpened += OnServeOpened;
-            if (_modes != null) _modes.MatchStarted += Hide;
+            if (_modes != null)
+            {
+                _modes.MatchStarted += Hide;
+                _modes.MenuOpenChanged += OnMenuOpenChanged;
+            }
+
             Conceal();
         }
 
@@ -76,8 +81,18 @@ namespace PingPong.Presentation
             _match.GameWon -= OnGameWon;
             _match.Let -= OnLet;
             _match.ServeOpened -= OnServeOpened;
-            if (_modes != null) _modes.MatchStarted -= Hide;
+            if (_modes != null)
+            {
+                _modes.MatchStarted -= Hide;
+                _modes.MenuOpenChanged -= OnMenuOpenChanged;
+            }
+
             Hide();
+        }
+
+        void OnMenuOpenChanged(bool open)
+        {
+            if (open) Hide();
         }
 
         void OnPointWon(Side winner, PointReason reason)
@@ -107,6 +122,7 @@ namespace PingPong.Presentation
 
         void Show(BannerKind kind, string title, string reason)
         {
+            if (_modes != null && _modes.IsMenuOpen) return;
             Stop();
             Dress(kind, title, reason);
             Reveal();

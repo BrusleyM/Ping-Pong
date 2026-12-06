@@ -9,6 +9,7 @@ namespace PingPong.EditorTools
         internal static readonly Vector2 ServePillSize = new Vector2(170f, 52f);
         internal static readonly Vector2 NetSize = new Vector2(52f, 230f);
         internal const int DrawOverRoomGlassOrder = 100;
+        internal const float BannerTitlePixels = 96f;
         internal const int IconSize = 144;
         internal const int SlicedSourceSize = 128;
         internal const float PlateRadius = 44f;

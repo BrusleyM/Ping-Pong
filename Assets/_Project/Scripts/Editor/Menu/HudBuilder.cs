@@ -18,9 +18,9 @@ namespace PingPong.EditorTools
 
         private const float BoardMetres = 1.8f;
         private const float BoardPixels = 1200f;
-        private const float BannerMetres = 2.4f;
         private const float BannerCopyWidth = 1160f;
         private static readonly Vector2 ContinueSize = new Vector2(280f, 110f);
+        private static readonly Vector2 BackToMenuSize = new Vector2(440f, 110f);
         private const float BannerCopyMinimumWidth = 560f;
         private const float WrongZoneAlpha = 0.45f;
         private const string RightZoneMaterialPath = "Assets/_Project/Materials/ReturnZone.mat";
@@ -128,9 +128,9 @@ namespace PingPong.EditorTools
             internal TextMeshProUGUI Reason { get; }
         }
 
-        internal static BannerFace BuildBannerFace(Transform parent, float titleSize, float reasonSize, bool wrapTitle)
+        internal static BannerFace BuildBannerFace(Transform parent, float widthMetres, float titleSize, float reasonSize, bool wrapTitle)
         {
-            var canvas = WorldCanvas(parent, "Canvas", new Vector2(1600f, 300f), BannerMetres / HudLayout.BannerSize.x);
+            var canvas = WorldCanvas(parent, "Canvas", new Vector2(1600f, 300f), NetSignLayout.CanvasScale(widthMetres));
             var visual = Rect(canvas, "Visual", Vector2.zero, HudLayout.BannerSize);
             var fill = Picture(visual, "Fill", HudSprites.BannerFill, Vector2.zero, HudLayout.BannerSize);
             var border = Picture(visual, "Border", HudSprites.BannerOutline, Vector2.zero, HudLayout.BannerSize);
@@ -176,20 +176,15 @@ namespace PingPong.EditorTools
         private static void BuildTutorialPrompt(TutorialPromptView prompt)
         {
             Clear(prompt.transform);
+            var face = BuildBannerFace(prompt.transform, NetSignLayout.PromptWidthMetres, 52f, 40f, true);
             NetSignLayout.PlacePrompt(prompt.transform);
-            var face = BuildBannerFace(prompt.transform, 52f, 40f, true);
             face.Title.text = TutorialText.GrabPaddle;
             face.Reason.text = new StepPosition(1, 10).Label;
             face.Icon.sprite = MenuAssetsBuilder.SpriteAt(HudSprites.BallIcon);
             BannerLooks.Neutral(Theme).Apply(face.Fill, face.Border, face.Title, face.Reason);
             var group = face.Visual.Find("Group");
-            var continueButton = Button(group, "Continue", "Continue", "ui_button_primary", Vector2.zero, new Vector2(ContinueSize.x, ContinueSize.y), 44f, Color.white);
-            FitOnOneLine(continueButton.transform.Find("Label").GetComponent<TMP_Text>());
-            var continueButtonSize = GetOrAdd<LayoutElement>(continueButton.gameObject);
-            continueButtonSize.minWidth = ContinueSize.x;
-            continueButtonSize.preferredWidth = ContinueSize.x;
-            continueButtonSize.preferredHeight = ContinueSize.y;
-            continueButton.gameObject.SetActive(false);
+            var continueButton = FaceButton(group, "Continue", "Continue", ContinueSize);
+            var backToMenuButton = FaceButton(group, "BackToMenu", "Back to menu", BackToMenuSize);
             var canvas = face.Visual.parent.GetComponent<Canvas>();
             GetOrAdd<GraphicRaycaster>(canvas.gameObject);
             ModeMenuBuilder.AddCanvasInteraction(canvas);
@@ -203,11 +198,24 @@ namespace PingPong.EditorTools
                 canvas.transform.Find(surface).gameObject.SetActive(false);
             }
             Set(prompt, "_continueButton", continueButton);
+            Set(prompt, "_backToMenuButton", backToMenuButton);
             Set(prompt, "_wrongZoneMaterial", WrongZoneMaterial());
             Set(prompt, "_visual", face.Visual);
             Set(prompt, "_text", face.Title);
             Set(prompt, "_stepLabel", face.Reason);
             face.Visual.gameObject.SetActive(false);
+        }
+
+        private static PopButton FaceButton(Transform group, string name, string label, Vector2 size)
+        {
+            var button = Button(group, name, label, "ui_button_primary", Vector2.zero, size, 44f, Color.white);
+            FitOnOneLine(button.transform.Find("Label").GetComponent<TMP_Text>());
+            var layout = GetOrAdd<LayoutElement>(button.gameObject);
+            layout.minWidth = size.x;
+            layout.preferredWidth = size.x;
+            layout.preferredHeight = size.y;
+            button.gameObject.SetActive(false);
+            return button;
         }
 
         private static Material WrongZoneMaterial()
@@ -231,8 +239,8 @@ namespace PingPong.EditorTools
         private static void BuildBanner(MatchBanner banner)
         {
             Clear(banner.transform);
-            NetSignLayout.PlaceBanner(banner.transform);
-            var face = BuildBannerFace(banner.transform, 96f, 48f, false);
+            var face = BuildBannerFace(banner.transform, NetSignLayout.BannerWidthMetres, HudLayout.BannerTitlePixels, NetSignLayout.BannerReasonPixels, false);
+            NetSignLayout.PlaceBanner(banner);
             var visual = face.Visual;
             var fill = face.Fill;
             var border = face.Border;

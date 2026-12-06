@@ -12,5 +12,4 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9f34978d38289499b8124d1239b7f10e, type: 3}
   m_Name: TutorialProfile
   m_EditorClassIdentifier: PingPong.Tutorial::PingPong.Tutorial.TutorialProfile
-  _finishedSeconds: 3
   _lessonMinimumSecondsWhenAlreadyDone: 2.5

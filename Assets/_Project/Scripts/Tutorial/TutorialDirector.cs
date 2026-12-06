@@ -35,7 +35,7 @@ namespace PingPong.Tutorial
         private void Awake()
         {
             _task = GetComponent<SequentialTask>();
-            _signals = TutorialSignalFactory.Create(_paddle, _match, ContinueFeed.Of(_prompt), _modes.LocalPlayer, _profile.PracticePoints);
+            _signals = TutorialSignalFactory.Create(_paddle, _match, ButtonFeed.ForContinue(_prompt), ButtonFeed.ForBackToMenu(_prompt), _modes.LocalPlayer, _profile.PracticePoints);
             _tutorial = TutorialPlan.Build(_signals, _prompt, _profile.Timing, _profile.PracticePoints);
         }
 
@@ -46,6 +46,7 @@ namespace PingPong.Tutorial
                 _signals.Observe();
             }
 
+            _tutorial.StepEntered += PauseWhenFinishing;
             _tutorial.Completed += ReturnToMenu;
             _match.PointWon += ExplainPoint;
             _match.Changed += UpdatePromptSuppression;
@@ -54,6 +55,7 @@ namespace PingPong.Tutorial
 
         private void OnDisable()
         {
+            _tutorial.StepEntered -= PauseWhenFinishing;
             _tutorial.Completed -= ReturnToMenu;
             _match.PointWon -= ExplainPoint;
             _match.Changed -= UpdatePromptSuppression;
@@ -88,6 +90,17 @@ namespace PingPong.Tutorial
             }
         }
 
+        private void PauseWhenFinishing(ISequenceStep step, int index)
+        {
+            if (step.Name != TutorialPlan.FinishStage)
+            {
+                return;
+            }
+
+            _modes.SetMenuOpen(true);
+            _modes.SetPaused(true);
+        }
+
         private void ReturnToMenu()
         {
             var loader = _loader.Value;
@@ -96,6 +109,8 @@ namespace PingPong.Tutorial
                 return;
             }
 
+            _modes.SetPaused(false);
+            _modes.SetMenuOpen(false);
             _match.StopMatch();
             AppServices.PendingTutorial = false;
             loader.Load(SceneNames.Menu);
