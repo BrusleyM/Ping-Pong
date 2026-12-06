@@ -6,6 +6,7 @@ namespace PingPong.Tutorial
     public sealed class RememberedShotCondition : IStepCondition, IShotMisses
     {
         private readonly LocalShotCondition _shot;
+        private bool _observing;
         private bool _armed;
         private bool _happened;
 
@@ -19,9 +20,22 @@ namespace PingPong.Tutorial
         public event Action Satisfied;
         public event Action<TableHalf> Missed;
 
-        public void Observe() => _shot.Arm();
+        public void Observe()
+        {
+            if (_observing)
+            {
+                return;
+            }
 
-        public void StopObserving() => _shot.Disarm();
+            _observing = true;
+            _shot.Arm();
+        }
+
+        public void StopObserving()
+        {
+            _observing = false;
+            _shot.Disarm();
+        }
 
         public void Arm()
         {

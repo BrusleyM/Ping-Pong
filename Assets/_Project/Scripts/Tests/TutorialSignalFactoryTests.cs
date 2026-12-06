@@ -291,10 +291,23 @@ namespace PingPong.Tests
             var misses = CollectMisses((IShotMisses)_signals.ServeLanded, _signals.ServeLanded, () =>
             {
                 _match.Hit(LocalSide);
-                _match.Bounce(LocalSide);
+                _match.Bounce(Side.Far);
             });
 
             CollectionAssert.IsEmpty(misses);
+            Assert.AreEqual(0, CountSatisfied(_signals.ServeLanded, () => { }));
+        }
+
+        [Test]
+        public void Observing_twice_keeps_a_shot_already_in_the_air()
+        {
+            _match.Serve(LocalSide);
+            _match.Bounce(LocalSide);
+
+            _signals.Observe();
+            _match.Bounce(Side.Far);
+
+            Assert.AreEqual(1, CountSatisfied(_signals.ServeLanded, () => { }));
         }
 
         [Test]

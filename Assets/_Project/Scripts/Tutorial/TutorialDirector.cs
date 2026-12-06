@@ -41,6 +41,11 @@ namespace PingPong.Tutorial
 
         private void OnEnable()
         {
+            if (AppServices.PendingTutorial)
+            {
+                _signals.Observe();
+            }
+
             _tutorial.Completed += ReturnToMenu;
             _match.PointWon += ExplainPoint;
             _match.Changed += UpdatePromptSuppression;
@@ -60,7 +65,6 @@ namespace PingPong.Tutorial
         {
             if (AppServices.PendingTutorial)
             {
-                _signals.Observe();
                 _task.Play(_tutorial);
                 UpdatePromptSuppression();
             }
