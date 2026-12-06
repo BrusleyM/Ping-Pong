@@ -32,7 +32,12 @@ namespace PingPong.Presentation
         [SerializeField, Min(0.1f)] float _serveHold = 0.7f;
 
         Coroutine _running;
+        bool _showing;
         bool _serveQueued;
+
+        public event System.Action ShowingChanged;
+
+        public bool IsShowing => _showing;
 
         Side Local => _modes != null ? _modes.LocalPlayer : Side.Near;
 
@@ -62,7 +67,7 @@ namespace PingPong.Presentation
             _match.Let += OnLet;
             _match.ServeOpened += OnServeOpened;
             if (_modes != null) _modes.MatchStarted += Hide;
-            _visual.gameObject.SetActive(false);
+            Conceal();
         }
 
         void OnDisable()
@@ -72,6 +77,7 @@ namespace PingPong.Presentation
             _match.Let -= OnLet;
             _match.ServeOpened -= OnServeOpened;
             if (_modes != null) _modes.MatchStarted -= Hide;
+            Hide();
         }
 
         void OnPointWon(Side winner, PointReason reason)
@@ -96,14 +102,14 @@ namespace PingPong.Presentation
         void Hide()
         {
             Stop();
-            _visual.gameObject.SetActive(false);
+            Conceal();
         }
 
         void Show(BannerKind kind, string title, string reason)
         {
             Stop();
             Dress(kind, title, reason);
-            _visual.gameObject.SetActive(true);
+            Reveal();
             float hold = kind == BannerKind.YourServe ? _serveHold : _hold;
             _running = StartCoroutine(Animate(BannerKinds.StaysOnScreen(kind), hold));
         }
@@ -126,6 +132,18 @@ namespace PingPong.Presentation
             text.fontSize = TextFit.Size(baseSize, text.GetPreferredValues(value).x, _maxTextWidth);
         }
 
+        void Reveal() => SetShowing(true);
+
+        void Conceal() => SetShowing(false);
+
+        void SetShowing(bool showing)
+        {
+            _visual.gameObject.SetActive(showing);
+            if (_showing == showing) return;
+            _showing = showing;
+            ShowingChanged?.Invoke();
+        }
+
         void Stop()
         {
             _serveQueued = false;
@@ -140,7 +158,7 @@ namespace PingPong.Presentation
             if (stay) { _running = null; yield break; }
             yield return new WaitForSecondsRealtime(hold);
             yield return UiTween.Run(_popOut, t => _visual.localScale = Vector3.one * (1f - UiTween.EaseInCubic(t)));
-            _visual.gameObject.SetActive(false);
+            Conceal();
             _running = null;
             if (!_serveQueued) yield break;
             _serveQueued = false;

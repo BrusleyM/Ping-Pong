@@ -228,6 +228,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6e0907af968074fa8a0087edb6590560, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PingPong.Gameplay.GameModeController
+--- !u!114 &6904697596550735793 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 5051815316280693021, guid: 9000253e0268a43628753f1147383da2, type: 3}
+  m_PrefabInstance: {fileID: 1858243516819289772}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eb3e9a27881da44b1b7bd095c1f4bd95, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: PingPong.Presentation::PingPong.Presentation.MatchBanner
 --- !u!1001 &2612363746827343228
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -433,6 +444,10 @@ PrefabInstance:
       propertyPath: _modes
       value: 
       objectReference: {fileID: 6573216822067786992}
+    - target: {fileID: 598281725799517260, guid: 0886e30fa6c444bd8b3910fd2d9d41ea, type: 3}
+      propertyPath: _banner
+      value: 
+      objectReference: {fileID: 6904697596550735793}
     - target: {fileID: 598281725799517260, guid: 0886e30fa6c444bd8b3910fd2d9d41ea, type: 3}
       propertyPath: _paddle
       value: 

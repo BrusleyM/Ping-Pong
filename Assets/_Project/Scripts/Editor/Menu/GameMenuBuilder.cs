@@ -77,6 +77,7 @@ namespace PingPong.EditorTools
             Set(director, "_modes", FindOnly<GameModeController>(scene));
             Set(director, "_match", FindOnly<MatchController>(scene));
             Set(director, "_paddle", FindOnly<PaddleGrip>(scene));
+            Set(director, "_banner", FindOnly<MatchBanner>(scene));
             SetSeam(director, "_loader", SceneObjects.Find(scene, "SceneLoader").GetComponent<UnitySceneLoader>());
             var prompt = tutorial.GetComponentInChildren<TutorialPromptView>(true);
             Set(prompt, "_ownZone", SceneObjects.Find(scene, "OwnZone").gameObject);
