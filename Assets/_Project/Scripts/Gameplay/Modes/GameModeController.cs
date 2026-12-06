@@ -26,6 +26,7 @@ namespace PingPong.Gameplay
         [SerializeField] PhysicsPaddleContacts _physicsPaddle;
 
         bool _physicsPaddleWasOn;
+        readonly FirstServeToss _firstServeToss = new FirstServeToss(new SystemRandomSource());
 
         public GameMode Mode { get; private set; } = GameMode.Solo;
         public Side LocalPlayer => _localPlayer;
@@ -126,7 +127,13 @@ namespace PingPong.Gameplay
             Mode = GameMode.Solo;
             if (_ai != null) { _ai.Level = level; _ai.enabled = true; _ai.BeginMatch(); }
             _match.IsAuthority = true;
-            _match.StartMatch(_localPlayer, AnnounceMatchStart);
+            StartMatchWithToss();
+        }
+
+        void StartMatchWithToss()
+        {
+            if (_firstServeToss.TryDraw(FirstServeToss.Singles, _match.IsAuthority, out Side firstServer))
+                _match.StartMatch(firstServer, AnnounceMatchStart);
         }
 
         void AnnounceMatchStart()
@@ -243,7 +250,7 @@ namespace PingPong.Gameplay
 
         void StartHostedMatch()
         {
-            _match.StartMatch(LocalPlayer, AnnounceMatchStart);
+            StartMatchWithToss();
         }
 
         public void Restart()
