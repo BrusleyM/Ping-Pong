@@ -12,8 +12,10 @@ namespace PingPong.Platform.Online
 
         [SerializeField, Min(0f)] float _lateReturnMargin = 0.12f;
         [SerializeField, Min(0f)] float _longestLateReturn = 0.4f;
+        [SerializeField] OnlineVoiceRig _sessionPrefab;
 
         public string Region => _region;
+        public OnlineVoiceRig SessionPrefab => _sessionPrefab;
         public float ReopenRetrySeconds => _reopenRetrySeconds;
         public float LatencyReportSeconds => _latencyReportSeconds;
 

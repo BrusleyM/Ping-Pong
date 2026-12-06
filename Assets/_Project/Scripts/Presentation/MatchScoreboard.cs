@@ -48,13 +48,17 @@ namespace PingPong.Presentation
         void OnEnable()
         {
             _match.Changed += Refresh;
-            if (_modes != null) _modes.Changed += Refresh;
+            if (_modes == null) return;
+            _modes.Changed += Refresh;
+            _modes.VoiceChanged += Refresh;
         }
 
         void OnDisable()
         {
             _match.Changed -= Refresh;
-            if (_modes != null) _modes.Changed -= Refresh;
+            if (_modes == null) return;
+            _modes.Changed -= Refresh;
+            _modes.VoiceChanged -= Refresh;
         }
 
         void Awake()
@@ -91,7 +95,7 @@ namespace PingPong.Presentation
             SetName(_localName, MatchText.BoardName(local, local, mode), ref _shownLocalName);
             if (SetName(_opponentName, MatchText.BoardName(other, local, mode, _modes != null ? _modes.OpponentNickname : null), ref _shownOpponentName))
                 FitOpponentName();
-            SetName(_opponentLevel, mode == GameMode.Solo ? HudNames.OpponentLevel(_theme, _modes) : string.Empty, ref _shownOpponentLevel);
+            SetName(_opponentLevel, mode == GameMode.Solo ? HudNames.OpponentLevel(_theme, _modes) : MatchText.VoiceStatus(_modes != null ? _modes.Voice : null), ref _shownOpponentLevel);
             ShowScore(_localScore, l, ref _shownLocal, ref _localPunch);
             ShowScore(_opponentScore, o, ref _shownOpponent, ref _opponentPunch);
             ShowServe(_localServe, local);

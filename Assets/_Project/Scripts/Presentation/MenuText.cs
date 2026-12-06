@@ -85,6 +85,11 @@ namespace PingPong.Presentation
         public static string CodeSlots(string digits) =>
             string.Join(" ", digits.PadRight(RoomCode.Length, '_').ToCharArray());
 
+        public static string Microphone(VoiceControls voice) =>
+            !voice.MicrophoneAllowed ? "Mic: not allowed" : voice.MicrophoneMuted ? "Mic: OFF" : "Mic: ON";
+
+        public static string FriendVoice(VoiceControls voice) => voice.PeerMuted ? "Friend: muted" : "Friend: heard";
+
         public static string PauseEyebrow(bool canPause) => canPause ? "TAKE A BREAK" : "ONLINE MATCH";
         public static string PauseHeading(bool canPause) => canPause ? "Paused" : "Match still running";
 

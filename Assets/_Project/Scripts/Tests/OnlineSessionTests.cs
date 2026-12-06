@@ -52,6 +52,32 @@ namespace PingPong.Tests
         }
 
         [Test]
+        public void Voice_is_offered_only_while_playing_with_a_friend()
+        {
+            Assert.That(_modes.Voice, Is.Null);
+
+            HostAGameWithAPointPlayed();
+            Assert.That(_modes.Voice, Is.SameAs(_network.Voice));
+
+            _modes.LeaveOnline();
+            Assert.That(_modes.Voice, Is.Null);
+        }
+
+        [Test]
+        public void The_mode_controller_stops_listening_to_voice_after_leaving()
+        {
+            int announcements = 0;
+            _modes.VoiceChanged += () => announcements++;
+            HostAGameWithAPointPlayed();
+            _network.Voice.ToggleMicrophone();
+
+            _modes.LeaveOnline();
+            _network.Voice.ToggleMicrophone();
+
+            Assert.That(announcements, Is.EqualTo(1));
+        }
+
+        [Test]
         public void TheHostPlayingAgainStartsAFreshGame()
         {
             HostAGameWithAPointPlayed();

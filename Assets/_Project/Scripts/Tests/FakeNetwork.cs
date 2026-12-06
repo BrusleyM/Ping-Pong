@@ -4,13 +4,14 @@ using PingPong.Core;
 
 namespace PingPong.Tests
 {
-    public sealed class FakeNetwork : INetworkMatch
+    public sealed class FakeNetwork : INetworkMatch, IVoiceNetwork
     {
         public readonly List<StrikeCommand> Sent = new List<StrikeCommand>();
 
         public bool IsHost { get; set; }
         public bool PlayersCanPause { get; set; } = true;
         public float LateReturnSeconds { get; set; }
+        public VoiceControls Voice { get; } = new VoiceControls();
         public readonly List<BallState> PublishedBalls = new List<BallState>();
         public bool IsConnected => true;
         public bool PeerIsReady { get; private set; }

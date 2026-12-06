@@ -29,6 +29,9 @@ namespace PingPong.Presentation
         public static string BoardName(Side side, Side local, GameMode mode, string friend = null) =>
             side == local ? PlayerBoardName : mode == GameMode.Solo ? AiBoardName : friend?.ToUpperInvariant() ?? OpponentBoardName;
 
+        public static string VoiceStatus(VoiceControls voice) =>
+            voice == null ? string.Empty : voice.PeerMuted ? "Muted" : voice.PeerIsTalking ? "Talking" : string.Empty;
+
         public static string OpponentName(GameMode mode, string aiLevelName, string friend = null) =>
             mode == GameMode.Solo && !string.IsNullOrEmpty(aiLevelName) ? $"AI ({aiLevelName})" : friend ?? "Opponent";
 

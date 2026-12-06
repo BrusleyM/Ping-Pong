@@ -8,6 +8,10 @@
         "PingPong.Platform.Online",
         "Fusion.Unity",
         "Fusion.Unity.Editor",
+        "Photon.Realtime",
+        "PhotonVoice",
+        "PhotonVoice.API",
+        "PhotonVoice.Fusion",
         "PingPong.Editor"
     ],
     "includePlatforms": [
