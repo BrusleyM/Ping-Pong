@@ -20,12 +20,10 @@ namespace PingPong.Tutorial
                 .Stage(ControllersStage, controllers => controllers
                     .Then(PromptStep.UntilSatisfied(TutorialText.GrabPaddle, cues, numbering, signals.PaddleHeld)))
                 .Stage(RulesStage, rules => rules
-                    .Then(PromptStep.UntilContinued(TutorialText.ServeRule, cues, numbering, signals.Continued))
-                    .Then(PromptStep.UntilContinued(TutorialText.ReturnRule, cues, numbering, signals.Continued))
-                    .Then(PromptStep.UntilContinued(TutorialText.ScoringRule, cues, numbering, signals.Continued)))
-                .Stage(PlayStage, play => play
                     .Then(PromptStep.UntilSatisfiedOnZones(TutorialText.ServeLesson, cues, numbering, signals.ServeLanded, TableZones.BothHalves))
                     .Then(PromptStep.UntilSatisfiedOnZones(TutorialText.ReturnLesson, cues, numbering, signals.ReturnLanded, TableZones.OpponentHalf))
+                    .Then(PromptStep.UntilContinued(TutorialText.ScoringRule, cues, numbering, signals.Continued)))
+                .Stage(PlayStage, play => play
                     .Then(PromptStep.UntilSatisfied(TutorialText.Practice(practicePoints), cues, numbering, signals.PracticeFinished))
                     .Then(PromptStep.ForSeconds(TutorialText.Finished, cues, numbering, timing.FinishedSeconds)))
                 .Build();

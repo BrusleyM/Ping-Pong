@@ -13,12 +13,24 @@ namespace PingPong.Tutorial
 
         public static TutorialSignals Create(PaddleHoldFeed paddle, MatchFeed match, ContinueFeed continueFeed, Side localPlayer, int practicePoints)
         {
+            var serve = ServeLanded(match, localPlayer);
+            var returned = ReturnLanded(match, localPlayer);
             return new TutorialSignals(
                 Continued(continueFeed),
                 PaddleHeld(paddle),
-                ServeLanded(match, localPlayer),
-                ReturnLanded(match, localPlayer),
-                PracticeFinished(match, practicePoints));
+                serve,
+                returned,
+                PracticeFinished(match, practicePoints),
+                () =>
+                {
+                    serve.Observe();
+                    returned.Observe();
+                },
+                () =>
+                {
+                    serve.StopObserving();
+                    returned.StopObserving();
+                });
         }
 
         private static EventCondition Continued(ContinueFeed feed)
@@ -48,14 +60,14 @@ namespace PingPong.Tutorial
                 () => paddle.HeldBy() != Hand.None);
         }
 
-        private static LocalShotCondition ServeLanded(MatchFeed match, Side localPlayer)
+        private static RememberedShotCondition ServeLanded(MatchFeed match, Side localPlayer)
         {
-            return new LocalShotCondition(match, localPlayer, localPlayer, localPlayer.Opponent());
+            return new RememberedShotCondition(new LocalShotCondition(match, localPlayer, MatchPhase.WaitingForServe, localPlayer, localPlayer.Opponent()));
         }
 
-        private static LocalShotCondition ReturnLanded(MatchFeed match, Side localPlayer)
+        private static RememberedShotCondition ReturnLanded(MatchFeed match, Side localPlayer)
         {
-            return new LocalShotCondition(match, localPlayer, localPlayer.Opponent());
+            return new RememberedShotCondition(new LocalShotCondition(match, localPlayer, MatchPhase.Rally, localPlayer.Opponent()));
         }
 
         private static EventCondition PracticeFinished(MatchFeed match, int pointsToEnd)
