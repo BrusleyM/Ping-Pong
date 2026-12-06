@@ -13,3 +13,4 @@ MonoBehaviour:
   m_Name: TutorialProfile
   m_EditorClassIdentifier: PingPong.Tutorial::PingPong.Tutorial.TutorialProfile
   _finishedSeconds: 3
+  _lessonMinimumSecondsWhenAlreadyDone: 2.5

@@ -11,11 +11,14 @@ namespace PingPong.Tutorial
         private readonly float _seconds;
         private readonly TableZones? _zones;
         private readonly bool _offersContinue;
+        private readonly float _minimumSecondsWhenAlreadyDone;
         private readonly StepNumbering _numbering;
         private readonly int _number;
         private float _elapsedSeconds;
+        private bool _arming;
+        private bool _holdingAlreadyDone;
 
-        private PromptStep(string name, string text, ITutorialCues cues, IStepCondition condition, float seconds, TableZones? zones, bool offersContinue, StepNumbering numbering) : base(name)
+        private PromptStep(string name, string text, ITutorialCues cues, IStepCondition condition, float seconds, TableZones? zones, bool offersContinue, float minimumSecondsWhenAlreadyDone, StepNumbering numbering) : base(name)
         {
             _text = text;
             _cues = cues;
@@ -23,28 +26,29 @@ namespace PingPong.Tutorial
             _seconds = seconds;
             _zones = zones;
             _offersContinue = offersContinue;
+            _minimumSecondsWhenAlreadyDone = minimumSecondsWhenAlreadyDone;
             _numbering = numbering;
             _number = numbering.Claim();
         }
 
         public static PromptStep ForSeconds(string text, ITutorialCues cues, StepNumbering numbering, float seconds)
         {
-            return new PromptStep(NameOf(text), text, cues, null, seconds, null, false, numbering);
+            return new PromptStep(NameOf(text), text, cues, null, seconds, null, false, 0f, numbering);
         }
 
         public static PromptStep UntilContinued(string text, ITutorialCues cues, StepNumbering numbering, IStepCondition continued)
         {
-            return new PromptStep(NameOf(text), text, cues, continued, 0f, null, true, numbering);
+            return new PromptStep(NameOf(text), text, cues, continued, 0f, null, true, 0f, numbering);
         }
 
         public static PromptStep UntilSatisfied(string text, ITutorialCues cues, StepNumbering numbering, IStepCondition condition)
         {
-            return new PromptStep(NameOf(text), text, cues, condition, 0f, null, false, numbering);
+            return new PromptStep(NameOf(text), text, cues, condition, 0f, null, false, 0f, numbering);
         }
 
-        public static PromptStep UntilSatisfiedOnZones(string text, ITutorialCues cues, StepNumbering numbering, IStepCondition condition, TableZones zones)
+        public static PromptStep UntilSatisfiedOnZones(string text, ITutorialCues cues, StepNumbering numbering, IStepCondition condition, TableZones zones, float minimumSecondsWhenAlreadyDone)
         {
-            return new PromptStep(NameOf(text), text, cues, condition, 0f, zones, false, numbering);
+            return new PromptStep(NameOf(text), text, cues, condition, 0f, zones, false, minimumSecondsWhenAlreadyDone, numbering);
         }
 
         private static string NameOf(string text)
@@ -55,6 +59,7 @@ namespace PingPong.Tutorial
         protected override void OnEnter()
         {
             _elapsedSeconds = 0f;
+            _holdingAlreadyDone = false;
             _cues.ShowPrompt(_text, _numbering.PositionOf(_number));
 
             if (_zones.HasValue)
@@ -74,8 +79,10 @@ namespace PingPong.Tutorial
 
             if (_condition != null)
             {
-                _condition.Satisfied += Finish;
+                _condition.Satisfied += OnConditionMet;
+                _arming = true;
                 _condition.Arm();
+                _arming = false;
             }
             else if (_seconds <= 0f)
             {
@@ -83,14 +90,35 @@ namespace PingPong.Tutorial
             }
         }
 
+        private void OnConditionMet()
+        {
+            if (_arming && _minimumSecondsWhenAlreadyDone > 0f)
+            {
+                _holdingAlreadyDone = true;
+                return;
+            }
+
+            Finish();
+        }
+
         protected override void OnAdvance(float deltaSeconds)
         {
-            if (_condition != null)
+            if (_condition != null && !_holdingAlreadyDone)
             {
                 return;
             }
 
             _elapsedSeconds += deltaSeconds;
+            if (_holdingAlreadyDone)
+            {
+                if (_elapsedSeconds >= _minimumSecondsWhenAlreadyDone)
+                {
+                    Finish();
+                }
+
+                return;
+            }
+
             if (_elapsedSeconds >= _seconds)
             {
                 Finish();
@@ -106,7 +134,7 @@ namespace PingPong.Tutorial
 
             if (_condition != null)
             {
-                _condition.Satisfied -= Finish;
+                _condition.Satisfied -= OnConditionMet;
                 _condition.Disarm();
             }
 

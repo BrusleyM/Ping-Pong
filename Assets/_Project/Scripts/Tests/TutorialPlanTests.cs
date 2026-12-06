@@ -116,25 +116,45 @@ namespace PingPong.Tests
         }
 
         [Test]
-        public void A_serve_and_a_return_made_during_the_intro_complete_both_lessons_the_moment_they_are_reached()
+        public void A_serve_and_a_return_made_during_the_intro_each_keep_their_lesson_up_for_the_minimum_time_and_then_complete_it()
         {
             _scenario.ServeLanded.AlreadySatisfied = true;
             _scenario.ReturnLanded.AlreadySatisfied = true;
             _tutorial.Start();
 
             PlayThroughIntroAndPaddle();
+            Assert.AreEqual($"show {TutorialText.ServeLesson}", LastPrompt);
 
+            _tutorial.Advance(2.4f);
+            Assert.AreEqual($"show {TutorialText.ServeLesson}", LastPrompt);
+
+            _tutorial.Advance(0.2f);
+            Assert.AreEqual($"show {TutorialText.ReturnLesson}", LastPrompt);
+
+            _tutorial.Advance(2.6f);
             Assert.AreEqual($"show {TutorialText.ScoringRule}", LastPrompt);
             Assert.AreEqual(TutorialPlan.RulesStage, _tutorial.CurrentStep.Name);
         }
 
         [Test]
-        public void A_serve_made_before_the_serve_lesson_completes_only_the_serve_lesson()
+        public void A_serve_made_before_the_serve_lesson_completes_only_the_serve_lesson_after_the_minimum_time()
         {
             _scenario.ServeLanded.AlreadySatisfied = true;
             _tutorial.Start();
 
             PlayThroughIntroAndPaddle();
+            _tutorial.Advance(3f);
+
+            Assert.AreEqual($"show {TutorialText.ReturnLesson}", LastPrompt);
+        }
+
+        [Test]
+        public void A_lesson_whose_shot_is_made_while_it_is_up_completes_at_once_with_no_minimum_time()
+        {
+            _tutorial.Start();
+            PlayThroughIntroAndPaddle();
+
+            _scenario.ServeLanded.Raise();
 
             Assert.AreEqual($"show {TutorialText.ReturnLesson}", LastPrompt);
         }
@@ -278,7 +298,7 @@ namespace PingPong.Tests
         {
             var misses = new MissingCondition();
             var cues = new RecordingCues();
-            var step = PromptStep.UntilSatisfiedOnZones("lesson", cues, new StepNumbering(), misses, TableZones.BothHalves);
+            var step = PromptStep.UntilSatisfiedOnZones("lesson", cues, new StepNumbering(), misses, TableZones.BothHalves, 0f);
             var runner = Framework.Sequencing.Sequence.Named("t").Stage("s", stage => stage.Then(step)).Build();
             runner.Start();
 

@@ -60,7 +60,7 @@ namespace PingPong.Tests
             PracticeFinished = new TestSignal();
             Cues = new RecordingCues();
             Signals = new TutorialSignals(Continued.Condition, PaddleHeld.Condition, ServeLanded.Condition, ReturnLanded.Condition, PracticeFinished.Condition);
-            Timing = new TutorialTiming(3f);
+            Timing = new TutorialTiming(3f, 2.5f);
         }
 
         public TestSignal Continued { get; }
