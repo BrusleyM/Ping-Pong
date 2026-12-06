@@ -116,8 +116,7 @@ namespace PingPong.EditorTools
             rect.localScale = Vector3.one * (CanvasMetres / 1600f);
 
             Cover(rect, "Backdrop");
-            ModeMenuBuilder.AddCanvasTemplate(canvas, "ISDK_RayCanvasInteraction", ModeMenuBuilder.RayCanvasTemplateGuid);
-            ModeMenuBuilder.AddCanvasTemplate(canvas, "ISDK_PokeCanvasInteraction", ModeMenuBuilder.PokeCanvasTemplateGuid);
+            ModeMenuBuilder.AddCanvasInteraction(canvas);
 
             var panels = new List<(MenuScreen screen, PanelPop panel)>();
             var links = new List<(PopButton button, MenuScreen target, bool back)>();

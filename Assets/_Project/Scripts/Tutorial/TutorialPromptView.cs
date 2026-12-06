@@ -1,5 +1,7 @@
 using PingPong.Presentation;
 using PingPong.Gameplay;
+using System;
+using System.Collections;
 using TMPro;
 using UnityEngine;
 
@@ -12,13 +14,27 @@ namespace PingPong.Tutorial
         [SerializeField] private TMP_Text _stepLabel;
         [SerializeField] private GameObject _ownZone;
         [SerializeField] private GameObject _opponentZone;
+        [SerializeField] private PopButton _continueButton;
+        [SerializeField] private GameObject[] _interactionSurfaces;
+        [SerializeField, Min(0f)] private float _continueDelaySeconds = 0.8f;
+        [SerializeField] private Material _wrongZoneMaterial;
+        [SerializeField, Min(0.1f)] private float _wrongZoneSeconds = 1f;
         [SerializeField, Min(0.05f)] private float _popInSeconds = 0.25f;
 
         private Coroutine _popIn;
         private string _stepText;
+        private Coroutine _wrongFlash;
+        private Coroutine _continueDelay;
+        private bool _ownZoneLit;
+        private bool _opponentZoneLit;
+        private Material _rightZoneMaterial;
+
+        public event Action ContinuePressed;
 
         private void OnValidate()
         {
+            Validation.Require(_continueButton, "the continue button", this);
+            Validation.Require(_wrongZoneMaterial, "the wrong zone material", this);
             Validation.Require(_visual, "the visual root", this);
             Validation.Require(_text, "the text", this);
             Validation.Require(_stepLabel, "the step label", this);
@@ -28,12 +44,55 @@ namespace PingPong.Tutorial
 
         private void OnEnable()
         {
+            _continueButton.Activated += RaiseContinuePressed;
             _visual.gameObject.SetActive(false);
             HideZones();
         }
 
+        private void OnDisable()
+        {
+            _continueButton.Activated -= RaiseContinuePressed;
+        }
+
+        private void RaiseContinuePressed() => ContinuePressed?.Invoke();
+
+        public void ShowContinue()
+        {
+            StopContinueDelay();
+            _continueDelay = StartCoroutine(ShowContinueAfterDelay());
+        }
+
+        private IEnumerator ShowContinueAfterDelay()
+        {
+            yield return new WaitForSeconds(_continueDelaySeconds);
+            _continueDelay = null;
+            SetContinueAvailable(true);
+        }
+
+        private void SetContinueAvailable(bool available)
+        {
+            _continueButton.gameObject.SetActive(available);
+            foreach (var surface in _interactionSurfaces)
+            {
+                surface.SetActive(available);
+            }
+        }
+
+        private void StopContinueDelay()
+        {
+            if (_continueDelay == null)
+            {
+                return;
+            }
+
+            StopCoroutine(_continueDelay);
+            _continueDelay = null;
+        }
+
         public void ShowPrompt(string text, StepPosition position)
         {
+            StopContinueDelay();
+            SetContinueAvailable(false);
             _stepText = text;
             _stepLabel.text = position.Label;
             Display(text);
@@ -63,20 +122,58 @@ namespace PingPong.Tutorial
         public void HidePrompt()
         {
             _stepText = null;
+            StopContinueDelay();
+            SetContinueAvailable(false);
             StopPopIn();
             _visual.gameObject.SetActive(false);
         }
 
         public void ShowZones(TableZones zones)
         {
-            _opponentZone.SetActive(true);
-            _ownZone.SetActive(zones == TableZones.BothHalves);
+            _opponentZoneLit = true;
+            _ownZoneLit = zones == TableZones.BothHalves;
+            ApplyZoneLighting();
         }
 
         public void HideZones()
         {
-            _opponentZone.SetActive(false);
-            _ownZone.SetActive(false);
+            _opponentZoneLit = false;
+            _ownZoneLit = false;
+            ApplyZoneLighting();
+        }
+
+        public void FlagWrong(TableHalf half)
+        {
+            ApplyZoneLighting();
+            _wrongFlash = StartCoroutine(FlashWrong(half == TableHalf.Own ? _ownZone : _opponentZone));
+        }
+
+        private IEnumerator FlashWrong(GameObject zone)
+        {
+            zone.GetComponent<Renderer>().sharedMaterial = _wrongZoneMaterial;
+            zone.SetActive(true);
+            yield return new WaitForSeconds(_wrongZoneSeconds);
+            _wrongFlash = null;
+            ApplyZoneLighting();
+        }
+
+        private void ApplyZoneLighting()
+        {
+            if (_wrongFlash != null)
+            {
+                StopCoroutine(_wrongFlash);
+                _wrongFlash = null;
+            }
+
+            if (_rightZoneMaterial == null)
+            {
+                _rightZoneMaterial = _opponentZone.GetComponent<Renderer>().sharedMaterial;
+            }
+
+            _ownZone.GetComponent<Renderer>().sharedMaterial = _rightZoneMaterial;
+            _opponentZone.GetComponent<Renderer>().sharedMaterial = _rightZoneMaterial;
+            _ownZone.SetActive(_ownZoneLit);
+            _opponentZone.SetActive(_opponentZoneLit);
         }
 
         private void StopPopIn()

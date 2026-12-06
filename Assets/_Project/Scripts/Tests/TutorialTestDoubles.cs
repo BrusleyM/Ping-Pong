@@ -43,21 +43,27 @@ namespace PingPong.Tests
         public void ShowZones(TableZones zones) => Journal.Add($"zones on {zones}");
 
         public void HideZones() => Journal.Add("zones off");
+
+        public void ShowContinue() => Journal.Add("continue");
+
+        public void FlagWrong(TableHalf half) => Journal.Add($"wrong {half}");
     }
 
     internal sealed class TutorialScenario
     {
         public TutorialScenario()
         {
+            Continued = new TestSignal();
             PaddleHeld = new TestSignal();
             ServeLanded = new TestSignal();
             ReturnLanded = new TestSignal();
             PracticeFinished = new TestSignal();
             Cues = new RecordingCues();
-            Signals = new TutorialSignals(PaddleHeld.Condition, ServeLanded.Condition, ReturnLanded.Condition, PracticeFinished.Condition);
-            Timing = new TutorialTiming(1f, 2f, 4f, 3f);
+            Signals = new TutorialSignals(Continued.Condition, PaddleHeld.Condition, ServeLanded.Condition, ReturnLanded.Condition, PracticeFinished.Condition);
+            Timing = new TutorialTiming(3f);
         }
 
+        public TestSignal Continued { get; }
         public TestSignal PaddleHeld { get; }
         public TestSignal ServeLanded { get; }
         public TestSignal ReturnLanded { get; }
