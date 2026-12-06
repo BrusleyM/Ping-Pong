@@ -7,6 +7,8 @@ namespace PingPong.Tests
 {
     public class TutorialPlanTests
     {
+        private float Minimum => _scenario.Timing.LessonMinimumSecondsWhenAlreadyDone;
+
         private TutorialScenario _scenario;
         private SequenceRunner _tutorial;
 
@@ -125,13 +127,13 @@ namespace PingPong.Tests
             PlayThroughIntroAndPaddle();
             Assert.AreEqual($"show {TutorialText.ServeLesson}", LastPrompt);
 
-            _tutorial.Advance(2.4f);
+            _tutorial.Advance(Minimum - 0.1f);
             Assert.AreEqual($"show {TutorialText.ServeLesson}", LastPrompt);
 
             _tutorial.Advance(0.2f);
             Assert.AreEqual($"show {TutorialText.ReturnLesson}", LastPrompt);
 
-            _tutorial.Advance(2.6f);
+            _tutorial.Advance(Minimum + 0.1f);
             Assert.AreEqual($"show {TutorialText.ScoringRule}", LastPrompt);
             Assert.AreEqual(TutorialPlan.RulesStage, _tutorial.CurrentStep.Name);
         }
@@ -143,9 +145,22 @@ namespace PingPong.Tests
             _tutorial.Start();
 
             PlayThroughIntroAndPaddle();
-            _tutorial.Advance(3f);
+            _tutorial.Advance(Minimum + 0.1f);
 
             Assert.AreEqual($"show {TutorialText.ReturnLesson}", LastPrompt);
+        }
+
+        [Test]
+        public void Playing_the_shot_again_while_the_lesson_is_held_does_not_end_it_early()
+        {
+            _scenario.ServeLanded.AlreadySatisfied = true;
+            _tutorial.Start();
+            PlayThroughIntroAndPaddle();
+
+            _scenario.ServeLanded.Raise();
+            _tutorial.Advance(Minimum - 0.1f);
+
+            Assert.AreEqual($"show {TutorialText.ServeLesson}", LastPrompt);
         }
 
         [Test]

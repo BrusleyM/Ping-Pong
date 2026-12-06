@@ -81,8 +81,14 @@ namespace PingPong.Tutorial
             {
                 _condition.Satisfied += OnConditionMet;
                 _arming = true;
-                _condition.Arm();
-                _arming = false;
+                try
+                {
+                    _condition.Arm();
+                }
+                finally
+                {
+                    _arming = false;
+                }
             }
             else if (_seconds <= 0f)
             {
@@ -92,9 +98,19 @@ namespace PingPong.Tutorial
 
         private void OnConditionMet()
         {
+            if (_holdingAlreadyDone)
+            {
+                return;
+            }
+
             if (_arming && _minimumSecondsWhenAlreadyDone > 0f)
             {
                 _holdingAlreadyDone = true;
+                if (_condition is IShotMisses misses)
+                {
+                    misses.Missed -= _cues.FlagWrong;
+                }
+
                 return;
             }
 
