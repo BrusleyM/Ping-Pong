@@ -64,6 +64,7 @@ namespace PingPong.Tutorial
             _bouncesSoFar++;
             if (_bouncesSoFar == _bounces.Length)
             {
+                Abandon();
                 Satisfied?.Invoke();
             }
         }
@@ -71,11 +72,26 @@ namespace PingPong.Tutorial
         private void OnPointWon(Side winner, PointReason reason)
         {
             var missedTheTarget = _struck && winner != _localPlayer;
-            var target = _bounces[_bouncesSoFar];
+            var half = missedTheTarget ? MissedHalf(reason) : TableHalf.Own;
             Abandon();
             if (missedTheTarget)
             {
-                Missed?.Invoke(HalfOf(target));
+                Missed?.Invoke(half);
+            }
+        }
+
+        private TableHalf MissedHalf(PointReason reason)
+        {
+            switch (reason)
+            {
+                case PointReason.ServeMissedOwnSide:
+                    return TableHalf.Opponent;
+                case PointReason.BouncedOnOwnSide:
+                case PointReason.ServeBouncedTwiceOnOwnSide:
+                case PointReason.DoubleBounce:
+                    return TableHalf.Own;
+                default:
+                    return HalfOf(_bounces[_bouncesSoFar]);
             }
         }
 

@@ -15,6 +15,8 @@ namespace PingPong.Tutorial
         [SerializeField] private GameObject _ownZone;
         [SerializeField] private GameObject _opponentZone;
         [SerializeField] private PopButton _continueButton;
+        [SerializeField] private GameObject[] _interactionSurfaces;
+        [SerializeField, Min(0f)] private float _continueDelaySeconds = 0.8f;
         [SerializeField] private Material _wrongZoneMaterial;
         [SerializeField, Min(0.1f)] private float _wrongZoneSeconds = 1f;
         [SerializeField, Min(0.05f)] private float _popInSeconds = 0.25f;
@@ -22,6 +24,7 @@ namespace PingPong.Tutorial
         private Coroutine _popIn;
         private string _stepText;
         private Coroutine _wrongFlash;
+        private Coroutine _continueDelay;
         private bool _ownZoneLit;
         private bool _opponentZoneLit;
         private Material _rightZoneMaterial;
@@ -53,11 +56,43 @@ namespace PingPong.Tutorial
 
         private void RaiseContinuePressed() => ContinuePressed?.Invoke();
 
-        public void ShowContinue() => _continueButton.gameObject.SetActive(true);
+        public void ShowContinue()
+        {
+            StopContinueDelay();
+            _continueDelay = StartCoroutine(ShowContinueAfterDelay());
+        }
+
+        private IEnumerator ShowContinueAfterDelay()
+        {
+            yield return new WaitForSeconds(_continueDelaySeconds);
+            _continueDelay = null;
+            SetContinueAvailable(true);
+        }
+
+        private void SetContinueAvailable(bool available)
+        {
+            _continueButton.gameObject.SetActive(available);
+            foreach (var surface in _interactionSurfaces)
+            {
+                surface.SetActive(available);
+            }
+        }
+
+        private void StopContinueDelay()
+        {
+            if (_continueDelay == null)
+            {
+                return;
+            }
+
+            StopCoroutine(_continueDelay);
+            _continueDelay = null;
+        }
 
         public void ShowPrompt(string text, StepPosition position)
         {
-            _continueButton.gameObject.SetActive(false);
+            StopContinueDelay();
+            SetContinueAvailable(false);
             _stepText = text;
             _stepLabel.text = position.Label;
             Display(text);
@@ -87,7 +122,8 @@ namespace PingPong.Tutorial
         public void HidePrompt()
         {
             _stepText = null;
-            _continueButton.gameObject.SetActive(false);
+            StopContinueDelay();
+            SetContinueAvailable(false);
             StopPopIn();
             _visual.gameObject.SetActive(false);
         }
@@ -96,19 +132,19 @@ namespace PingPong.Tutorial
         {
             _opponentZoneLit = true;
             _ownZoneLit = zones == TableZones.BothHalves;
-            RestoreZones();
+            ApplyZoneLighting();
         }
 
         public void HideZones()
         {
             _opponentZoneLit = false;
             _ownZoneLit = false;
-            RestoreZones();
+            ApplyZoneLighting();
         }
 
         public void FlagWrong(TableHalf half)
         {
-            RestoreZones();
+            ApplyZoneLighting();
             _wrongFlash = StartCoroutine(FlashWrong(half == TableHalf.Own ? _ownZone : _opponentZone));
         }
 
@@ -118,10 +154,10 @@ namespace PingPong.Tutorial
             zone.SetActive(true);
             yield return new WaitForSeconds(_wrongZoneSeconds);
             _wrongFlash = null;
-            RestoreZones();
+            ApplyZoneLighting();
         }
 
-        private void RestoreZones()
+        private void ApplyZoneLighting()
         {
             if (_wrongFlash != null)
             {

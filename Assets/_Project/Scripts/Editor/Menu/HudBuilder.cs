@@ -182,16 +182,24 @@ namespace PingPong.EditorTools
             face.Icon.sprite = MenuAssetsBuilder.SpriteAt(HudSprites.BallIcon);
             BannerLooks.Neutral(Theme).Apply(face.Fill, face.Border, face.Title, face.Reason);
             var group = face.Visual.Find("Group");
-            var proceed = Button(group, "Continue", "Continue", "ui_button_primary", Vector2.zero, new Vector2(ContinueSize.x, ContinueSize.y), 44f, Color.white);
-            var proceedSize = GetOrAdd<LayoutElement>(proceed.gameObject);
-            proceedSize.preferredWidth = ContinueSize.x;
-            proceedSize.preferredHeight = ContinueSize.y;
-            proceed.gameObject.SetActive(false);
+            var continueButton = Button(group, "Continue", "Continue", "ui_button_primary", Vector2.zero, new Vector2(ContinueSize.x, ContinueSize.y), 44f, Color.white);
+            var continueButtonSize = GetOrAdd<LayoutElement>(continueButton.gameObject);
+            continueButtonSize.preferredWidth = ContinueSize.x;
+            continueButtonSize.preferredHeight = ContinueSize.y;
+            continueButton.gameObject.SetActive(false);
             var canvas = face.Visual.parent.GetComponent<Canvas>();
             GetOrAdd<GraphicRaycaster>(canvas.gameObject);
-            ModeMenuBuilder.AddCanvasTemplate(canvas, "ISDK_RayCanvasInteraction", ModeMenuBuilder.RayCanvasTemplateGuid);
-            ModeMenuBuilder.AddCanvasTemplate(canvas, "ISDK_PokeCanvasInteraction", ModeMenuBuilder.PokeCanvasTemplateGuid);
-            Set(prompt, "_continueButton", proceed);
+            ModeMenuBuilder.AddCanvasInteraction(canvas);
+            SetArray(prompt, "_interactionSurfaces", new Object[]
+            {
+                canvas.transform.Find(ModeMenuBuilder.RayInteractionName).gameObject,
+                canvas.transform.Find(ModeMenuBuilder.PokeInteractionName).gameObject,
+            });
+            foreach (var surface in new[] { ModeMenuBuilder.RayInteractionName, ModeMenuBuilder.PokeInteractionName })
+            {
+                canvas.transform.Find(surface).gameObject.SetActive(false);
+            }
+            Set(prompt, "_continueButton", continueButton);
             Set(prompt, "_wrongZoneMaterial", WrongZoneMaterial());
             Set(prompt, "_visual", face.Visual);
             Set(prompt, "_text", face.Title);
@@ -201,17 +209,19 @@ namespace PingPong.EditorTools
 
         private static Material WrongZoneMaterial()
         {
-            var existing = AssetDatabase.LoadAssetAtPath<Material>(WrongZoneMaterialPath);
-            if (existing != null)
+            var wrong = AssetDatabase.LoadAssetAtPath<Material>(WrongZoneMaterialPath);
+            var right = AssetDatabase.LoadAssetAtPath<Material>(RightZoneMaterialPath);
+            if (wrong == null)
             {
-                return existing;
+                wrong = new Material(right);
+                AssetDatabase.CreateAsset(wrong, WrongZoneMaterialPath);
             }
 
-            var wrong = new Material(AssetDatabase.LoadAssetAtPath<Material>(RightZoneMaterialPath));
+            wrong.CopyPropertiesFromMaterial(right);
             var red = new Color(Theme.Danger.r, Theme.Danger.g, Theme.Danger.b, WrongZoneAlpha);
             wrong.SetColor("_BaseColor", red);
             wrong.SetColor("_Color", red);
-            AssetDatabase.CreateAsset(wrong, WrongZoneMaterialPath);
+            EditorUtility.SetDirty(wrong);
             return wrong;
         }
 

@@ -23,7 +23,7 @@ namespace PingPong.Tests
             public void CallLet() => Let?.Invoke();
             public void Bounce(Side side) => TableBounce?.Invoke(side);
             public int TableBounceListenerCount => TableBounce?.GetInvocationList().Length ?? 0;
-            public void WinPoint(Side side) => PointWon?.Invoke(side, default);
+            public void WinPoint(Side side, PointReason reason = default) => PointWon?.Invoke(side, reason);
 
             public MatchFeed Feed => new MatchFeed(
                 handler => PaddleHit += handler,
@@ -400,6 +400,49 @@ namespace PingPong.Tests
             {
                 _match.Hit(LocalSide);
                 _match.WinPoint(LocalSide);
+            });
+
+            CollectionAssert.IsEmpty(misses);
+        }
+
+        [Test]
+        public void A_serve_that_first_bounces_on_the_opponents_side_is_flagged_on_the_opponents_half_when_the_point_is_awarded_before_the_bounce_event_reaches_the_tutorial()
+        {
+            var misses = CollectMisses((IShotMisses)_signals.ServeLanded, _signals.ServeLanded, () =>
+            {
+                _match.Hit(LocalSide);
+                _match.WinPoint(Side.Far, PointReason.ServeMissedOwnSide);
+                _match.Bounce(Side.Far);
+            });
+
+            CollectionAssert.AreEqual(new[] { TableHalf.Opponent }, misses);
+        }
+
+        [Test]
+        public void A_return_that_bounces_on_the_local_side_is_flagged_on_the_own_half_when_the_point_is_awarded_first()
+        {
+            var misses = CollectMisses((IShotMisses)_signals.ReturnLanded, _signals.ReturnLanded, () =>
+            {
+                _match.Hit(LocalSide);
+                _match.WinPoint(Side.Far, PointReason.BouncedOnOwnSide);
+                _match.Bounce(LocalSide);
+            });
+
+            CollectionAssert.AreEqual(new[] { TableHalf.Own }, misses);
+        }
+
+        [Test]
+        public void A_bounce_and_a_lost_point_after_the_shot_was_satisfied_flag_nothing_and_do_not_throw()
+        {
+            var misses = CollectMisses((IShotMisses)_signals.ReturnLanded, _signals.ReturnLanded, () =>
+            {
+                _match.Hit(LocalSide);
+                _match.Bounce(Side.Far);
+                Assert.DoesNotThrow(() =>
+                {
+                    _match.Bounce(Side.Far);
+                    _match.WinPoint(Side.Far);
+                });
             });
 
             CollectionAssert.IsEmpty(misses);
