@@ -15,14 +15,14 @@ namespace PingPong.Tutorial
             var numbering = new StepNumbering();
             return Sequence.Named(Name)
                 .Stage(IntroStage, intro => intro
-                    .Then(PromptStep.ForSeconds(TutorialText.Welcome, cues, numbering, timing.WelcomeSeconds))
-                    .Then(PromptStep.ForSeconds(TutorialText.Overview, cues, numbering, timing.OverviewSeconds)))
+                    .Then(PromptStep.UntilContinued(TutorialText.Welcome, cues, numbering, signals.Continued))
+                    .Then(PromptStep.UntilContinued(TutorialText.Overview, cues, numbering, signals.Continued)))
                 .Stage(ControllersStage, controllers => controllers
                     .Then(PromptStep.UntilSatisfied(TutorialText.GrabPaddle, cues, numbering, signals.PaddleHeld)))
                 .Stage(RulesStage, rules => rules
-                    .Then(PromptStep.ForSeconds(TutorialText.ServeRule, cues, numbering, timing.RuleSeconds))
-                    .Then(PromptStep.ForSeconds(TutorialText.ReturnRule, cues, numbering, timing.RuleSeconds))
-                    .Then(PromptStep.ForSeconds(TutorialText.ScoringRule, cues, numbering, timing.RuleSeconds)))
+                    .Then(PromptStep.UntilContinued(TutorialText.ServeRule, cues, numbering, signals.Continued))
+                    .Then(PromptStep.UntilContinued(TutorialText.ReturnRule, cues, numbering, signals.Continued))
+                    .Then(PromptStep.UntilContinued(TutorialText.ScoringRule, cues, numbering, signals.Continued)))
                 .Stage(PlayStage, play => play
                     .Then(PromptStep.UntilSatisfiedOnZones(TutorialText.ServeLesson, cues, numbering, signals.ServeLanded, TableZones.BothHalves))
                     .Then(PromptStep.UntilSatisfiedOnZones(TutorialText.ReturnLesson, cues, numbering, signals.ReturnLanded, TableZones.OpponentHalf))

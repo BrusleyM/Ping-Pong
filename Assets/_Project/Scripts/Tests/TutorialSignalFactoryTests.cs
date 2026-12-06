@@ -55,10 +55,20 @@ namespace PingPong.Tests
                 handler => HeldByChanged -= handler);
         }
 
+        private sealed class FakeContinue
+        {
+            public event Action Pressed;
+
+            public void Press() => Pressed?.Invoke();
+
+            public ContinueFeed Feed => new ContinueFeed(handler => Pressed += handler, handler => Pressed -= handler);
+        }
+
         private const Side LocalSide = Side.Near;
         private const int PracticePoints = 3;
 
         private FakePaddle _paddle;
+        private FakeContinue _continue;
         private FakeMatch _match;
         private TutorialSignals _signals;
 
@@ -66,8 +76,9 @@ namespace PingPong.Tests
         public void SetUp()
         {
             _paddle = new FakePaddle();
+            _continue = new FakeContinue();
             _match = new FakeMatch();
-            _signals = TutorialSignalFactory.Create(_paddle.Feed, _match.Feed, LocalSide, PracticePoints);
+            _signals = TutorialSignalFactory.Create(_paddle.Feed, _match.Feed, _continue.Feed, LocalSide, PracticePoints);
         }
 
         private static int CountSatisfied(Framework.Sequencing.IStepCondition condition, Action raise)
@@ -315,6 +326,83 @@ namespace PingPong.Tests
             _signals.PracticeFinished.Disarm();
 
             Assert.AreEqual(0, _match.PointWonListenerCount);
+        }
+
+        private static System.Collections.Generic.List<TableHalf> CollectMisses(IShotMisses source, Framework.Sequencing.IStepCondition condition, Action raise)
+        {
+            var misses = new System.Collections.Generic.List<TableHalf>();
+            source.Missed += misses.Add;
+            condition.Arm();
+            raise();
+            condition.Disarm();
+            return misses;
+        }
+
+        [Test]
+        public void Pressing_continue_satisfies_the_continued_signal()
+        {
+            Assert.AreEqual(1, CountSatisfied(_signals.Continued, () => _continue.Press()));
+        }
+
+        [Test]
+        public void A_serve_whose_first_bounce_is_on_the_opponents_side_flags_the_opponents_half()
+        {
+            var misses = CollectMisses((IShotMisses)_signals.ServeLanded, _signals.ServeLanded, () =>
+            {
+                _match.Hit(LocalSide);
+                _match.Bounce(Side.Far);
+            });
+
+            CollectionAssert.AreEqual(new[] { TableHalf.Opponent }, misses);
+        }
+
+        [Test]
+        public void A_return_that_bounces_on_the_local_side_flags_the_own_half()
+        {
+            var misses = CollectMisses((IShotMisses)_signals.ReturnLanded, _signals.ReturnLanded, () =>
+            {
+                _match.Hit(LocalSide);
+                _match.Bounce(LocalSide);
+            });
+
+            CollectionAssert.AreEqual(new[] { TableHalf.Own }, misses);
+        }
+
+        [Test]
+        public void A_return_that_goes_out_and_loses_the_point_flags_the_opponents_half()
+        {
+            var misses = CollectMisses((IShotMisses)_signals.ReturnLanded, _signals.ReturnLanded, () =>
+            {
+                _match.Hit(LocalSide);
+                _match.WinPoint(Side.Far);
+            });
+
+            CollectionAssert.AreEqual(new[] { TableHalf.Opponent }, misses);
+        }
+
+        [Test]
+        public void A_wrong_bounce_followed_by_the_lost_point_flags_only_once()
+        {
+            var misses = CollectMisses((IShotMisses)_signals.ReturnLanded, _signals.ReturnLanded, () =>
+            {
+                _match.Hit(LocalSide);
+                _match.Bounce(LocalSide);
+                _match.WinPoint(Side.Far);
+            });
+
+            Assert.AreEqual(1, misses.Count);
+        }
+
+        [Test]
+        public void A_point_the_local_player_wins_after_hitting_flags_nothing()
+        {
+            var misses = CollectMisses((IShotMisses)_signals.ReturnLanded, _signals.ReturnLanded, () =>
+            {
+                _match.Hit(LocalSide);
+                _match.WinPoint(LocalSide);
+            });
+
+            CollectionAssert.IsEmpty(misses);
         }
     }
 }

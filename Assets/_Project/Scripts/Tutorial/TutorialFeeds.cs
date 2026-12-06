@@ -26,6 +26,25 @@ namespace PingPong.Tutorial
         }
     }
 
+    public sealed class ContinueFeed
+    {
+        public ContinueFeed(Action<Action> subscribe, Action<Action> unsubscribe)
+        {
+            Subscribe = subscribe;
+            Unsubscribe = unsubscribe;
+        }
+
+        public Action<Action> Subscribe { get; }
+        public Action<Action> Unsubscribe { get; }
+
+        public static ContinueFeed Of(TutorialPromptView prompt)
+        {
+            return new ContinueFeed(
+                handler => prompt.ContinuePressed += handler,
+                handler => prompt.ContinuePressed -= handler);
+        }
+    }
+
     public sealed class MatchFeed
     {
         public MatchFeed(

@@ -17,20 +17,20 @@ namespace PingPong.Tests
             _tutorial = _scenario.BuildRunner();
         }
 
-        private string LastPrompt => _scenario.Cues.Journal[_scenario.Cues.Journal.Count - 1];
+        private string LastPrompt => _scenario.Cues.Journal.FindLast(entry => entry != "continue");
 
         private void PlayThroughIntroAndPaddle()
         {
-            _tutorial.Advance(1f);
-            _tutorial.Advance(2f);
+            _scenario.Continued.Raise();
+            _scenario.Continued.Raise();
             _scenario.PaddleHeld.Raise();
         }
 
         private void PlayThroughRules()
         {
-            _tutorial.Advance(4f);
-            _tutorial.Advance(4f);
-            _tutorial.Advance(4f);
+            _scenario.Continued.Raise();
+            _scenario.Continued.Raise();
+            _scenario.Continued.Raise();
         }
 
         [Test]
@@ -48,14 +48,14 @@ namespace PingPong.Tests
         }
 
         [Test]
-        public void The_intro_shows_the_welcome_and_the_overview_for_their_durations()
+        public void The_intro_shows_the_welcome_and_the_overview_each_with_a_continue_button()
         {
             _tutorial.Start();
-            _tutorial.Advance(1f);
-            _tutorial.Advance(2f);
+            _scenario.Continued.Raise();
+            _scenario.Continued.Raise();
 
             Assert.AreEqual(
-                new[] { $"show {TutorialText.Welcome}", "hide", $"show {TutorialText.Overview}", "hide", $"show {TutorialText.GrabPaddle}" },
+                new[] { $"show {TutorialText.Welcome}", "continue", "hide", $"show {TutorialText.Overview}", "continue", "hide", $"show {TutorialText.GrabPaddle}" },
                 _scenario.Cues.Journal);
         }
 
@@ -76,23 +76,23 @@ namespace PingPong.Tests
             _scenario.PaddleHeld.AlreadySatisfied = true;
             var tutorial = _scenario.BuildRunner();
             tutorial.Start();
-            tutorial.Advance(1f);
-            tutorial.Advance(2f);
+            _scenario.Continued.Raise();
+            _scenario.Continued.Raise();
 
             Assert.AreEqual($"show {TutorialText.ServeRule}", LastPrompt);
             Assert.AreEqual(0, _scenario.PaddleHeld.ListenerCount);
         }
 
         [Test]
-        public void The_rule_cards_follow_each_other_serve_then_return_then_scoring_each_for_the_rule_duration()
+        public void The_rule_cards_follow_each_other_serve_then_return_then_scoring_each_when_the_player_continues()
         {
             _tutorial.Start();
             PlayThroughIntroAndPaddle();
 
-            _tutorial.Advance(4f);
+            _scenario.Continued.Raise();
             Assert.AreEqual($"show {TutorialText.ReturnRule}", LastPrompt);
 
-            _tutorial.Advance(4f);
+            _scenario.Continued.Raise();
             Assert.AreEqual($"show {TutorialText.ScoringRule}", LastPrompt);
         }
 
@@ -160,8 +160,8 @@ namespace PingPong.Tests
         public void Skipping_a_stage_hides_its_prompt_and_stops_listening_for_its_signal()
         {
             _tutorial.Start();
-            _tutorial.Advance(1f);
-            _tutorial.Advance(2f);
+            _scenario.Continued.Raise();
+            _scenario.Continued.Raise();
             Assert.AreEqual(1, _scenario.PaddleHeld.ListenerCount);
 
             _tutorial.SkipCurrentStep();
@@ -195,8 +195,8 @@ namespace PingPong.Tests
         public void Cancelling_the_tutorial_hides_the_prompt_and_releases_every_signal()
         {
             _tutorial.Start();
-            _tutorial.Advance(1f);
-            _tutorial.Advance(2f);
+            _scenario.Continued.Raise();
+            _scenario.Continued.Raise();
 
             _tutorial.Cancel();
 
@@ -216,15 +216,58 @@ namespace PingPong.Tests
         }
 
         [Test]
-        public void The_default_timing_profile_gives_the_welcome_2_5_seconds_the_overview_and_closing_3_seconds_and_each_rule_4_seconds()
+        public void The_default_timing_profile_gives_the_closing_message_3_seconds()
         {
             var profile = UnityEngine.ScriptableObject.CreateInstance<TutorialProfile>();
 
-            Assert.AreEqual(2.5f, profile.Timing.WelcomeSeconds);
-            Assert.AreEqual(3f, profile.Timing.OverviewSeconds);
-            Assert.AreEqual(4f, profile.Timing.RuleSeconds);
             Assert.AreEqual(3f, profile.Timing.FinishedSeconds);
             UnityEngine.Object.DestroyImmediate(profile);
+        }
+
+        [Test]
+        public void The_intro_and_the_rule_cards_never_move_on_by_themselves()
+        {
+            _tutorial.Start();
+            _tutorial.Advance(60f);
+            Assert.AreEqual($"show {TutorialText.Welcome}", _scenario.Cues.Journal[0]);
+            Assert.AreEqual(1, _scenario.Cues.Positions.Count);
+
+            PlayThroughIntroAndPaddle();
+            _tutorial.Advance(60f);
+            Assert.AreEqual("continue", _scenario.Cues.Journal[_scenario.Cues.Journal.Count - 1]);
+        }
+
+        [Test]
+        public void A_wrong_landing_reported_by_a_lesson_condition_flags_that_half_of_the_table()
+        {
+            var misses = new MissingCondition();
+            var cues = new RecordingCues();
+            var step = PromptStep.UntilSatisfiedOnZones("lesson", cues, new StepNumbering(), misses, TableZones.BothHalves);
+            var runner = Framework.Sequencing.Sequence.Named("t").Stage("s", stage => stage.Then(step)).Build();
+            runner.Start();
+
+            misses.Miss(TableHalf.Opponent);
+
+            CollectionAssert.Contains(cues.Journal, "wrong Opponent");
+            runner.Cancel();
+            misses.Miss(TableHalf.Own);
+            CollectionAssert.DoesNotContain(cues.Journal, "wrong Own");
+        }
+
+        private sealed class MissingCondition : Framework.Sequencing.IStepCondition, IShotMisses
+        {
+            public event System.Action Satisfied;
+            public event System.Action<TableHalf> Missed;
+
+            public void Arm()
+            {
+            }
+
+            public void Disarm()
+            {
+            }
+
+            public void Miss(TableHalf half) => Missed?.Invoke(half);
         }
     }
 }

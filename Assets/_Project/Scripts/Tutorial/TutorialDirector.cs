@@ -32,7 +32,7 @@ namespace PingPong.Tutorial
         private void Awake()
         {
             _task = GetComponent<SequentialTask>();
-            var signals = TutorialSignalFactory.Create(_paddle, _match, _modes.LocalPlayer, _profile.PracticePoints);
+            var signals = TutorialSignalFactory.Create(_paddle, _match, ContinueFeed.Of(_prompt), _modes.LocalPlayer, _profile.PracticePoints);
             _tutorial = TutorialPlan.Build(signals, _prompt, _profile.Timing, _profile.PracticePoints);
         }
 

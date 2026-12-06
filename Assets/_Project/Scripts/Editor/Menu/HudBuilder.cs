@@ -20,6 +20,11 @@ namespace PingPong.EditorTools
         private const float BoardPixels = 1200f;
         private const float BannerMetres = 2.4f;
         private const float BannerCopyWidth = 1160f;
+        private static readonly Vector2 ContinueSize = new Vector2(280f, 110f);
+        private const float BannerCopyMinimumWidth = 560f;
+        private const float WrongZoneAlpha = 0.45f;
+        private const string RightZoneMaterialPath = "Assets/_Project/Materials/ReturnZone.mat";
+        private const string WrongZoneMaterialPath = "Assets/_Project/Materials/ReturnZoneWrong.mat";
         private const float WrappedTitleHeight = 130f;
         private const float WrappedTitleMinimumShare = 0.6f;
 
@@ -156,7 +161,9 @@ namespace PingPong.EditorTools
             reason.textWrappingMode = TextWrappingModes.NoWrap;
             if (wrapTitle)
             {
-                GetOrAdd<LayoutElement>(copy.gameObject).preferredWidth = BannerCopyWidth;
+                var copySize = GetOrAdd<LayoutElement>(copy.gameObject);
+                copySize.preferredWidth = BannerCopyWidth;
+                copySize.minWidth = BannerCopyMinimumWidth;
                 GetOrAdd<LayoutElement>(title.gameObject).preferredHeight = WrappedTitleHeight;
                 title.enableAutoSizing = true;
                 title.fontSizeMax = titleSize;
@@ -174,10 +181,38 @@ namespace PingPong.EditorTools
             face.Reason.text = new StepPosition(1, 10).Label;
             face.Icon.sprite = MenuAssetsBuilder.SpriteAt(HudSprites.BallIcon);
             BannerLooks.Neutral(Theme).Apply(face.Fill, face.Border, face.Title, face.Reason);
+            var group = face.Visual.Find("Group");
+            var proceed = Button(group, "Continue", "Continue", "ui_button_primary", Vector2.zero, new Vector2(ContinueSize.x, ContinueSize.y), 44f, Color.white);
+            var proceedSize = GetOrAdd<LayoutElement>(proceed.gameObject);
+            proceedSize.preferredWidth = ContinueSize.x;
+            proceedSize.preferredHeight = ContinueSize.y;
+            proceed.gameObject.SetActive(false);
+            var canvas = face.Visual.parent.GetComponent<Canvas>();
+            GetOrAdd<GraphicRaycaster>(canvas.gameObject);
+            ModeMenuBuilder.AddCanvasTemplate(canvas, "ISDK_RayCanvasInteraction", ModeMenuBuilder.RayCanvasTemplateGuid);
+            ModeMenuBuilder.AddCanvasTemplate(canvas, "ISDK_PokeCanvasInteraction", ModeMenuBuilder.PokeCanvasTemplateGuid);
+            Set(prompt, "_continueButton", proceed);
+            Set(prompt, "_wrongZoneMaterial", WrongZoneMaterial());
             Set(prompt, "_visual", face.Visual);
             Set(prompt, "_text", face.Title);
             Set(prompt, "_stepLabel", face.Reason);
             face.Visual.gameObject.SetActive(false);
+        }
+
+        private static Material WrongZoneMaterial()
+        {
+            var existing = AssetDatabase.LoadAssetAtPath<Material>(WrongZoneMaterialPath);
+            if (existing != null)
+            {
+                return existing;
+            }
+
+            var wrong = new Material(AssetDatabase.LoadAssetAtPath<Material>(RightZoneMaterialPath));
+            var red = new Color(Theme.Danger.r, Theme.Danger.g, Theme.Danger.b, WrongZoneAlpha);
+            wrong.SetColor("_BaseColor", red);
+            wrong.SetColor("_Color", red);
+            AssetDatabase.CreateAsset(wrong, WrongZoneMaterialPath);
+            return wrong;
         }
 
         private static void BuildBanner(MatchBanner banner)
