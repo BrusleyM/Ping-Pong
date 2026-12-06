@@ -124,7 +124,7 @@ namespace PingPong.Gameplay
         {
             LeaveOnline();
             Mode = GameMode.Solo;
-            if (_ai != null) { _ai.Level = level; _ai.enabled = true; }
+            if (_ai != null) { _ai.Level = level; _ai.enabled = true; _ai.BeginMatch(); }
             _match.IsAuthority = true;
             _match.StartMatch(_localPlayer, AnnounceMatchStart);
         }

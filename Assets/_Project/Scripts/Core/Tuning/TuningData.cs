@@ -134,6 +134,44 @@ namespace PingPong.Core
         }
     }
 
+    [Serializable]
+    public struct AIMomentum
+    {
+        [Tooltip("Consecutive points in a row (won or lost) before the AI feels hot or cold.")] [Min(0)] public int StreakThreshold;
+        [Tooltip("Reaction time multiplier while on a hot streak; below 1 reacts sooner.")] [Min(0f)] public float HotReactionScale;
+        [Tooltip("Miss chance multiplier while on a hot streak.")] [Min(0f)] public float HotMissScale;
+        [Tooltip("Reaction time multiplier while on a cold streak; above 1 hesitates.")] [Min(0f)] public float ColdReactionScale;
+        [Tooltip("Miss chance multiplier while on a cold streak.")] [Min(0f)] public float ColdMissScale;
+        [Tooltip("Random share of the reaction time added or removed on every return, 0-1.")] [Range(0f, 1f)] public float ReactionJitter;
+
+        public static AIMomentum Default => new AIMomentum
+        {
+            StreakThreshold = 3,
+            HotReactionScale = 0.9f,
+            HotMissScale = 0.7f,
+            ColdReactionScale = 1.25f,
+            ColdMissScale = 1.5f,
+            ReactionJitter = 0.25f,
+        };
+
+        public static int StreakAfter(int streak, bool aiWonPoint)
+        {
+            int step = aiWonPoint ? 1 : -1;
+            return Math.Sign(streak) == step ? streak + step : step;
+        }
+
+        public AIDifficulty Apply(AIDifficulty level, int streak)
+        {
+            if (StreakThreshold <= 0 || Mathf.Abs(streak) < StreakThreshold) return level;
+            bool hot = streak > 0;
+            level.ReactionTime *= hot ? HotReactionScale : ColdReactionScale;
+            level.MissChance = Mathf.Clamp01(level.MissChance * (hot ? HotMissScale : ColdMissScale));
+            return level;
+        }
+
+        public float JitteredReaction(float reactionTime, float unit) => reactionTime * (1f + (unit * 2f - 1f) * ReactionJitter);
+    }
+
     /// <summary>AI behaviour shared by all difficulty levels.</summary>
     [Serializable]
     public struct AIBehaviour
