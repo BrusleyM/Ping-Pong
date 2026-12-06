@@ -49,7 +49,6 @@ namespace PingPong.Gameplay
 
         void OnEnable()
         {
-            BeginMatch();
             _match.PointWon += OnPointWon;
             _match.GameWon += OnGameWon;
             ActiveChanged?.Invoke(true);
