@@ -20,6 +20,8 @@ namespace PingPong.EditorTools
         private const float BoardPixels = 1200f;
         private const float BannerMetres = 2.4f;
         private const float BannerCopyWidth = 1160f;
+        private const float WrappedTitleHeight = 130f;
+        private const float WrappedTitleMinimumShare = 0.6f;
 
         [MenuItem("Ping Pong/Build HUD")]
         internal static void Build()
@@ -155,6 +157,10 @@ namespace PingPong.EditorTools
             if (wrapTitle)
             {
                 GetOrAdd<LayoutElement>(copy.gameObject).preferredWidth = BannerCopyWidth;
+                GetOrAdd<LayoutElement>(title.gameObject).preferredHeight = WrappedTitleHeight;
+                title.enableAutoSizing = true;
+                title.fontSizeMax = titleSize;
+                title.fontSizeMin = titleSize * WrappedTitleMinimumShare;
             }
 
             return new BannerFace(visual, fill, border, icon, title, reason);
@@ -164,13 +170,11 @@ namespace PingPong.EditorTools
         {
             Clear(prompt.transform);
             var face = BuildBannerFace(prompt.transform, 52f, 40f, true);
-            face.Title.text = "Press the grab button next to the paddle handle to pick it up";
+            face.Title.text = TutorialText.GrabPaddle;
             face.Reason.text = new StepPosition(1, 10).Label;
             face.Icon.sprite = MenuAssetsBuilder.SpriteAt(HudSprites.BallIcon);
-            Set(prompt, "_theme", Theme);
+            BannerLooks.Neutral(Theme).Apply(face.Fill, face.Border, face.Title, face.Reason);
             Set(prompt, "_visual", face.Visual);
-            Set(prompt, "_fill", face.Fill);
-            Set(prompt, "_border", face.Border);
             Set(prompt, "_text", face.Title);
             Set(prompt, "_stepLabel", face.Reason);
             face.Visual.gameObject.SetActive(false);

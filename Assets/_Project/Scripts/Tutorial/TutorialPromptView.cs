@@ -2,16 +2,12 @@ using PingPong.Presentation;
 using PingPong.Gameplay;
 using TMPro;
 using UnityEngine;
-using UnityEngine.UI;
 
 namespace PingPong.Tutorial
 {
     public sealed class TutorialPromptView : MonoBehaviour, ITutorialCues
     {
         [SerializeField] private Transform _visual;
-        [SerializeField] private UiTheme _theme;
-        [SerializeField] private Image _fill;
-        [SerializeField] private Image _border;
         [SerializeField] private TMP_Text _text;
         [SerializeField] private TMP_Text _stepLabel;
         [SerializeField] private GameObject _ownZone;
@@ -24,9 +20,6 @@ namespace PingPong.Tutorial
         private void OnValidate()
         {
             Validation.Require(_visual, "the visual root", this);
-            Validation.Require(_theme, "the UI theme", this);
-            Validation.Require(_fill, "the fill", this);
-            Validation.Require(_border, "the border", this);
             Validation.Require(_text, "the text", this);
             Validation.Require(_stepLabel, "the step label", this);
             Validation.Require(_ownZone, "the own half zone", this);
@@ -35,7 +28,6 @@ namespace PingPong.Tutorial
 
         private void OnEnable()
         {
-            BannerLooks.Neutral(_theme).Apply(_fill, _border, _text, _stepLabel);
             _visual.gameObject.SetActive(false);
             HideZones();
         }

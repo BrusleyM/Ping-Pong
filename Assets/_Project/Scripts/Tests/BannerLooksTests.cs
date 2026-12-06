@@ -67,7 +67,8 @@ namespace PingPong.Tests
             var fill = host.AddComponent<Image>();
             var border = new GameObject("border").AddComponent<Image>();
             var text = new GameObject("text").AddComponent<TextMeshProUGUI>();
-            var look = BannerLooks.Neutral(_theme);
+            var look = BannerLooks.For(_theme, BannerKind.PointWon);
+            fill.color = border.color = text.color = Color.clear;
 
             look.Apply(fill, border, text);
 
