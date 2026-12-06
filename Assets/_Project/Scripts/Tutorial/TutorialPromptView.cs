@@ -9,25 +9,47 @@ namespace PingPong.Tutorial
     {
         [SerializeField] private Transform _visual;
         [SerializeField] private TMP_Text _text;
-        [SerializeField] private GameObject _returnZone;
+        [SerializeField] private GameObject _ownZone;
+        [SerializeField] private GameObject _opponentZone;
         [SerializeField, Min(0.05f)] private float _popInSeconds = 0.25f;
 
         private Coroutine _popIn;
+        private string _stepText;
 
         private void OnValidate()
         {
             Validation.Require(_visual, "the visual root", this);
             Validation.Require(_text, "the text", this);
-            Validation.Require(_returnZone, "the return zone", this);
+            Validation.Require(_ownZone, "the own half zone", this);
+            Validation.Require(_opponentZone, "the opponent half zone", this);
         }
 
         private void OnEnable()
         {
             _visual.gameObject.SetActive(false);
-            _returnZone.SetActive(false);
+            HideZones();
         }
 
         public void ShowPrompt(string text)
+        {
+            _stepText = text;
+            Display(text);
+        }
+
+        public void ShowNote(string text)
+        {
+            Display(text);
+        }
+
+        public void ShowStepPromptAgain()
+        {
+            if (_stepText != null)
+            {
+                Display(_stepText);
+            }
+        }
+
+        private void Display(string text)
         {
             StopPopIn();
             _text.text = text;
@@ -37,18 +59,21 @@ namespace PingPong.Tutorial
 
         public void HidePrompt()
         {
+            _stepText = null;
             StopPopIn();
             _visual.gameObject.SetActive(false);
         }
 
-        public void ShowReturnZone()
+        public void ShowZones(TableZones zones)
         {
-            _returnZone.SetActive(true);
+            _opponentZone.SetActive(true);
+            _ownZone.SetActive(zones == TableZones.BothHalves);
         }
 
-        public void HideReturnZone()
+        public void HideZones()
         {
-            _returnZone.SetActive(false);
+            _opponentZone.SetActive(false);
+            _ownZone.SetActive(false);
         }
 
         private void StopPopIn()

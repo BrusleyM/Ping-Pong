@@ -40,12 +40,14 @@ namespace PingPong.Tutorial
         {
             _tutorial.Completed += ReturnToMenu;
             _match.PointWon += ExplainPoint;
+            _match.ServeOpened += ShowStepPromptAgain;
         }
 
         private void OnDisable()
         {
             _tutorial.Completed -= ReturnToMenu;
             _match.PointWon -= ExplainPoint;
+            _match.ServeOpened -= ShowStepPromptAgain;
         }
 
         private void Start()
@@ -60,7 +62,15 @@ namespace PingPong.Tutorial
         {
             if (_tutorial.State == SequenceState.Running)
             {
-                _prompt.ShowPrompt(PointLesson.Explain(_modes.LocalPlayer, winner, reason));
+                _prompt.ShowNote(PointLesson.Explain(_modes.LocalPlayer, winner, reason));
+            }
+        }
+
+        private void ShowStepPromptAgain(Side server)
+        {
+            if (_tutorial.State == SequenceState.Running)
+            {
+                _prompt.ShowStepPromptAgain();
             }
         }
 

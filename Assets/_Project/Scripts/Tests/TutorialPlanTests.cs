@@ -97,7 +97,7 @@ namespace PingPong.Tests
         }
 
         [Test]
-        public void After_the_rules_the_play_stage_asks_the_player_to_hit_the_ball()
+        public void After_the_rules_the_play_stage_asks_the_player_to_serve_onto_the_lit_zones()
         {
             _tutorial.Start();
             PlayThroughIntroAndPaddle();
@@ -105,17 +105,17 @@ namespace PingPong.Tests
             PlayThroughRules();
 
             Assert.AreEqual(TutorialPlan.PlayStage, _tutorial.CurrentStep.Name);
-            Assert.AreEqual($"show {TutorialText.HitBall}", LastPrompt);
+            CollectionAssert.Contains(_scenario.Cues.Journal, $"show {TutorialText.ServeLesson}");
         }
 
         [Test]
-        public void Hitting_the_ball_starts_the_practice_game_and_finishing_it_leads_to_the_closing_message_and_completion()
+        public void Serving_and_returning_lead_to_the_practice_game_and_finishing_it_leads_to_the_closing_message_and_completion()
         {
             _tutorial.Start();
             PlayThroughIntroAndPaddle();
             PlayThroughRules();
 
-            _scenario.BallHit.Raise();
+            _scenario.ServeLanded.Raise();
             _scenario.ReturnLanded.Raise();
             Assert.AreEqual($"show {TutorialText.Practice(_scenario.PracticePoints)}", LastPrompt);
 
@@ -127,32 +127,33 @@ namespace PingPong.Tests
         }
 
         [Test]
-        public void Hitting_the_ball_lights_the_return_zone_until_a_return_lands_on_it()
+        public void The_serve_lesson_lights_both_halves_and_the_return_lesson_lights_only_the_opponents_half()
         {
             _tutorial.Start();
             PlayThroughIntroAndPaddle();
             PlayThroughRules();
+            var journal = _scenario.Cues.Journal;
+            Assert.AreEqual(new[] { $"show {TutorialText.ServeLesson}", $"zones on {TableZones.BothHalves}" }, journal.GetRange(journal.Count - 2, 2));
 
-            _scenario.BallHit.Raise();
-            Assert.AreEqual(new[] { $"show {TutorialText.ReturnLesson}", "zone on" }, _scenario.Cues.Journal.GetRange(_scenario.Cues.Journal.Count - 2, 2));
+            _scenario.ServeLanded.Raise();
+            Assert.AreEqual(new[] { $"show {TutorialText.ReturnLesson}", $"zones on {TableZones.OpponentHalf}" }, journal.GetRange(journal.Count - 2, 2));
 
             _scenario.ReturnLanded.Raise();
-            var journal = _scenario.Cues.Journal;
-            Assert.Greater(journal.LastIndexOf("zone off"), journal.LastIndexOf("zone on"));
-            Assert.Less(journal.LastIndexOf("zone off"), journal.LastIndexOf($"show {TutorialText.Practice(_scenario.PracticePoints)}"));
+            Assert.Greater(journal.LastIndexOf("zones off"), journal.LastIndexOf($"zones on {TableZones.OpponentHalf}"));
+            Assert.Less(journal.LastIndexOf("zones off"), journal.LastIndexOf($"show {TutorialText.Practice(_scenario.PracticePoints)}"));
         }
 
         [Test]
-        public void Skipping_the_return_lesson_turns_the_return_zone_off()
+        public void Cancelling_during_the_return_lesson_turns_the_zones_off()
         {
             _tutorial.Start();
             PlayThroughIntroAndPaddle();
             PlayThroughRules();
-            _scenario.BallHit.Raise();
+            _scenario.ServeLanded.Raise();
 
             _tutorial.Cancel();
 
-            CollectionAssert.Contains(_scenario.Cues.Journal, "zone off");
+            CollectionAssert.Contains(_scenario.Cues.Journal, "zones off");
         }
 
         [Test]
@@ -187,7 +188,7 @@ namespace PingPong.Tests
         {
             _tutorial.Start();
 
-            _scenario.BallHit.Raise();
+            _scenario.ServeLanded.Raise();
             _scenario.PracticeFinished.Raise();
 
             Assert.AreEqual(TutorialPlan.IntroStage, _tutorial.CurrentStep.Name);
