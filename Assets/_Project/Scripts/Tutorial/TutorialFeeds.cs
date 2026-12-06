@@ -31,17 +31,23 @@ namespace PingPong.Tutorial
         public MatchFeed(
             Action<Action<Side>> subscribeToPaddleHit,
             Action<Action<Side>> unsubscribeFromPaddleHit,
+            Action<Action<Side>> subscribeToTableBounce,
+            Action<Action<Side>> unsubscribeFromTableBounce,
             Action<Action<Side, PointReason>> subscribeToPointWon,
             Action<Action<Side, PointReason>> unsubscribeFromPointWon)
         {
             SubscribeToPaddleHit = subscribeToPaddleHit;
             UnsubscribeFromPaddleHit = unsubscribeFromPaddleHit;
+            SubscribeToTableBounce = subscribeToTableBounce;
+            UnsubscribeFromTableBounce = unsubscribeFromTableBounce;
             SubscribeToPointWon = subscribeToPointWon;
             UnsubscribeFromPointWon = unsubscribeFromPointWon;
         }
 
         public Action<Action<Side>> SubscribeToPaddleHit { get; }
         public Action<Action<Side>> UnsubscribeFromPaddleHit { get; }
+        public Action<Action<Side>> SubscribeToTableBounce { get; }
+        public Action<Action<Side>> UnsubscribeFromTableBounce { get; }
         public Action<Action<Side, PointReason>> SubscribeToPointWon { get; }
         public Action<Action<Side, PointReason>> UnsubscribeFromPointWon { get; }
 
@@ -50,6 +56,8 @@ namespace PingPong.Tutorial
             return new MatchFeed(
                 handler => match.PaddleHit += handler,
                 handler => match.PaddleHit -= handler,
+                handler => match.Ball.TableBounce += handler,
+                handler => match.Ball.TableBounce -= handler,
                 handler => match.PointWon += handler,
                 handler => match.PointWon -= handler);
         }

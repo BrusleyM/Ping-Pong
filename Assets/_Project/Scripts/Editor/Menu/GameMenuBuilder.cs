@@ -78,6 +78,7 @@ namespace PingPong.EditorTools
             Set(director, "_match", FindOnly<MatchController>(scene));
             Set(director, "_paddle", FindOnly<PaddleGrip>(scene));
             SetSeam(director, "_loader", SceneObjects.Find(scene, "SceneLoader").GetComponent<UnitySceneLoader>());
+            Set(tutorial.GetComponentInChildren<TutorialPromptView>(true), "_returnZone", SceneObjects.Find(scene, "ReturnZone").gameObject);
         }
 
         private static Renderer HandleOf(Transform paddle) =>

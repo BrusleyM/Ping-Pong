@@ -116,6 +116,7 @@ namespace PingPong.Tests
             PlayThroughRules();
 
             _scenario.BallHit.Raise();
+            _scenario.ReturnLanded.Raise();
             Assert.AreEqual($"show {TutorialText.Practice(_scenario.PracticePoints)}", LastPrompt);
 
             _scenario.PracticeFinished.Raise();
@@ -123,6 +124,35 @@ namespace PingPong.Tests
 
             _tutorial.Advance(3f);
             Assert.AreEqual(SequenceState.Completed, _tutorial.State);
+        }
+
+        [Test]
+        public void Hitting_the_ball_lights_the_return_zone_until_a_return_lands_on_it()
+        {
+            _tutorial.Start();
+            PlayThroughIntroAndPaddle();
+            PlayThroughRules();
+
+            _scenario.BallHit.Raise();
+            Assert.AreEqual(new[] { $"show {TutorialText.ReturnLesson}", "zone on" }, _scenario.Cues.Journal.GetRange(_scenario.Cues.Journal.Count - 2, 2));
+
+            _scenario.ReturnLanded.Raise();
+            var journal = _scenario.Cues.Journal;
+            Assert.Greater(journal.LastIndexOf("zone off"), journal.LastIndexOf("zone on"));
+            Assert.Less(journal.LastIndexOf("zone off"), journal.LastIndexOf($"show {TutorialText.Practice(_scenario.PracticePoints)}"));
+        }
+
+        [Test]
+        public void Skipping_the_return_lesson_turns_the_return_zone_off()
+        {
+            _tutorial.Start();
+            PlayThroughIntroAndPaddle();
+            PlayThroughRules();
+            _scenario.BallHit.Raise();
+
+            _tutorial.Cancel();
+
+            CollectionAssert.Contains(_scenario.Cues.Journal, "zone off");
         }
 
         [Test]

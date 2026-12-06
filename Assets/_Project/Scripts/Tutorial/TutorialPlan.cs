@@ -24,6 +24,7 @@ namespace PingPong.Tutorial
                     .Then(PromptStep.ForSeconds(TutorialText.ScoringRule, cues, timing.RuleSeconds)))
                 .Stage(PlayStage, play => play
                     .Then(PromptStep.UntilSatisfied(TutorialText.HitBall, cues, signals.BallHit))
+                    .Then(PromptStep.UntilSatisfiedOnReturnZone(TutorialText.ReturnLesson, cues, signals.ReturnLanded))
                     .Then(PromptStep.UntilSatisfied(TutorialText.Practice(practicePoints), cues, signals.PracticeFinished))
                     .Then(PromptStep.ForSeconds(TutorialText.Finished, cues, timing.FinishedSeconds)))
                 .Build();

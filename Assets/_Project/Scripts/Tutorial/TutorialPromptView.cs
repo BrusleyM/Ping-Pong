@@ -9,6 +9,7 @@ namespace PingPong.Tutorial
     {
         [SerializeField] private Transform _visual;
         [SerializeField] private TMP_Text _text;
+        [SerializeField] private GameObject _returnZone;
         [SerializeField, Min(0.05f)] private float _popInSeconds = 0.25f;
 
         private Coroutine _popIn;
@@ -17,11 +18,13 @@ namespace PingPong.Tutorial
         {
             Validation.Require(_visual, "the visual root", this);
             Validation.Require(_text, "the text", this);
+            Validation.Require(_returnZone, "the return zone", this);
         }
 
         private void OnEnable()
         {
             _visual.gameObject.SetActive(false);
+            _returnZone.SetActive(false);
         }
 
         public void ShowPrompt(string text)
@@ -36,6 +39,16 @@ namespace PingPong.Tutorial
         {
             StopPopIn();
             _visual.gameObject.SetActive(false);
+        }
+
+        public void ShowReturnZone()
+        {
+            _returnZone.SetActive(true);
+        }
+
+        public void HideReturnZone()
+        {
+            _returnZone.SetActive(false);
         }
 
         private void StopPopIn()

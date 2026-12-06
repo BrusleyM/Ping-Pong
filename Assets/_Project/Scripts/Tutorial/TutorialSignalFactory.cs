@@ -16,6 +16,7 @@ namespace PingPong.Tutorial
             return new TutorialSignals(
                 PaddleHeld(paddle),
                 BallHit(match, localPlayer),
+                ReturnLanded(match, localPlayer),
                 PracticeFinished(match, practicePoints));
         }
 
@@ -50,6 +51,41 @@ namespace PingPong.Tutorial
                 };
                 match.SubscribeToPaddleHit(onPaddleHit);
                 return () => match.UnsubscribeFromPaddleHit(onPaddleHit);
+            });
+        }
+
+        private static EventCondition ReturnLanded(MatchFeed match, Side localPlayer)
+        {
+            return new EventCondition(satisfy =>
+            {
+                var struck = false;
+                Action<Side> onPaddleHit = side => struck = side == localPlayer;
+                Action<Side, PointReason> onPointWon = (winner, reason) => struck = false;
+                Action<Side> onTableBounce = side =>
+                {
+                    if (!struck)
+                    {
+                        return;
+                    }
+
+                    if (side == localPlayer)
+                    {
+                        struck = false;
+                    }
+                    else
+                    {
+                        satisfy();
+                    }
+                };
+                match.SubscribeToPaddleHit(onPaddleHit);
+                match.SubscribeToTableBounce(onTableBounce);
+                match.SubscribeToPointWon(onPointWon);
+                return () =>
+                {
+                    match.UnsubscribeFromPointWon(onPointWon);
+                    match.UnsubscribeFromPaddleHit(onPaddleHit);
+                    match.UnsubscribeFromTableBounce(onTableBounce);
+                };
             });
         }
 
