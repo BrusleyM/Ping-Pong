@@ -230,8 +230,8 @@ namespace PingPong.EditorTools
         private static void BuildBanner(MatchBanner banner)
         {
             Clear(banner.transform);
-            var face = BuildBannerFace(banner.transform, NetSignLayout.BannerWidthMetres, 96f, 48f, false);
-            NetSignLayout.PlaceBanner(banner.transform);
+            var face = BuildBannerFace(banner.transform, NetSignLayout.BannerWidthMetres, HudLayout.BannerTitlePixels, NetSignLayout.BannerReasonPixels, false);
+            NetSignLayout.PlaceBanner(banner);
             var visual = face.Visual;
             var fill = face.Fill;
             var border = face.Border;

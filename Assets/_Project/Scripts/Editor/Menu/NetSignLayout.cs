@@ -11,7 +11,7 @@ namespace PingPong.EditorTools
         [MenuItem("Ping Pong/Place Net Signs")]
         internal static void PlaceAll()
         {
-            EditPrefab(HudBuilder.MatchPrefabPath, root => PlaceBanner(root.GetComponentInChildren<MatchBanner>(true).transform));
+            EditPrefab(HudBuilder.MatchPrefabPath, root => PlaceBanner(root.GetComponentInChildren<MatchBanner>(true)));
             EditPrefab(HudBuilder.TutorialPrefabPath, root => PlacePrompt(root.GetComponentInChildren<TutorialPromptView>(true).transform));
             Debug.Log("Ping Pong: Net signs placed.");
         }
@@ -29,14 +29,20 @@ namespace PingPong.EditorTools
 
         internal static float CanvasScale(float widthMetres) => widthMetres / HudLayout.BannerSize.x;
 
-        internal static float BannerWidthMetres => Profile().BannerWidthMetres;
+        internal static float BannerCanvasScale => Profile().BannerTitleHeightMetres / HudLayout.BannerTitlePixels;
+
+        internal static float BannerWidthMetres => HudLayout.BannerSize.x * BannerCanvasScale;
+
+        internal static float BannerReasonPixels => Mathf.Round(Profile().BannerReasonHeightMetres / BannerCanvasScale);
 
         internal static float PromptWidthMetres => Profile().PromptWidthMetres;
 
-        internal static void PlaceBanner(Transform banner)
+        internal static void PlaceBanner(MatchBanner banner)
         {
             var profile = Profile();
-            Place(banner, profile.BannerWidthMetres, profile.BannerDepthMetres, profile);
+            Place(banner.transform, BannerWidthMetres, profile.BannerDepthMetres, profile);
+            SetF(banner, "_titleSize", HudLayout.BannerTitlePixels);
+            SetF(banner, "_reasonSize", BannerReasonPixels);
         }
 
         internal static void PlacePrompt(Transform prompt)

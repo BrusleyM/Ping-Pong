@@ -23,9 +23,10 @@ namespace PingPong.Tests
         }
 
         [Test]
-        public void The_banner_is_one_point_eight_metres_wide_by_default()
+        public void The_banner_text_floors_are_the_readable_sizes_agreed_for_the_table()
         {
-            Assert.AreEqual(1.8f, Profile.BannerWidthMetres, 1e-4f);
+            Assert.AreEqual(0.108f, Profile.BannerTitleHeightMetres, 1e-4f);
+            Assert.AreEqual(0.063f, Profile.BannerReasonHeightMetres, 1e-4f);
         }
 
         private static float BottomEdgeAboveFloor(Transform sign)
@@ -68,14 +69,36 @@ namespace PingPong.Tests
         }
 
         [Test]
-        public void The_banner_in_the_match_prefab_is_as_wide_as_the_profile_says()
+        public void The_banner_in_the_match_prefab_is_between_one_and_a_half_and_one_point_eight_metres_wide_and_about_a_third_of_a_metre_tall()
         {
             var root = PrefabUtility.LoadPrefabContents(MatchPrefabPath);
             try
             {
                 var banner = root.GetComponentInChildren<MatchBanner>(true).transform;
+                var visual = (RectTransform)banner.Find("Canvas").Find("Visual");
+                var scale = banner.Find("Canvas").lossyScale.x;
 
-                Assert.AreEqual(Profile.BannerWidthMetres, WidthInMetres(banner), WidthToleranceMetres);
+                Assert.That(WidthInMetres(banner), Is.InRange(1.5f, 1.8f));
+                Assert.That(visual.rect.height * scale, Is.InRange(0.25f, 0.35f));
+            }
+            finally
+            {
+                PrefabUtility.UnloadPrefabContents(root);
+            }
+        }
+
+        [Test]
+        public void The_banner_title_and_reason_are_drawn_at_least_as_tall_as_the_profile_floors()
+        {
+            var root = PrefabUtility.LoadPrefabContents(MatchPrefabPath);
+            try
+            {
+                var banner = root.GetComponentInChildren<MatchBanner>(true);
+                var scale = banner.transform.Find("Canvas").lossyScale.x;
+                var serialized = new SerializedObject(banner);
+
+                Assert.GreaterOrEqual(serialized.FindProperty("_titleSize").floatValue * scale, Profile.BannerTitleHeightMetres - WidthToleranceMetres);
+                Assert.GreaterOrEqual(serialized.FindProperty("_reasonSize").floatValue * scale, Profile.BannerReasonHeightMetres - WidthToleranceMetres);
             }
             finally
             {

@@ -12,7 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 434c73f60d85c48febe6b51bcbeb3c00, type: 3}
   m_Name: NetSignProfile
   m_EditorClassIdentifier: PingPong.Editor::PingPong.EditorTools.NetSignProfile
-  _bannerWidthMetres: 1.8
+  _bannerTitleHeightMetres: 0.108
+  _bannerReasonHeightMetres: 0.063
   _promptWidthMetres: 2.4
   _bottomEdgeAboveFloorMetres: 1.04
   _bannerDepthMetres: 1.6
