@@ -5,7 +5,7 @@ namespace PingPong.Core
 {
     public sealed class FirstServeToss
     {
-        public static readonly IReadOnlyList<Side> Singles = new[] { Side.Near, Side.Far };
+        public static readonly IReadOnlyList<Side> Singles = Array.AsReadOnly(new[] { Side.Near, Side.Far });
 
         readonly IRandomSource _random;
 
@@ -19,7 +19,9 @@ namespace PingPong.Core
             if (players == null || players.Count == 0) throw new ArgumentException("A toss needs at least one player.", nameof(players));
             firstServer = Side.None;
             if (!isAuthority) return false;
-            firstServer = players[_random.NextBelow(players.Count)];
+            int index = _random.NextBelow(players.Count);
+            if (index < 0 || index >= players.Count) throw new InvalidOperationException("The random source returned a number outside the list of players.");
+            firstServer = players[index];
             return true;
         }
     }

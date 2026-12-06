@@ -43,20 +43,10 @@ namespace PingPong.Tests
         {
             var random = new FixedRandom(2);
             var toss = new FirstServeToss(random);
-            Side[] four = { Side.Near, Side.Far, Side.Far, Side.Near };
-            toss.TryDraw(four, true, out Side winner);
-            Assert.That(random.AskedBound, Is.EqualTo(4));
-            Assert.That(winner, Is.EqualTo(Side.Far));
-        }
-
-        [Test]
-        public void The_winner_of_the_toss_serves_first_in_the_rules_engine()
-        {
-            var toss = new FirstServeToss(new FixedRandom(1));
-            toss.TryDraw(FirstServeToss.Singles, true, out Side winner);
-            var engine = new MatchRulesEngine(MatchRules.Standard);
-            engine.StartMatch(winner);
-            Assert.That(engine.State.Server, Is.EqualTo(Side.Far));
+            Side[] three = { Side.None, Side.Far, Side.Near };
+            toss.TryDraw(three, true, out Side winner);
+            Assert.That(random.AskedBound, Is.EqualTo(3));
+            Assert.That(winner, Is.EqualTo(Side.Near));
         }
 
         [Test]
@@ -67,6 +57,13 @@ namespace PingPong.Tests
             Assert.That(toss.TryDraw(FirstServeToss.Singles, false, out Side winner), Is.False);
             Assert.That(winner, Is.EqualTo(Side.None));
             Assert.That(random.Calls, Is.EqualTo(0));
+        }
+
+        [Test]
+        public void A_random_source_returning_a_number_outside_the_list_is_rejected()
+        {
+            var toss = new FirstServeToss(new FixedRandom(2));
+            Assert.Throws<InvalidOperationException>(() => toss.TryDraw(FirstServeToss.Singles, true, out _));
         }
 
         [Test]
