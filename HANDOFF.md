@@ -43,4 +43,6 @@ Meta Platform App ID (Edit Settings), Quest testing.
 Online play needs the Photon Fusion SDK in `Assets/Photon`. This public repository does not carry it. Clone it once:
 `git clone --branch fusion-2.1.3 git@github.com:BrusleyM/pingpong-photon-sdk.git Assets/Photon`.
 CI fetches the same tag with the `PHOTON_SDK_DEPLOY_KEY` secret (a read-only deploy key on that repository), so pull requests from forks cannot build.
+
+The private Framework packages (`Framework-core`, `Framework-sequence`) are cloned with the `FRAMEWORK_READ_TOKEN` secret: a fine-grained token with Contents: read on those two repositories only. It expires, and a cached Library can hide that until the cache is evicted.
 To upgrade, commit the new SDK there, tag it, and move the tag in `.github/workflows/main.yml` and here.
