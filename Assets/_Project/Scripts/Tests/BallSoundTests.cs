@@ -143,6 +143,27 @@ namespace PingPong.Tests
         }
 
         [Test]
+        public void Only_paddle_and_table_hits_use_the_new_clips_on_the_ball_prefab()
+        {
+            var audio = new SerializedObject(Component<BallImpactAudio>("Ball"));
+            var selector = new BallSoundSelector((BallSoundSet)audio.FindProperty("_sounds").objectReferenceValue, new SystemRandomSource());
+
+            foreach (float speed in new[] { Soft, Medium, Hard })
+            {
+                Assert.That(Name(ImpactKind.Paddle), Is.EqualTo("PaddleHit"));
+                Assert.That(Name(ImpactKind.Table), Does.StartWith("TableBounce"));
+                foreach (ImpactKind kind in new[] { ImpactKind.Net, ImpactKind.Other, ImpactKind.Edge })
+                    Assert.That(Name(kind), Is.EqualTo("BallHit"), $"{kind} at {speed}");
+
+                string Name(ImpactKind kind)
+                {
+                    Assert.That(selector.TrySelect(kind, speed, out BallSound sound), Is.True);
+                    return sound.Clip.name;
+                }
+            }
+        }
+
+        [Test]
         public void Sound_and_haptics_use_the_same_strength_rule()
         {
             Object audio = new SerializedObject(Component<BallImpactAudio>("Ball")).FindProperty("_strength").objectReferenceValue;
