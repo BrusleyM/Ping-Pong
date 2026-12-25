@@ -94,6 +94,27 @@ namespace PingPong.Tests
         }
 
         [Test]
+        public void A_clip_listed_twice_still_never_plays_twice_in_a_row()
+        {
+            var serialized = new SerializedObject(_sounds);
+            SerializedProperty takes = serialized.FindProperty("_paddle._soft");
+            takes.arraySize = 3;
+            AudioClip repeated = Clip(), other = Clip();
+            takes.GetArrayElementAtIndex(0).objectReferenceValue = repeated;
+            takes.GetArrayElementAtIndex(1).objectReferenceValue = repeated;
+            takes.GetArrayElementAtIndex(2).objectReferenceValue = other;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+
+            AudioClip previous = Played(ImpactKind.Paddle, Soft);
+            for (int hit = 0; hit < 20; hit++)
+            {
+                AudioClip next = Played(ImpactKind.Paddle, Soft);
+                Assert.That(next, Is.Not.SameAs(previous));
+                previous = next;
+            }
+        }
+
+        [Test]
         public void A_resting_ball_makes_no_sound()
         {
             Assign("_table._soft");
@@ -108,6 +129,13 @@ namespace PingPong.Tests
             var sounds = (BallSoundSet)audio.FindProperty("_sounds").objectReferenceValue;
             Assert.That(sounds, Is.Not.Null);
             var selector = new BallSoundSelector(sounds, new SystemRandomSource());
+
+            foreach (ImpactKind kind in Enum.GetValues(typeof(ImpactKind)))
+            {
+                ContactSounds contact = sounds.For(kind);
+                Assert.That(contact.LayerFor(Medium), Is.EqualTo(ImpactLayer.Medium), $"{kind} thresholds");
+                Assert.That(contact.LayerFor(Hard), Is.EqualTo(ImpactLayer.Hard), $"{kind} thresholds");
+            }
 
             foreach (ImpactKind kind in Enum.GetValues(typeof(ImpactKind)))
             foreach (float speed in new[] { Soft, Medium, Hard })

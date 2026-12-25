@@ -81,7 +81,7 @@ namespace PingPong.Tests
         {
             float speed = 0f;
             _ball.Impact += impact => speed = impact.Speed;
-            _ball.Launch(Vector3.up, new Vector3(0f, 0f, 6f));
+            Invoke("Launch", Vector3.up, new Vector3(0f, 0f, 6f), true);
             Assert.That(_events, Is.EqualTo(new[] { "Impact Paddle" }));
             Assert.That(speed, Is.EqualTo(6f).Within(1e-4f));
         }

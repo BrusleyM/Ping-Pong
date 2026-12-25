@@ -29,7 +29,7 @@ namespace PingPong.Presentation
                 takes.Clear();
                 if (source == null) continue;
                 foreach (AudioClip clip in source)
-                    if (clip != null) takes.Add(clip);
+                    if (clip != null && !takes.Contains(clip)) takes.Add(clip);
                 if (takes.Count > 0) return true;
             }
             source = null;
