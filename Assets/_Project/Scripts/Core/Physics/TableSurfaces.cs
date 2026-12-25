@@ -4,7 +4,7 @@ namespace PingPong.Core
 
     public static class TableSurfaces
     {
-        public const float MinPlayingSurfaceNormalY = 0.5f;
+        public const float MinPlayingSurfaceNormalY = 0.5f; // steeper contacts are the table edge, not the surface
 
         public static TableSurface Of(float contactNormalY)
         {

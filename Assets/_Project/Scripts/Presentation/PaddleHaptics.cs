@@ -4,6 +4,7 @@ using UnityEngine;
 
 namespace PingPong.Presentation
 {
+    /// <summary>Vibrates the controller holding a paddle on each hit, harder for faster returns.</summary>
     public sealed class PaddleHaptics : MonoBehaviour
     {
         [SerializeField] PaddleHitter _hitter;

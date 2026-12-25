@@ -4,6 +4,7 @@ using UnityEngine;
 
 namespace PingPong.Presentation
 {
+    /// <summary>The ball's impact sounds: per-kind clips, speed-scaled volume and pitch variation.</summary>
     [RequireComponent(typeof(AudioSource))]
     public sealed class BallImpactAudio : MonoBehaviour
     {
