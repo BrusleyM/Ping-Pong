@@ -268,15 +268,10 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: b420c566d62c640269b080d9525c03d8, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: PingPong.Gameplay::PingPong.Gameplay.AudioSourceImpactAudio
+  m_EditorClassIdentifier: PingPong.Presentation::PingPong.Presentation.BallImpactAudio
   _ball: {fileID: 5486565972145284219}
-  _table: {fileID: 8300000, guid: c68f605b3a40145fb873f4210b4ecc23, type: 3}
-  _paddle: {fileID: 0}
-  _net: {fileID: 0}
-  _other: {fileID: 0}
-  _fullVolumeSpeed: 8
-  _pitchVariation: 0.05
-  _minSpeed: 0.3
+  _sounds: {fileID: 11400000, guid: c8ed1d55ccef4b71804c101067410f91, type: 2}
+  _strength: {fileID: 11400000, guid: 76e53c1c5d8347a8bfe17cd4654ef626, type: 2}
 --- !u!1 &7905104491463410584
 GameObject:
   m_ObjectHideFlags: 0
