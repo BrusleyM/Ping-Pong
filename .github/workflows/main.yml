@@ -183,6 +183,7 @@ jobs:
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
         with:
+          gitPrivateToken: ${{ secrets.FRAMEWORK_READ_TOKEN }}
           testMode: editmode
           # Same image as the build: no second image pull, and no switch away from the Android
           # build target (the default Linux image re-imports ~2000 assets for StandaloneLinux64).
@@ -223,6 +224,7 @@ jobs:
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
         with:
+          gitPrivateToken: ${{ secrets.FRAMEWORK_READ_TOKEN }}
           targetPlatform: Android
           # Check -> CheckBuild (version untouched); Develop/Staging/Production -> BuildDevelop/...
           buildMethod: PingPong.EditorTools.Build.BuildScript.${{ needs.plan.outputs.kind == 'Check' && 'CheckBuild' || format('Build{0}', needs.plan.outputs.kind) }}
