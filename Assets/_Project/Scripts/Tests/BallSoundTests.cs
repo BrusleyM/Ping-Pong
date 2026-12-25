@@ -146,7 +146,11 @@ namespace PingPong.Tests
         public void Only_paddle_and_table_hits_use_the_new_clips_on_the_ball_prefab()
         {
             var audio = new SerializedObject(Component<BallImpactAudio>("Ball"));
-            var selector = new BallSoundSelector((BallSoundSet)audio.FindProperty("_sounds").objectReferenceValue, new SystemRandomSource());
+            var sounds = (BallSoundSet)audio.FindProperty("_sounds").objectReferenceValue;
+            var selector = new BallSoundSelector(sounds, new SystemRandomSource());
+            var tableTakes = new List<AudioClip>();
+            Assert.That(sounds.For(ImpactKind.Table).TryFindTakes(ImpactLayer.Medium, tableTakes, out _), Is.True);
+            Assert.That(tableTakes, Has.Count.EqualTo(4));
 
             foreach (float speed in new[] { Soft, Medium, Hard })
             {
