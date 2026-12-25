@@ -156,7 +156,9 @@ jobs:
       - name: Restore Unity Library
         uses: actions/cache/restore@v4
         with:
-          path: Library
+          path: |
+            Library/*
+            !Library/PackageCache
           key: Library-Android-${{ hashFiles('ProjectSettings/ProjectVersion.txt', 'Packages/packages-lock.json') }}-${{ github.sha }}
           restore-keys: |
             Library-Android-${{ hashFiles('ProjectSettings/ProjectVersion.txt', 'Packages/packages-lock.json') }}-
@@ -259,7 +261,9 @@ jobs:
         if: github.event_name != 'pull_request'
         uses: actions/cache/save@v4
         with:
-          path: Library
+          path: |
+            Library/*
+            !Library/PackageCache
           key: Library-Android-${{ hashFiles('ProjectSettings/ProjectVersion.txt', 'Packages/packages-lock.json') }}-${{ github.sha }}
 
   release:
