@@ -1,0 +1,56 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 39a01d42fad14949b22ce91f48c5ae3a, type: 3}
+  m_Name: BallSounds
+  m_EditorClassIdentifier: PingPong.Presentation::PingPong.Presentation.BallSoundSet
+  _table:
+    _soft: []
+    _medium: []
+    _hard: []
+    _mediumFromSpeed: 2.5
+    _hardFromSpeed: 5
+    _volume: 1
+    _pitchVariation: 0.05
+  _paddle:
+    _soft: []
+    _medium: []
+    _hard: []
+    _mediumFromSpeed: 2.5
+    _hardFromSpeed: 5
+    _volume: 1
+    _pitchVariation: 0.05
+  _net:
+    _soft: []
+    _medium: []
+    _hard: []
+    _mediumFromSpeed: 2.5
+    _hardFromSpeed: 5
+    _volume: 1
+    _pitchVariation: 0.05
+  _other:
+    _soft: []
+    _medium: []
+    _hard: []
+    _mediumFromSpeed: 2.5
+    _hardFromSpeed: 5
+    _volume: 1
+    _pitchVariation: 0.05
+  _edge:
+    _soft: []
+    _medium: []
+    _hard: []
+    _mediumFromSpeed: 2.5
+    _hardFromSpeed: 5
+    _volume: 1
+    _pitchVariation: 0.05
+  _fallback: {fileID: 8300000, guid: c68f605b3a40145fb873f4210b4ecc23, type: 3}
+  _minSpeed: 0.3

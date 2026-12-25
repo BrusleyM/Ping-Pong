@@ -6,7 +6,7 @@ namespace PingPong.Gameplay
 {
     public enum BallContact { Net, DeadBall }
 
-    public enum ImpactKind { Table, Paddle, Net, Other }
+    public enum ImpactKind { Table, Paddle, Net, Other, Edge }
 
     /// <summary>Something the ball hit, for feedback (sound, effects). Speed is the impact speed, m/s.</summary>
     public readonly struct BallImpact
@@ -49,8 +49,6 @@ namespace PingPong.Gameplay
         /// <summary>Every contact (paddle, table, net, anything else), for sound and effects.</summary>
         public event Action<BallImpact> Impact;
 
-        const float MinSurfaceNormalY = 0.5f; // steeper contacts are the table edge, not the surface
-
         Vector3 _preVelocity;
 
         void Awake()
@@ -92,12 +90,19 @@ namespace PingPong.Gameplay
         void OnCollisionEnter(Collision collision)
         {
             if (_table == null) return; // not wired (reported in OnValidate)
-            Collider other = collision.collider;
-            float speed = collision.relativeVelocity.magnitude;
+            React(collision.collider, collision.GetContact(0).normal.y, collision.relativeVelocity.magnitude);
+        }
 
+        void React(Collider other, float contactNormalY, float speed)
+        {
             if (other == _table.Top)
             {
-                if (collision.GetContact(0).normal.y < MinSurfaceNormalY) { RaiseImpact(ImpactKind.Other, speed); return; }
+                TableSurface surface = TableSurfaces.Of(contactNormalY);
+                if (surface != TableSurface.PlayingSurface)
+                {
+                    RaiseImpact(surface == TableSurface.Edge ? ImpactKind.Edge : ImpactKind.Other, speed);
+                    return;
+                }
                 Body.linearVelocity = Model.BounceOffTable(_preVelocity);
                 RaiseImpact(ImpactKind.Table, speed);
                 TableBounce?.Invoke(_table.Frame.SideOf(transform.position));

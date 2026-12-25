@@ -4,14 +4,12 @@ using UnityEngine;
 
 namespace PingPong.Presentation
 {
-    /// <summary>Vibrates the controller holding a paddle on each hit, harder for faster returns.</summary>
     public sealed class PaddleHaptics : MonoBehaviour
     {
         [SerializeField] PaddleHitter _hitter;
         [Tooltip("The controller to vibrate.")]
         [SerializeField] Seam<IHaptics> _haptics;
-        [Tooltip("Return speed that gives a full-strength pulse, m/s.")]
-        [SerializeField, Min(0.1f)] float _fullStrengthSpeed = 12f;
+        [SerializeField] ImpactStrengthProfile _strength;
         [Tooltip("Pulse length, seconds.")]
         [SerializeField, Min(0f)] float _pulseSeconds = 0.04f;
         [Tooltip("Strength of the pulse that says it is your serve.")]
@@ -23,6 +21,7 @@ namespace PingPong.Presentation
         {
             Validation.Require(_hitter, "the Paddle Hitter", this);
             Validation.Seam(_haptics, nameof(_haptics), this);
+            Validation.Require(_strength, "an Impact Strength Profile", this);
         }
 
         void OnEnable()
@@ -42,7 +41,9 @@ namespace PingPong.Presentation
             if (server == _hitter.Player) _haptics.Value?.Pulse(_serveStrength, _serveSeconds);
         }
 
-        void OnHit(PaddleHit hit) =>
-            _haptics.Value?.Pulse(Mathf.Clamp01(hit.Velocity.magnitude / _fullStrengthSpeed), _pulseSeconds);
+        void OnHit(PaddleHit hit)
+        {
+            if (_strength != null) _haptics.Value?.Pulse(_strength.Of(hit.Velocity.magnitude), _pulseSeconds);
+        }
     }
 }

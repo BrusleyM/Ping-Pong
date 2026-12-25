@@ -507,7 +507,7 @@ MonoBehaviour:
   _hitter: {fileID: 4243428944041099987}
   _haptics:
     _component: {fileID: 6234584778242328493}
-  _fullStrengthSpeed: 12
+  _strength: {fileID: 11400000, guid: 76e53c1c5d8347a8bfe17cd4654ef626, type: 2}
   _pulseSeconds: 0.04
 --- !u!114 &4759419765657888614
 MonoBehaviour:
