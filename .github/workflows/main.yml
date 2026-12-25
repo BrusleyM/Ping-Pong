@@ -156,7 +156,9 @@ jobs:
       - name: Restore Unity Library
         uses: actions/cache/restore@v4
         with:
-          path: Library
+          path: |
+            Library/*
+            !Library/PackageCache
           key: Library-Android-${{ hashFiles('ProjectSettings/ProjectVersion.txt', 'Packages/packages-lock.json') }}-${{ github.sha }}
           restore-keys: |
             Library-Android-${{ hashFiles('ProjectSettings/ProjectVersion.txt', 'Packages/packages-lock.json') }}-
@@ -183,6 +185,7 @@ jobs:
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
         with:
+          gitPrivateToken: ${{ secrets.FRAMEWORK_READ_TOKEN }}
           testMode: editmode
           # Same image as the build: no second image pull, and no switch away from the Android
           # build target (the default Linux image re-imports ~2000 assets for StandaloneLinux64).
@@ -223,6 +226,7 @@ jobs:
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
         with:
+          gitPrivateToken: ${{ secrets.FRAMEWORK_READ_TOKEN }}
           targetPlatform: Android
           # Check -> CheckBuild (version untouched); Develop/Staging/Production -> BuildDevelop/...
           buildMethod: PingPong.EditorTools.Build.BuildScript.${{ needs.plan.outputs.kind == 'Check' && 'CheckBuild' || format('Build{0}', needs.plan.outputs.kind) }}
@@ -257,7 +261,9 @@ jobs:
         if: github.event_name != 'pull_request'
         uses: actions/cache/save@v4
         with:
-          path: Library
+          path: |
+            Library/*
+            !Library/PackageCache
           key: Library-Android-${{ hashFiles('ProjectSettings/ProjectVersion.txt', 'Packages/packages-lock.json') }}-${{ github.sha }}
 
   release:
