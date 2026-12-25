@@ -20,15 +20,22 @@ namespace PingPong.Presentation
         [SerializeField] private Image _chipDot;
         [SerializeField] private ConfirmDialog _confirm;
         [SerializeField] private ToastPresenter _toast;
+        [SerializeField] private Seam<ISceneLoader> _loader;
+
+        private void OnValidate()
+        {
+            Validation.Seam(_loader, nameof(_loader), this);
+        }
 
         private void Awake()
         {
-            _tutorial.Locked = true;
-            _online.Locked = true;
-            _friend.Locked = AppServices.Network == null;
-            _tutorial.Refused += () => _toast.Show("The tutorial is coming soon!");
-            _online.Refused += () => _toast.Show("Online play is coming soon!");
-            _friend.Refused += () => _toast.Show("Playing with a friend needs the network layer.");
+            AppServices.PendingTutorial = false;
+            _tutorial.Activated += PlayTutorial;
+            _online.Locked = AppServices.NetworkAt(PlayVenue.Online) == null;
+            _online.Activated += PlayOnline;
+            _friend.Locked = AppServices.NetworkAt(PlayVenue.Local) == null;
+            _online.Refused += () => _toast.Show(MenuText.OnlineComingSoon);
+            _friend.Refused += () => _toast.Show(MenuText.FriendNeedsTheNetwork);
             _editProfile.Activated += OpenProfileEditor;
             _quit.Activated += AskToQuit;
             _profile.Saved += OnProfileSaved;
@@ -39,6 +46,7 @@ namespace PingPong.Presentation
         {
             _switcher.Begin(StartingNavigator());
             RefreshChip();
+            StartTutorialIfNeverOffered();
         }
 
         private static MenuNavigator StartingNavigator()
@@ -53,6 +61,38 @@ namespace PingPong.Presentation
             return entry.HasValue ? MenuNavigator.Entering(entry.Value) : new MenuNavigator(MenuScreen.Main);
         }
 
+        private void StartTutorialIfNeverOffered()
+        {
+            if (FirstRunTutorial.IsDue(AppServices.Profile.HasProfile, AppServices.Settings.Current))
+            {
+                PlayTutorial();
+            }
+        }
+
+        private void PlayTutorial()
+        {
+            var loader = _loader.Value;
+            if (loader.IsLoading)
+            {
+                return;
+            }
+
+            AppServices.PendingTutorial = true;
+            loader.Load(SceneNames.Game);
+            FirstRunTutorial.MarkOffered(AppServices.Settings);
+        }
+
+        private void PlayOnline()
+        {
+            if (_loader.Value.IsLoading)
+            {
+                return;
+            }
+
+            AppServices.PlayAt(PlayVenue.Online);
+            _switcher.Navigator.Go(MenuScreen.Lobby);
+        }
+
         private void OpenProfileEditor()
         {
             _switcher.Navigator.Go(MenuScreen.Profile);
@@ -61,7 +101,7 @@ namespace PingPong.Presentation
         private void OnProfileSaved()
         {
             RefreshChip();
-            _toast.Show("Profile saved!");
+            _toast.Show(MenuText.ProfileSaved);
             if (_switcher.Navigator.CanGoBack)
             {
                 _switcher.Navigator.Back();
@@ -70,6 +110,8 @@ namespace PingPong.Presentation
             {
                 _switcher.Navigator.ResetTo(MenuScreen.Main);
             }
+
+            StartTutorialIfNeverOffered();
         }
 
         private void AskToQuit()
@@ -82,6 +124,10 @@ namespace PingPong.Presentation
             if (screen == MenuScreen.Profile)
             {
                 _profile.Open();
+            }
+            else if (screen == MenuScreen.ChooseWho)
+            {
+                AppServices.PlayAt(PlayVenue.Local);
             }
         }
 

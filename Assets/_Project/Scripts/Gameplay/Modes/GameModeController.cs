@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using PingPong.Core;
 using UnityEngine;
 
@@ -26,6 +27,9 @@ namespace PingPong.Gameplay
         [SerializeField] PhysicsPaddleContacts _physicsPaddle;
 
         bool _physicsPaddleWasOn;
+        IReadOnlyList<Side> _soloFirstServerCandidates = FirstServeToss.Singles;
+        bool _soloSteadyAi;
+        readonly FirstServeToss _firstServeToss = new FirstServeToss(new SystemRandomSource());
 
         public GameMode Mode { get; private set; } = GameMode.Solo;
         public Side LocalPlayer => _localPlayer;
@@ -48,9 +52,21 @@ namespace PingPong.Gameplay
         public string OpponentNickname =>
             Mode != GameMode.Online ? null : string.IsNullOrEmpty(AppServices.Network.PeerName) ? UnnamedFriend : AppServices.Network.PeerName;
         public event Action RematchOfferChanged;
+        public VoiceControls Voice => Mode == GameMode.Online ? (AppServices.Network as IVoiceNetwork)?.Voice : null;
+        public event Action VoiceChanged;
 
         /// <summary>Raised when the player presses the menu button.</summary>
         public event Action MenuRequested;
+
+        public event Action<bool> MenuOpenChanged;
+        public bool IsMenuOpen { get; private set; }
+
+        public void SetMenuOpen(bool open)
+        {
+            if (IsMenuOpen == open) return;
+            IsMenuOpen = open;
+            MenuOpenChanged?.Invoke(open);
+        }
 
         /// <summary>Raised when a game is won, so the menu (with Restart) can come up.</summary>
         public event Action GameEnded;
@@ -89,8 +105,11 @@ namespace PingPong.Gameplay
 
         void OnMenuPerformed() => MenuRequested?.Invoke();
 
+        public bool CanPause => Mode != GameMode.Online || AppServices.Network.PlayersCanPause;
+
         public void SetPaused(bool paused)
         {
+            if (paused && !CanPause) return;
             if (_match.IsAuthority) _match.SetPaused(paused);
             else AppServices.Network.RequestPause(paused);
         }
@@ -115,13 +134,21 @@ namespace PingPong.Gameplay
             GameEnded?.Invoke();
         }
 
-        public void StartSolo(int level)
+        public void StartSolo(int level, IReadOnlyList<Side> firstServerCandidates = null, bool steadyAi = false)
         {
+            _soloFirstServerCandidates = firstServerCandidates ?? FirstServeToss.Singles;
+            _soloSteadyAi = steadyAi;
             LeaveOnline();
             Mode = GameMode.Solo;
-            if (_ai != null) { _ai.Level = level; _ai.enabled = true; }
+            if (_ai != null) { _ai.Level = level; _ai.enabled = true; _ai.BeginMatch(steadyAi); }
             _match.IsAuthority = true;
-            _match.StartMatch(_localPlayer, AnnounceMatchStart);
+            StartMatchWithToss(_soloFirstServerCandidates);
+        }
+
+        void StartMatchWithToss(IReadOnlyList<Side> candidates)
+        {
+            if (_firstServeToss.TryDraw(candidates, _match.IsAuthority, out Side firstServer))
+                _match.StartMatch(firstServer, AnnounceMatchStart);
         }
 
         void AnnounceMatchStart()
@@ -166,6 +193,7 @@ namespace PingPong.Gameplay
 
         void EndOnlineSession()
         {
+            if (Voice != null) Voice.Changed -= AnnounceVoice;
             INetworkMatch network = AppServices.Network;
             network.Disconnected -= OnNetworkLost;
             network.PeerReady -= StartHostedMatchWhenPeerReady;
@@ -215,8 +243,11 @@ namespace PingPong.Gameplay
             AppServices.Network.RematchRequested += OnRematchRequested;
             AppServices.Network.PauseRequested += OnPauseRequested;
             AppServices.Network.PeerNamed += OnPeerNamed;
+            if (Voice != null) Voice.Changed += AnnounceVoice;
             Changed?.Invoke();
         }
+
+        void AnnounceVoice() => VoiceChanged?.Invoke();
 
         void OnNetworkLost()
         {
@@ -234,12 +265,12 @@ namespace PingPong.Gameplay
 
         void StartHostedMatch()
         {
-            _match.StartMatch(LocalPlayer, AnnounceMatchStart);
+            StartMatchWithToss(FirstServeToss.Singles);
         }
 
         public void Restart()
         {
-            if (Mode == GameMode.Solo) StartSolo(_ai != null ? _ai.Level : 0);
+            if (Mode == GameMode.Solo) StartSolo(_ai != null ? _ai.Level : 0, _soloFirstServerCandidates, _soloSteadyAi);
             else if (AppServices.Network.IsHost) PlayAgainAs(_localPlayer);
             else AppServices.Network.RequestRematch(_match.Snapshot.MatchNumber);
         }
@@ -248,7 +279,7 @@ namespace PingPong.Gameplay
 
         void OnPauseRequested(bool paused)
         {
-            if (AppServices.Network.IsHost) _match.SetPaused(paused);
+            if (AppServices.Network.IsHost && (CanPause || !paused)) _match.SetPaused(paused);
         }
 
         void OnRematchRequested(int finishedMatchNumber)

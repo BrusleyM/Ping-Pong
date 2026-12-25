@@ -54,3 +54,53 @@ MonoBehaviour:
     ComfortHeight: 0.3
     BehindBall: 0.04
     Swing: {x: 40, y: 4}
+  _styles:
+  - Name: All-Rounder
+    ReactionScale: 1
+    MoveSpeedScale: 1
+    ShotSpeedScale: 1
+    AimErrorScale: 1
+    MissChanceScale: 1
+    DepthShift: {x: 0, y: 0}
+    AcrossScale: 1
+    RestDepthExtra: 0
+  - Name: Defender
+    ReactionScale: 1
+    MoveSpeedScale: 1.15
+    ShotSpeedScale: 0.85
+    AimErrorScale: 0.7
+    MissChanceScale: 0.7
+    DepthShift: {x: 0, y: 0}
+    AcrossScale: 0.6
+    RestDepthExtra: 0.5
+  - Name: Attacker
+    ReactionScale: 0.85
+    MoveSpeedScale: 1
+    ShotSpeedScale: 1.25
+    AimErrorScale: 1.3
+    MissChanceScale: 1.3
+    DepthShift: {x: 0.1, y: 0.05}
+    AcrossScale: 1.3
+    RestDepthExtra: 0
+  - Name: Trickster
+    ReactionScale: 1.1
+    MoveSpeedScale: 1
+    ShotSpeedScale: 0.9
+    AimErrorScale: 1
+    MissChanceScale: 1
+    DepthShift: {x: -0.35, y: 0.05}
+    AcrossScale: 1.6
+    RestDepthExtra: 0
+  _momentum:
+    StreakThreshold: 3
+    HotReactionScale: 0.9
+    HotMissScale: 0.7
+    ColdReactionScale: 1.25
+    ColdMissScale: 1.5
+    ReactionJitter: 0.25
+  _adaptation:
+    MaxOffset: 0.4
+    PointStep: 0.05
+    ReactionSwing: 0.15
+    MissSwing: 0.3
+    SpeedSwing: 0.12

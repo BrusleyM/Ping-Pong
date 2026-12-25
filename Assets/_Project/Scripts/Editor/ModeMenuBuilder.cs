@@ -148,8 +148,16 @@ namespace PingPong.EditorTools
             var oldSurface = panel.transform.Find("Surface");
             if (oldSurface != null) Object.DestroyImmediate(oldSurface.gameObject);
 
-            AddCanvasTemplate(canvas, "ISDK_RayCanvasInteraction", RayCanvasTemplateGuid);
-            AddCanvasTemplate(canvas, "ISDK_PokeCanvasInteraction", PokeCanvasTemplateGuid);
+            AddCanvasInteraction(canvas);
+        }
+
+        internal const string RayInteractionName = "ISDK_RayCanvasInteraction";
+        internal const string PokeInteractionName = "ISDK_PokeCanvasInteraction";
+
+        internal static void AddCanvasInteraction(Canvas canvas)
+        {
+            AddCanvasTemplate(canvas, RayInteractionName, RayCanvasTemplateGuid);
+            AddCanvasTemplate(canvas, PokeInteractionName, PokeCanvasTemplateGuid);
         }
 
         internal static void AddCanvasTemplate(Canvas canvas, string name, string templateGuid)

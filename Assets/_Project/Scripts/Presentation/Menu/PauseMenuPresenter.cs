@@ -13,11 +13,17 @@ namespace PingPong.Presentation
         [SerializeField] private MenuScreenSwitcher _switcher;
         [SerializeField] private GameObject _root;
         [SerializeField] private EyeHeightPlacer _placer;
+        [SerializeField] private TMP_Text _pauseEyebrow;
+        [SerializeField] private TMP_Text _pauseHeading;
         [SerializeField] private PopButton _resume;
         [SerializeField] private PopButton _restart;
         [SerializeField] private PopButton _passthrough;
         [SerializeField] private TMP_Text _passthroughState;
         [SerializeField] private PopButton _quitToMenu;
+        [SerializeField] private PopButton _microphone;
+        [SerializeField] private TMP_Text _microphoneState;
+        [SerializeField] private PopButton _friendVoice;
+        [SerializeField] private TMP_Text _friendVoiceState;
         [SerializeField] private PopButton _playAgain;
         [SerializeField] private TMP_Text _playAgainLabel;
         [SerializeField] private PopButton _changeDifficulty;
@@ -35,6 +41,8 @@ namespace PingPong.Presentation
 
         public bool IsOpen => _root.activeSelf;
 
+        private bool AnotherMenuOwnsTheScreen => _modes.IsMenuOpen && !IsOpen;
+
         private void OnValidate()
         {
             Validation.Require(_placer, "the eye height placer", this);
@@ -48,6 +56,8 @@ namespace PingPong.Presentation
             _playAgain.Activated += PlayAgain;
             _passthrough.Activated += TogglePassthrough;
             _quitToMenu.Activated += AskToQuit;
+            _microphone.Activated += () => _modes.Voice?.ToggleMicrophone();
+            _friendVoice.Activated += () => _modes.Voice?.TogglePeer();
             _mainMenu.Activated += () => GoToMenu(null);
             _changeDifficulty.Activated += () => GoToMenu(MenuScreen.ChooseDifficulty);
         }
@@ -66,6 +76,7 @@ namespace PingPong.Presentation
             _modes.MatchStarted += OnMatchStarted;
             _modes.PauseChanged += OnPauseChanged;
             _modes.RematchOfferChanged += OnRematchOfferChanged;
+            _modes.VoiceChanged += RefreshVoice;
         }
 
         private void OnDisable()
@@ -76,10 +87,16 @@ namespace PingPong.Presentation
             _modes.MatchStarted -= OnMatchStarted;
             _modes.PauseChanged -= OnPauseChanged;
             _modes.RematchOfferChanged -= OnRematchOfferChanged;
+            _modes.VoiceChanged -= RefreshVoice;
         }
 
         public void Toggle()
         {
+            if (AnotherMenuOwnsTheScreen)
+            {
+                return;
+            }
+
             if (_waitingForNewGame || (_resultIsIn && !IsOpen))
             {
                 CancelGameOverOpen();
@@ -105,6 +122,11 @@ namespace PingPong.Presentation
 
         private void OnPauseChanged(bool paused)
         {
+            if (AnotherMenuOwnsTheScreen)
+            {
+                return;
+            }
+
             if (_resultIsIn || _waitingForNewGame)
             {
                 return;
@@ -150,16 +172,25 @@ namespace PingPong.Presentation
 
         public void Open(MenuScreen screen)
         {
+            if (AnotherMenuOwnsTheScreen)
+            {
+                return;
+            }
+
             _placer.Place();
             _root.SetActive(true);
+            _modes.SetMenuOpen(true);
             _switcher.Navigator.ResetTo(screen);
             RefreshPassthrough();
+            RefreshPauseHeadings();
+            RefreshVoice();
         }
 
         public void Close()
         {
             _confirm.CloseNow();
             _root.SetActive(false);
+            _modes.SetMenuOpen(false);
         }
 
         private void OnMatchStarted()
@@ -259,6 +290,33 @@ namespace PingPong.Presentation
         {
             _modes.TogglePassthrough();
             RefreshPassthrough();
+        }
+
+        private void RefreshPauseHeadings()
+        {
+            if (_pauseEyebrow != null)
+            {
+                _pauseEyebrow.text = MenuText.PauseEyebrow(_modes.CanPause);
+            }
+
+            if (_pauseHeading != null)
+            {
+                _pauseHeading.text = MenuText.PauseHeading(_modes.CanPause);
+            }
+        }
+
+        private void RefreshVoice()
+        {
+            var voice = _modes.Voice;
+            _microphone.gameObject.SetActive(voice != null);
+            _friendVoice.gameObject.SetActive(voice != null);
+            if (voice == null)
+            {
+                return;
+            }
+
+            _microphoneState.text = MenuText.Microphone(voice);
+            _friendVoiceState.text = MenuText.FriendVoice(voice);
         }
 
         private void RefreshPassthrough()

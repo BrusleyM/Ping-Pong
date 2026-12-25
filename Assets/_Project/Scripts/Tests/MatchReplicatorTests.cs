@@ -66,6 +66,44 @@ namespace PingPong.Tests
             Assert.That(_match.HitCount, Is.EqualTo(before + 1));
         }
 
+        [TestCase(5f, 0)]
+        [TestCase(0f, 1)]
+        public void The_host_waits_for_a_late_return_only_when_the_network_asks_for_it(float grace, int pointsPlayed)
+        {
+            _network.IsHost = true;
+            _network.LateReturnSeconds = grace;
+            _replicator.Attach(_network, Side.Near);
+            _match.StartMatch(Side.Near);
+            _match.Strike(Side.Near, Frame.PointOnSide(Side.Near, 0f, 1.5f, 0.3f), Frame.Forward * 3f);
+            BounceOn(Side.Near);
+            BounceOn(Side.Far);
+
+            BounceOn(Side.Far);
+
+            Assert.That(_match.Snapshot.PointsPlayed, Is.EqualTo(pointsPlayed));
+        }
+
+        [Test]
+        public void A_late_strike_from_the_joining_player_keeps_the_rally_alive()
+        {
+            _network.IsHost = true;
+            _network.LateReturnSeconds = 5f;
+            _replicator.Attach(_network, Side.Near);
+            _match.StartMatch(Side.Near);
+            _match.Strike(Side.Near, Frame.PointOnSide(Side.Near, 0f, 1.5f, 0.3f), Frame.Forward * 3f);
+            BounceOn(Side.Near);
+            BounceOn(Side.Far);
+            BounceOn(Side.Far);
+
+            _network.ReceiveStrike(new StrikeCommand(Side.Far, Frame.PointOnSide(Side.Far, 0f, 1.5f, 0.3f), Frame.Forward * -3f));
+
+            Assert.That(_match.LastHitter, Is.EqualTo(Side.Far));
+            Assert.That(_match.Snapshot.PointsPlayed, Is.Zero);
+        }
+
+        void BounceOn(Side side) =>
+            typeof(MatchController).GetMethod("OnTableBounce", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(_match, new object[] { side });
+
         [Test]
         public void TheJoiningPlayerReceivesTheHostMatchFromTheirOwnEnd()
         {
@@ -128,6 +166,91 @@ namespace PingPong.Tests
 
             Assert.That(_match.Ball.Body.isKinematic, Is.False);
         }
+
+        [Test]
+        public void A_host_state_from_before_our_serve_does_not_pull_the_ball_back()
+        {
+            var struckFrom = ServeAsTheJoiningPlayer();
+
+            _replicator.Tick(1f);
+            _network.Receive(Serving(Side.Far, 1), WaitingBall(0));
+
+            Assert.That(Vector3.Distance(_match.Ball.Body.position, struckFrom), Is.LessThan(0.001f));
+        }
+
+        [Test]
+        public void The_ball_follows_the_host_again_once_the_host_has_answered_our_serve()
+        {
+            var struckFrom = ServeAsTheJoiningPlayer();
+
+            _network.Receive(Serving(Side.Far, 1), WaitingBall(_network.Sent[0].Number));
+
+            Assert.That(Vector3.Distance(_match.Ball.Body.position, struckFrom), Is.GreaterThan(0.1f));
+        }
+
+        [Test]
+        public void The_ball_follows_the_host_again_when_an_answer_never_comes()
+        {
+            var struckFrom = ServeAsTheJoiningPlayer();
+
+            _replicator.Tick(2f);
+            _network.Receive(Serving(Side.Far, 1), WaitingBall(0));
+
+            Assert.That(Vector3.Distance(_match.Ball.Body.position, struckFrom), Is.GreaterThan(0.1f));
+        }
+
+        [Test]
+        public void The_host_answers_the_number_of_the_strike_it_received()
+        {
+            _network.IsHost = true;
+            _replicator.Attach(_network, Side.Near);
+            _match.StartMatch(Side.Far);
+
+            _network.ReceiveStrike(new StrikeCommand(Side.Far, Frame.PointOnSide(Side.Far, 0f, 1.5f, 0.3f), Frame.Forward * -3f, 7));
+            _replicator.Tick(1f);
+
+            Assert.That(_network.PublishedBalls[_network.PublishedBalls.Count - 1].AnsweredStrike, Is.EqualTo(7));
+        }
+
+        [Test]
+        public void An_older_host_state_arriving_after_the_answer_does_not_move_the_ball()
+        {
+            var struckFrom = ServeAsTheJoiningPlayer();
+            _network.Receive(Serving(Side.Far, 1), WaitingBall(_network.Sent[0].Number));
+            var answeredAt = _match.Ball.Body.position;
+
+            _network.Receive(Serving(Side.Far, 1), new BallState(CourtMirror.Mirror(new BallState(struckFrom, Vector3.zero), Frame).Position, Vector3.zero));
+
+            Assert.That(Vector3.Distance(_match.Ball.Body.position, answeredAt), Is.LessThan(0.001f));
+        }
+
+        [Test]
+        public void A_held_strike_dropped_by_a_new_match_is_still_answered()
+        {
+            _network.IsHost = true;
+            _replicator.Attach(_network, Side.Near);
+            _match.StartMatch(Side.Far);
+            _match.SetPaused(true);
+            _network.ReceiveStrike(new StrikeCommand(Side.Far, Frame.PointOnSide(Side.Far, 0f, 1.5f, 0.3f), Frame.Forward * -3f, 7));
+
+            _match.StartMatch(Side.Far);
+            _match.SetPaused(false);
+            _replicator.Tick(1f);
+
+            Assert.That(_network.PublishedBalls[_network.PublishedBalls.Count - 1].AnsweredStrike, Is.EqualTo(7));
+        }
+
+        Vector3 ServeAsTheJoiningPlayer()
+        {
+            _replicator.Attach(_network, Side.Near);
+            _network.Receive(Serving(Side.Far, 1), WaitingBall(0));
+            var from = Frame.PointOnSide(Side.Near, 0f, 1f, 0.5f);
+            Assert.That(_match.Strike(Side.Near, from, Frame.Forward * 3f), Is.True);
+            return from;
+        }
+
+        BallState WaitingBall(int answeredStrike) =>
+            new BallState(CourtMirror.Mirror(new BallState(Frame.PointOnSide(Side.Near, 0f, 1.6f, 0.2f), Vector3.zero), Frame).Position, Vector3.zero, answeredStrike);
 
         [Test]
         public void AfterLeavingTheMatchTickingNoLongerMovesTheBall()

@@ -1,22 +1,34 @@
+using System;
 using Framework.Sequencing;
 
 namespace PingPong.Tutorial
 {
     public sealed class TutorialSignals
     {
-        public TutorialSignals(IStepCondition paddleHeld, IStepCondition menuOpened, IStepCondition matchRunning, IStepCondition ballHit, IStepCondition pointWon)
+        private readonly Action _observe;
+        private readonly Action _stopObserving;
+
+        public TutorialSignals(IStepCondition continued, IStepCondition backToMenu, IStepCondition paddleHeld, IStepCondition serveLanded, IStepCondition returnLanded, IStepCondition practiceFinished, Action observe = null, Action stopObserving = null)
         {
+            Continued = continued;
+            BackToMenu = backToMenu;
             PaddleHeld = paddleHeld;
-            MenuOpened = menuOpened;
-            MatchRunning = matchRunning;
-            BallHit = ballHit;
-            PointWon = pointWon;
+            ServeLanded = serveLanded;
+            ReturnLanded = returnLanded;
+            PracticeFinished = practiceFinished;
+            _observe = observe;
+            _stopObserving = stopObserving;
         }
 
+        public IStepCondition Continued { get; }
+        public IStepCondition BackToMenu { get; }
         public IStepCondition PaddleHeld { get; }
-        public IStepCondition MenuOpened { get; }
-        public IStepCondition MatchRunning { get; }
-        public IStepCondition BallHit { get; }
-        public IStepCondition PointWon { get; }
+        public IStepCondition ServeLanded { get; }
+        public IStepCondition ReturnLanded { get; }
+        public IStepCondition PracticeFinished { get; }
+
+        public void Observe() => _observe?.Invoke();
+
+        public void StopObserving() => _stopObserving?.Invoke();
     }
 }

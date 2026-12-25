@@ -5,7 +5,8 @@ namespace PingPong.EditorTools.Build
 {
     /// <summary>
     /// Build entry points, the same for the editor menu and CI (game-ci buildMethod):
-    /// Develop bumps z, Staging bumps y (z = 0), Production bumps x (y = z = 0); all bump the bundle code.
+    /// Develop bumps z (y, with z = 0, after a promotion to BETA), Staging bumps y (z = 0),
+    /// Production bumps x (y = z = 0); all bump the bundle code.
     /// CI picks the method from a [Develop], [Staging] or [Production] keyword in the pushed commit message
     /// and commits the bumped ProjectSettings back after a successful upload. PR checks use
     /// <see cref="CheckBuild"/>, which leaves the version alone.
@@ -29,7 +30,7 @@ namespace PingPong.EditorTools.Build
         static void Run(ReleaseKind? kind)
         {
             int.TryParse(Arg("ReleasedCode"), out int releasedCode); // CI only: the highest code already released
-            var builder = new AndroidBuildStrategy("Builds/Android", new AndroidSigning(), new BuildVersioning(releasedCode));
+            var builder = new AndroidBuildStrategy("Builds/Android", new AndroidSigning(), new BuildVersioning(releasedCode, Arg("PromotedVersion")));
             // In CI (batch mode) any failure must end Unity with a non-zero exit code, so the job fails here
             // instead of later with "no APK found".
             try

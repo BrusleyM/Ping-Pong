@@ -32,13 +32,18 @@ namespace PingPong.Presentation
         [SerializeField, Min(0.1f)] float _serveHold = 0.7f;
 
         Coroutine _running;
+        bool _showing;
         bool _serveQueued;
+
+        public event System.Action ShowingChanged;
+
+        public bool IsShowing => _showing;
 
         Side Local => _modes != null ? _modes.LocalPlayer : Side.Near;
 
         GameMode Mode => _modes != null ? _modes.Mode : GameMode.Online;
 
-        string OpponentName => MatchText.OpponentName(Mode, HudNames.OpponentLevel(_theme, _modes), Friend);
+        string OpponentName => MatchText.OpponentName(Mode, HudNames.OpponentLabel(_theme, _modes), Friend);
 
         string Friend => _modes != null ? _modes.OpponentNickname : null;
 
@@ -61,8 +66,13 @@ namespace PingPong.Presentation
             _match.GameWon += OnGameWon;
             _match.Let += OnLet;
             _match.ServeOpened += OnServeOpened;
-            if (_modes != null) _modes.MatchStarted += Hide;
-            _visual.gameObject.SetActive(false);
+            if (_modes != null)
+            {
+                _modes.MatchStarted += Hide;
+                _modes.MenuOpenChanged += OnMenuOpenChanged;
+            }
+
+            Conceal();
         }
 
         void OnDisable()
@@ -71,7 +81,18 @@ namespace PingPong.Presentation
             _match.GameWon -= OnGameWon;
             _match.Let -= OnLet;
             _match.ServeOpened -= OnServeOpened;
-            if (_modes != null) _modes.MatchStarted -= Hide;
+            if (_modes != null)
+            {
+                _modes.MatchStarted -= Hide;
+                _modes.MenuOpenChanged -= OnMenuOpenChanged;
+            }
+
+            Hide();
+        }
+
+        void OnMenuOpenChanged(bool open)
+        {
+            if (open) Hide();
         }
 
         void OnPointWon(Side winner, PointReason reason)
@@ -96,25 +117,22 @@ namespace PingPong.Presentation
         void Hide()
         {
             Stop();
-            _visual.gameObject.SetActive(false);
+            Conceal();
         }
 
         void Show(BannerKind kind, string title, string reason)
         {
+            if (_modes != null && _modes.IsMenuOpen) return;
             Stop();
             Dress(kind, title, reason);
-            _visual.gameObject.SetActive(true);
+            Reveal();
             float hold = kind == BannerKind.YourServe ? _serveHold : _hold;
             _running = StartCoroutine(Animate(BannerKinds.StaysOnScreen(kind), hold));
         }
 
         void Dress(BannerKind kind, string title, string reason)
         {
-            BannerLook look = BannerLooks.For(_theme, kind);
-            _fill.color = look.Fill;
-            _border.color = look.Border;
-            _title.color = look.Text;
-            _reason.color = look.Text;
+            BannerLooks.For(_theme, kind).Apply(_fill, _border, _title, _reason);
             Fit(_title, title, _titleSize);
             Fit(_reason, reason, _reasonSize);
             _reason.gameObject.SetActive(reason.Length > 0);
@@ -128,6 +146,18 @@ namespace PingPong.Presentation
             text.fontSize = baseSize;
             text.text = value;
             text.fontSize = TextFit.Size(baseSize, text.GetPreferredValues(value).x, _maxTextWidth);
+        }
+
+        void Reveal() => SetShowing(true);
+
+        void Conceal() => SetShowing(false);
+
+        void SetShowing(bool showing)
+        {
+            _visual.gameObject.SetActive(showing);
+            if (_showing == showing) return;
+            _showing = showing;
+            ShowingChanged?.Invoke();
         }
 
         void Stop()
@@ -144,7 +174,7 @@ namespace PingPong.Presentation
             if (stay) { _running = null; yield break; }
             yield return new WaitForSecondsRealtime(hold);
             yield return UiTween.Run(_popOut, t => _visual.localScale = Vector3.one * (1f - UiTween.EaseInCubic(t)));
-            _visual.gameObject.SetActive(false);
+            Conceal();
             _running = null;
             if (!_serveQueued) yield break;
             _serveQueued = false;

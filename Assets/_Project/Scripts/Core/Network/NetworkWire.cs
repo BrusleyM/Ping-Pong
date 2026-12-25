@@ -32,6 +32,7 @@ namespace PingPong.Core
             w.Write(s.LetsPlayed);
             WriteVector(w, ball.Position);
             WriteVector(w, ball.Velocity);
+            w.Write(ball.AnsweredStrike);
             return stream.ToArray();
         }
 
@@ -62,7 +63,7 @@ namespace PingPong.Core
                 LastPointReason = (PointReason)r.ReadByte(),
                 LetsPlayed = r.ReadInt32(),
             };
-            ball = new BallState(ReadVector(r), ReadVector(r));
+            ball = new BallState(ReadVector(r), ReadVector(r), r.ReadInt32());
         }
 
         public static byte[] EncodeName(string nickname) => System.Text.Encoding.UTF8.GetBytes(NicknameRules.Clean(nickname));
@@ -87,6 +88,7 @@ namespace PingPong.Core
             w.Write((sbyte)strike.Player);
             WriteVector(w, strike.From);
             WriteVector(w, strike.Velocity);
+            w.Write(strike.Number);
             return stream.ToArray();
         }
 
@@ -94,7 +96,7 @@ namespace PingPong.Core
         {
             using var stream = new MemoryStream(bytes);
             using var r = new BinaryReader(stream);
-            return new StrikeCommand((Side)r.ReadSByte(), ReadVector(r), ReadVector(r));
+            return new StrikeCommand((Side)r.ReadSByte(), ReadVector(r), ReadVector(r), r.ReadInt32());
         }
 
         public static byte[] Encode(PlayerPose player)

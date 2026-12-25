@@ -1,0 +1,76 @@
+using System;
+using NUnit.Framework;
+using PingPong.Core;
+
+namespace PingPong.Tests
+{
+    public sealed class FirstServeTossTests
+    {
+        sealed class FixedRandom : IRandomSource
+        {
+            readonly int _value;
+            public int AskedBound { get; private set; }
+            public int Calls { get; private set; }
+
+            public FixedRandom(int value) => _value = value;
+
+            public int NextBelow(int exclusiveUpperBound)
+            {
+                Calls++;
+                AskedBound = exclusiveUpperBound;
+                return _value;
+            }
+        }
+
+        [Test]
+        public void The_toss_picks_the_first_player_when_the_random_source_returns_zero()
+        {
+            var toss = new FirstServeToss(new FixedRandom(0));
+            Assert.That(toss.TryDraw(FirstServeToss.Singles, true, out Side winner), Is.True);
+            Assert.That(winner, Is.EqualTo(Side.Near));
+        }
+
+        [Test]
+        public void The_toss_picks_the_second_player_when_the_random_source_returns_one()
+        {
+            var toss = new FirstServeToss(new FixedRandom(1));
+            Assert.That(toss.TryDraw(FirstServeToss.Singles, true, out Side winner), Is.True);
+            Assert.That(winner, Is.EqualTo(Side.Far));
+        }
+
+        [Test]
+        public void The_toss_draws_from_the_whole_list_of_players_so_more_players_can_join_later()
+        {
+            var random = new FixedRandom(2);
+            var toss = new FirstServeToss(random);
+            Side[] three = { Side.None, Side.Far, Side.Near };
+            toss.TryDraw(three, true, out Side winner);
+            Assert.That(random.AskedBound, Is.EqualTo(3));
+            Assert.That(winner, Is.EqualTo(Side.Near));
+        }
+
+        [Test]
+        public void A_non_authority_does_not_draw_and_leaves_the_random_source_untouched()
+        {
+            var random = new FixedRandom(1);
+            var toss = new FirstServeToss(random);
+            Assert.That(toss.TryDraw(FirstServeToss.Singles, false, out Side winner), Is.False);
+            Assert.That(winner, Is.EqualTo(Side.None));
+            Assert.That(random.Calls, Is.EqualTo(0));
+        }
+
+        [Test]
+        public void A_random_source_returning_a_number_outside_the_list_is_rejected()
+        {
+            var toss = new FirstServeToss(new FixedRandom(2));
+            Assert.Throws<InvalidOperationException>(() => toss.TryDraw(FirstServeToss.Singles, true, out _));
+        }
+
+        [Test]
+        public void A_toss_without_players_is_rejected()
+        {
+            var toss = new FirstServeToss(new FixedRandom(0));
+            Assert.Throws<ArgumentException>(() => toss.TryDraw(Array.Empty<Side>(), true, out _));
+        }
+    }
+}

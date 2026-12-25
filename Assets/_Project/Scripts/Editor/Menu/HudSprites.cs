@@ -11,13 +11,14 @@ namespace PingPong.EditorTools
         internal const string BannerOutline = "ui_hud_banner_outline";
         internal const string ServePill = "ui_hud_serve_pill";
         internal const string ScoreNet = "ui_hud_net";
+        internal const string BallIcon = "ui_banner_icon_dot";
         internal static readonly string[] BannerIcons =
         {
             "ui_banner_icon_win",
             "ui_banner_icon_lose",
             "ui_banner_icon_let",
             "ui_banner_icon_crown",
-            "ui_banner_icon_dot",
+            BallIcon,
         };
 
         private const int IconSize = HudLayout.IconSize;

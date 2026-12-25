@@ -13,7 +13,11 @@ namespace PingPong.GameFeel.EditorTools
         {
             var b = (StadiumBuilder)target;
             EditorGUILayout.Space();
-            if (GUILayout.Button("Build / Rebuild Stadium", GUILayout.Height(34))) StadiumGenerator.Build(b);
+            var editingSharedAsset = StadiumPrefabs.IsEditingSharedStadiumAsset(b.gameObject);
+            using (new EditorGUI.DisabledScope(editingSharedAsset))
+            {
+                if (GUILayout.Button("Build / Rebuild Stadium", GUILayout.Height(34))) StadiumGenerator.BuildFromInspector(b);
+            }
             using (new EditorGUI.DisabledScope(Application.isPlaying))
             {
                 if (GUILayout.Button(CrowdPreview.Running ? "Stop Cheer Preview" : "Preview Cheer (no Play mode needed)", GUILayout.Height(26)))
@@ -21,7 +25,10 @@ namespace PingPong.GameFeel.EditorTools
                     if (CrowdPreview.Running) CrowdPreview.Stop(); else CrowdPreview.Start(b, 4f);
                 }
             }
-            if (GUILayout.Button("Clear Stadium")) StadiumGenerator.Clear(b);
+            using (new EditorGUI.DisabledScope(editingSharedAsset || StadiumPrefabs.IsSharedStadium(b.gameObject)))
+            {
+                if (GUILayout.Button("Clear Stadium")) StadiumGenerator.Clear(b);
+            }
             EditorGUILayout.Space();
             DrawDefaultInspector();
         }
@@ -164,13 +171,15 @@ namespace PingPong.GameFeel.EditorTools
                 var builder = Object.FindFirstObjectByType<StadiumBuilder>(FindObjectsInactive.Include);
                 if (builder == null || builder.gameObject.scene != boot.gameObject.scene)
                 {
-                    var go = new GameObject("Stadium");
-                    SceneManager_MoveToScene(go, boot.gameObject);
-                    Undo.RegisterCreatedObjectUndo(go, "Create Stadium");
-                    builder = Undo.AddComponent<StadiumBuilder>(go);
+                    var stadium = StadiumPrefabs.Instantiate(boot.gameObject.scene);
+                    Undo.RegisterCreatedObjectUndo(stadium, "Add Stadium");
+                    Selection.activeGameObject = stadium;
                 }
-                StadiumGenerator.Build(builder);
-                Selection.activeGameObject = builder.gameObject;
+                else
+                {
+                    StadiumGenerator.BuildFromInspector(builder);
+                    Selection.activeGameObject = builder.gameObject;
+                }
             }
             EditorGUILayout.Space();
             DrawDefaultInspector();
@@ -185,17 +194,12 @@ namespace PingPong.GameFeel.EditorTools
                 if (boot.confettiMaterial != null) EditorUtility.SetDirty(boot);
             }
         }
-
-        static void SceneManager_MoveToScene(GameObject go, GameObject sceneOf)
-        {
-            if (go.scene != sceneOf.scene) UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(go, sceneOf.scene);
-        }
     }
 
     /// <summary>Generates a stadium out of cubes around the ping pong table.</summary>
     public static class StadiumGenerator
     {
-        const string GeneratedName = "Generated";
+        const string GeneratedName = StadiumPrefabs.GeneratedName;
         const string MaterialFolderParent = "Assets/Game Feel/Materials";
         const string MaterialFolder = "Assets/Game Feel/Materials/Stadium";
         public const string ConfettiMaterialPath = "Assets/Game Feel/Materials/GameFeel_Confetti.mat";
@@ -209,7 +213,40 @@ namespace PingPong.GameFeel.EditorTools
             EditorSceneManager.MarkSceneDirty(b.gameObject.scene);
         }
 
+        public static void BuildFromInspector(StadiumBuilder b)
+        {
+            if (StadiumPrefabs.IsSharedStadium(b.gameObject) && !EditorUtility.DisplayDialog("Rebuild the shared stadium?",
+                    "This rewrites the stadium prefabs used by every scene and cannot be undone.", "Rebuild", "Cancel"))
+                return;
+            Build(b);
+        }
+
         public static void Build(StadiumBuilder b)
+        {
+            if (StadiumPrefabs.IsSharedStadium(b.gameObject)) RebuildSharedPrefabs(b);
+            else Generate(b);
+        }
+
+        static void RebuildSharedPrefabs(StadiumBuilder shared)
+        {
+            var draft = new GameObject(shared.name);
+            UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(draft, shared.gameObject.scene);
+            draft.transform.SetPositionAndRotation(shared.transform.position, shared.transform.rotation);
+            var settings = draft.AddComponent<StadiumBuilder>();
+            EditorUtility.CopySerialized(shared, settings);
+            try
+            {
+                Generate(settings);
+                StadiumPrefabs.SaveAsLayeredPrefabs(draft);
+                PrefabUtility.RevertObjectOverride(shared, InteractionMode.AutomatedAction);
+            }
+            finally
+            {
+                Object.DestroyImmediate(draft);
+            }
+        }
+
+        static void Generate(StadiumBuilder b)
         {
             _mats.Clear();
             var old = b.transform.Find(GeneratedName);
@@ -375,21 +412,28 @@ namespace PingPong.GameFeel.EditorTools
             // ---- Light towers at the corners ----
             if (b.lightTowers)
             {
-                var towers = Group(root, "Light Towers");
+                var towers = Group(root, StadiumPrefabs.LightTowersName);
                 float th = wallH + 9f;
                 foreach (var c in new[] { new Vector2(1, 1), new Vector2(-1, 1), new Vector2(1, -1), new Vector2(-1, -1) })
                 {
                     var p = new Vector3(c.x * (outerX + 1.5f), 0, c.y * (outerZ + 1.5f));
-                    Cube("Tower", towers, p + Vector3.up * th * 0.5f, new Vector3(0.5f, th, 0.5f), mFrame, false, true);
+                    var tower = Group(towers, StadiumPrefabs.LightTowerName);
+                    tower.localPosition = p;
+                    tower.localRotation = Quaternion.LookRotation(-p.normalized);
+                    Cube("Tower", towers, p + Vector3.up * th * 0.5f, new Vector3(0.5f, th, 0.5f), mFrame, false, true)
+                        .transform.SetParent(tower, true);
                     var look = Quaternion.LookRotation(new Vector3(-p.x, 0, -p.z).normalized) * Quaternion.Euler(30f, 0, 0);
                     var head = Cube("Tower Head", towers, p + Vector3.up * (th + 0.6f), new Vector3(3f, 1.8f, 0.35f), mFrame, false, true, look);
+                    var headPosition = head.transform.localPosition;
+                    head.transform.SetParent(tower, true);
                     // grid of lamps on the face of the head
                     for (int ix = 0; ix < 4; ix++)
                     for (int iy = 0; iy < 2; iy++)
                     {
                         var local = new Vector3(-1.05f + ix * 0.7f, -0.42f + iy * 0.84f, 0.2f);
-                        var lampPos = head.transform.localPosition + look * local;
-                        Cube("Lamp", towers, lampPos, new Vector3(0.5f, 0.6f, 0.08f), mLight, false, false, look);
+                        var lampPos = headPosition + look * local;
+                        Cube("Lamp", towers, lampPos, new Vector3(0.5f, 0.6f, 0.08f), mLight, false, false, look)
+                            .transform.SetParent(tower, true);
                     }
                 }
             }
@@ -427,7 +471,7 @@ namespace PingPong.GameFeel.EditorTools
                 {
                     float x = startX + (slot * 6 + col) * px;
                     float y = by + (3 - row) * px;
-                    var p = Cube("Px", pixelRoot, new Vector3(x, y, bz - 0.23f), new Vector3(px * 0.85f, px * 0.85f, 0.03f), mText, false, false);
+                    var p = Cube(StadiumPrefabs.PixelName, pixelRoot, new Vector3(x, y, bz - 0.23f), new Vector3(px * 0.85f, px * 0.85f, 0.03f), mText, false, false);
                     display.pixels.Add(p.GetComponent<Renderer>());
                 }
                 display.SetText(text);
@@ -459,7 +503,7 @@ namespace PingPong.GameFeel.EditorTools
                 var m = mats[i % mats.Count];
                 var pos = alongX ? new Vector3(c, b.barrierHeight * 0.5f, fixedCoord) : new Vector3(fixedCoord, b.barrierHeight * 0.5f, c);
                 var size = alongX ? new Vector3(len - 0.04f, b.barrierHeight, 0.12f) : new Vector3(0.12f, b.barrierHeight, len - 0.04f);
-                Cube("Ad Board", parent, pos, size, m, true, true);
+                Cube(StadiumPrefabs.AdBoardName, parent, pos, size, m, true, true);
             }
         }
 
@@ -484,7 +528,7 @@ namespace PingPong.GameFeel.EditorTools
                     var m = crowdMats[rng.Next(crowdMats.Count)];
                     float bodyH = 0.45f + (float)rng.NextDouble() * 0.15f;
                     float jitter = ((float)rng.NextDouble() - 0.5f) * 0.1f;
-                    var fan = new GameObject("Fan").transform;
+                    var fan = new GameObject(StadiumPrefabs.FanName).transform;
                     fan.SetParent(crowd, false);
                     fan.localPosition = Pos(top) + (alongX ? new Vector3(jitter, 0, 0) : new Vector3(0, 0, jitter));
 
@@ -507,8 +551,8 @@ namespace PingPong.GameFeel.EditorTools
                 else
                 {
                     var m = ((i / seatsPerSection) % 2 == 0) ? seatA : seatB;
-                    Cube("Seat", seats, Pos(top + 0.11f), Size(0.48f, 0.22f, 0.42f), m, false, false);
-                    Cube("Seat Back", seats, Pos(top + 0.32f) + (alongX ? new Vector3(0, 0, sign * 0.19f) : new Vector3(sign * 0.19f, 0, 0)),
+                    Cube(StadiumPrefabs.SeatName, seats, Pos(top + 0.11f), Size(0.48f, 0.22f, 0.42f), m, false, false);
+                    Cube(StadiumPrefabs.SeatBackName, seats, Pos(top + 0.32f) + (alongX ? new Vector3(0, 0, sign * 0.19f) : new Vector3(sign * 0.19f, 0, 0)),
                         Size(0.48f, 0.4f, 0.06f), m, false, false);
                 }
             }

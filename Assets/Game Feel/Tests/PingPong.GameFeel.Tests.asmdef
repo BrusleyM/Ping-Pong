@@ -3,6 +3,7 @@
     "rootNamespace": "PingPong.GameFeel.Tests",
     "references": [
         "PingPong.GameFeel",
+        "PingPong.GameFeel.Editor",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],

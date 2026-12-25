@@ -3,6 +3,7 @@
     "rootNamespace": "PingPong.Tests",
     "references": [
         "PingPong.Core",
+        "PingPong.Platform.Network",
         "PingPong.Gameplay",
         "PingPong.Presentation",
         "PingPong.Tutorial",
@@ -10,7 +11,10 @@
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner",
         "PingPong.Editor.Build",
-        "Framework.Tools"
+        "PingPong.Editor",
+        "Framework.Tools",
+        "UnityEngine.UI",
+        "Unity.TextMeshPro"
     ],
     "includePlatforms": [
         "Editor"

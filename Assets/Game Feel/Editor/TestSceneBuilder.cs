@@ -18,6 +18,7 @@ namespace PingPong.GameFeel.EditorTools
     public static class TestSceneBuilder
     {
         public const string ScenePath = "Assets/Game Feel/Scenes/GameFeel_TestStations.unity";
+        const string PopupFontPath = "Assets/_Project/Art/Ui/Fredoka-Bold SDF.asset";
         const string EffectMatPath = "Assets/Game Feel/Materials/GameFeel_Additive.mat";
         const string BallPhysicsMatPath = "Assets/Game Feel/Materials/GameFeel_TestBall.physicMaterial";
         const string TablePrefabPath = "Assets/_Project/Prefabs/General/Table_Tennis.prefab";
@@ -54,7 +55,7 @@ namespace PingPong.GameFeel.EditorTools
             var boot = gf.AddComponent<GameFeelBootstrap>();
             boot.effectMaterial = AssetDatabase.LoadAssetAtPath<Material>(EffectMatPath);
             boot.confettiMaterial = AssetDatabase.LoadAssetAtPath<Material>(StadiumGenerator.ConfettiMaterialPath);
-            boot.popupFont = AssetDatabase.LoadAssetAtPath<TMPro.TMP_FontAsset>(GameSceneBuilder.PopupFontPath);
+            boot.popupFont = AssetDatabase.LoadAssetAtPath<TMPro.TMP_FontAsset>(PopupFontPath);
 
             // ---- A long stadium around the whole line ----
             var stadiumGo = new GameObject("Stadium");

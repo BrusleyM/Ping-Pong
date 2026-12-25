@@ -10,5 +10,6 @@ namespace PingPong.Gameplay
         public float EffectsVolume = 1f;
         public Hand DominantHand = Hand.Right;
         public PlayPosture Posture = PlayPosture.Standing;
+        public bool TutorialOffered;
     }
 }

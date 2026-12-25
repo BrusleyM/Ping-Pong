@@ -2,15 +2,11 @@ namespace PingPong.Tutorial
 {
     public readonly struct TutorialTiming
     {
-        public TutorialTiming(float welcomeSeconds, float overviewSeconds, float finishedSeconds)
+        public TutorialTiming(float lessonMinimumSecondsWhenAlreadyDone)
         {
-            WelcomeSeconds = welcomeSeconds;
-            OverviewSeconds = overviewSeconds;
-            FinishedSeconds = finishedSeconds;
+            LessonMinimumSecondsWhenAlreadyDone = lessonMinimumSecondsWhenAlreadyDone;
         }
 
-        public float WelcomeSeconds { get; }
-        public float OverviewSeconds { get; }
-        public float FinishedSeconds { get; }
+        public float LessonMinimumSecondsWhenAlreadyDone { get; }
     }
 }

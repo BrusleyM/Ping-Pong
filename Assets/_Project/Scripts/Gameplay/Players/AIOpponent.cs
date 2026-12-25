@@ -25,6 +25,7 @@ namespace PingPong.Gameplay
         public string LevelName => Difficulty.Name;
         public int LevelCount => _profile.LevelCount;
         public string NameOf(int level) => _profile.Level(level).Name;
+        public string StyleName => _profile.Style(_styleIndex).Name;
 
         /// <summary>Raised when the difficulty level changes.</summary>
         public event Action<int> LevelChanged;
@@ -46,7 +47,12 @@ namespace PingPong.Gameplay
             return true;
         }
 
-        void OnEnable() => ActiveChanged?.Invoke(true);
+        void OnEnable()
+        {
+            _match.PointWon += OnPointWon;
+            _match.GameWon += OnGameWon;
+            ActiveChanged?.Invoke(true);
+        }
 
         void OnDisable()
         {
@@ -54,8 +60,28 @@ namespace PingPong.Gameplay
             _serveTimer = 0f;
             _atRest = false;
             if (_model != null) Paddle.SetPositionAndRotation(_pose.position, _pose.rotation);
+            _match.PointWon -= OnPointWon;
+            _match.GameWon -= OnGameWon;
             ActiveChanged?.Invoke(false);
         }
+
+        void OnPointWon(Side winner, PointReason reason)
+        {
+            if (_steady) return;
+            bool aiWon = winner == _player;
+            _streak = AIMomentum.StreakAfter(_streak, aiWon);
+            _skillOffset = _profile.Adaptation.OffsetAfter(_skillOffset, aiWon);
+        }
+
+        public void BeginMatch(bool steady = false)
+        {
+            _styleIndex = AIStyle.NextIndex(_profile.StyleCount, _styleIndex, Random.value);
+            _steady = steady;
+            _streak = 0;
+            _skillOffset = 0f;
+        }
+
+        void OnGameWon(Side winner) => _streak = 0;
 
         // Search limits (not design tuning; design values live in the AI profile).
         const float PredictionTime = 3f;
@@ -65,6 +91,12 @@ namespace PingPong.Gameplay
 
         readonly BallBounce[] _bounces = new BallBounce[2];
         int _level = -1;
+        int _styleIndex = -1;
+        int _streak;
+        float _skillOffset;
+        bool _steady;
+        int _delayedForHit = -1;
+        float _reactionDelay;
         Vector3 _target;
         float _strikeTime = -1f;
         bool _willMiss;
@@ -76,7 +108,8 @@ namespace PingPong.Gameplay
         Vector3 _swingAxis;
 
         Transform Paddle => _model.transform;
-        AIDifficulty Difficulty => _profile.Level(Level);
+        AIStyle Style => _profile.Style(_styleIndex);
+        AIDifficulty Difficulty => _profile.Adaptation.Apply(_profile.Momentum.Apply(Style.Shape(_profile.Level(Level)), _streak), _skillOffset);
         AIBehaviour Behaviour => _profile.Behaviour;
         TableFrame Table => _match.Table.Frame;
         BallFlightModel Model => _match.Ball.Model;
@@ -114,7 +147,7 @@ namespace PingPong.Gameplay
         Vector3 RestPosition()
         {
             Vector2 rest = Behaviour.RestOffset;
-            return Table.PointOnSide(_player, 0f, Table.HalfLength + rest.y, rest.x);
+            return Table.PointOnSide(_player, 0f, Table.HalfLength + rest.y + Style.RestDepthExtra, rest.x);
         }
 
         bool _atRest;
@@ -135,7 +168,12 @@ namespace PingPong.Gameplay
                     break;
                 case MatchPhase.Rally when _match.LastHitter == _player.Opponent():
                     _serveTimer = 0f;
-                    if (Time.time - _match.LastHitTime > Difficulty.ReactionTime && _plannedForHit != _match.HitCount)
+                    if (_delayedForHit != _match.HitCount)
+                    {
+                        _delayedForHit = _match.HitCount;
+                        _reactionDelay = _profile.Momentum.JitteredReaction(Difficulty.ReactionTime, Random.value);
+                    }
+                    if (Time.time - _match.LastHitTime > _reactionDelay && _plannedForHit != _match.HitCount)
                         Plan();
                     break;
                 default:
@@ -207,7 +245,7 @@ namespace PingPong.Gameplay
             TableFrame table = Table;
             AIDifficulty d = Difficulty;
             AIBehaviour b = Behaviour;
-            float across = Random.Range(-b.AcrossSpread, b.AcrossSpread) * table.HalfWidth + Random.Range(-d.AimError, d.AimError);
+            float across = Random.Range(-b.AcrossSpread, b.AcrossSpread) * Style.AcrossScale * table.HalfWidth + Random.Range(-d.AimError, d.AimError);
             float depth = Random.Range(d.Depth.x, d.Depth.y) * table.HalfLength + Random.Range(-d.AimError, d.AimError);
             Vector3 target = table.ClampToSide(_player.Opponent(), across, depth, b.TargetMargins);
 

@@ -30,7 +30,8 @@ namespace PingPong.Gameplay
         {
             EffectsVolume = source.EffectsVolume,
             DominantHand = source.DominantHand,
-            Posture = source.Posture
+            Posture = source.Posture,
+            TutorialOffered = source.TutorialOffered
         };
 
         private static GameSettings Sanitised(GameSettings settings)

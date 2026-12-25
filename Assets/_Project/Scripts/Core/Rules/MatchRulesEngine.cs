@@ -98,6 +98,9 @@ namespace PingPong.Core
             _ => false,
         };
 
+        public bool AwaitsReturnFrom(Side player) =>
+            player.IsPlayer() && _s.Phase == MatchPhase.Rally && !_s.IsServing && _s.LastHitter == player.Opponent() && _s.Bounces(player) >= 1;
+
         /// <summary>A paddle struck the ball. overTable: the contact was above the playing surface.</summary>
         public void RegisterHit(Side player, bool overTable)
         {

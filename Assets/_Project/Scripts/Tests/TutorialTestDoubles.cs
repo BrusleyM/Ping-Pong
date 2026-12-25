@@ -30,34 +30,53 @@ namespace PingPong.Tests
     {
         public List<string> Journal { get; } = new List<string>();
 
-        public void ShowPrompt(string text) => Journal.Add($"show {text}");
+        public List<StepPosition> Positions { get; } = new List<StepPosition>();
+
+        public void ShowPrompt(string text, StepPosition position)
+        {
+            Journal.Add($"show {text}");
+            Positions.Add(position);
+        }
 
         public void HidePrompt() => Journal.Add("hide");
+
+        public void ShowZones(TableZones zones) => Journal.Add($"zones on {zones}");
+
+        public void HideZones() => Journal.Add("zones off");
+
+        public void ShowContinue() => Journal.Add("continue");
+
+        public void ShowBackToMenu() => Journal.Add("back to menu");
+
+        public void FlagWrong(TableHalf half) => Journal.Add($"wrong {half}");
     }
 
     internal sealed class TutorialScenario
     {
         public TutorialScenario()
         {
+            Continued = new TestSignal();
+            BackToMenu = new TestSignal();
             PaddleHeld = new TestSignal();
-            MenuOpened = new TestSignal();
-            MatchRunning = new TestSignal();
-            BallHit = new TestSignal();
-            PointWon = new TestSignal();
+            ServeLanded = new TestSignal();
+            ReturnLanded = new TestSignal();
+            PracticeFinished = new TestSignal();
             Cues = new RecordingCues();
-            Signals = new TutorialSignals(PaddleHeld.Condition, MenuOpened.Condition, MatchRunning.Condition, BallHit.Condition, PointWon.Condition);
-            Timing = new TutorialTiming(1f, 2f, 3f);
+            Timing = new TutorialTiming(2.5f);
+            Signals = new TutorialSignals(Continued.Condition, BackToMenu.Condition, PaddleHeld.Condition, ServeLanded.Condition, ReturnLanded.Condition, PracticeFinished.Condition);
         }
 
+        public TestSignal Continued { get; }
+        public TestSignal BackToMenu { get; }
         public TestSignal PaddleHeld { get; }
-        public TestSignal MenuOpened { get; }
-        public TestSignal MatchRunning { get; }
-        public TestSignal BallHit { get; }
-        public TestSignal PointWon { get; }
+        public TestSignal ServeLanded { get; }
+        public TestSignal ReturnLanded { get; }
+        public TestSignal PracticeFinished { get; }
         public RecordingCues Cues { get; }
         public TutorialSignals Signals { get; }
         public TutorialTiming Timing { get; }
+        public int PracticePoints => 3;
 
-        public Framework.Sequencing.SequenceRunner BuildRunner() => TutorialPlan.Build(Signals, Cues, Timing);
+        public Framework.Sequencing.SequenceRunner BuildRunner() => TutorialPlan.Build(Signals, Cues, Timing, PracticePoints);
     }
 }

@@ -4,11 +4,15 @@ using PingPong.Core;
 
 namespace PingPong.Tests
 {
-    public sealed class FakeNetwork : INetworkMatch
+    public sealed class FakeNetwork : INetworkMatch, IVoiceNetwork
     {
         public readonly List<StrikeCommand> Sent = new List<StrikeCommand>();
 
         public bool IsHost { get; set; }
+        public bool PlayersCanPause { get; set; } = true;
+        public float LateReturnSeconds { get; set; }
+        public VoiceControls Voice { get; } = new VoiceControls();
+        public readonly List<BallState> PublishedBalls = new List<BallState>();
         public bool IsConnected => true;
         public bool PeerIsReady { get; private set; }
         public string RoomName => "Room 1234";
@@ -46,7 +50,7 @@ namespace PingPong.Tests
         public event Action<bool> PauseRequested;
         public void ReceivePauseRequest(bool paused) => PauseRequested?.Invoke(paused);
         public void ReceiveRematchRequest(int finishedMatchNumber) => RematchRequested?.Invoke(finishedMatchNumber);
-        public void PublishState(MatchSnapshot snapshot, BallState ball) { }
+        public void PublishState(MatchSnapshot snapshot, BallState ball) => PublishedBalls.Add(ball);
         public void SendStrike(StrikeCommand strike) => Sent.Add(strike);
         public void Receive(MatchSnapshot snapshot, BallState ball) => StateReceived?.Invoke(snapshot, ball);
 

@@ -52,6 +52,32 @@ namespace PingPong.Tests
         }
 
         [Test]
+        public void Voice_is_offered_only_while_playing_with_a_friend()
+        {
+            Assert.That(_modes.Voice, Is.Null);
+
+            HostAGameWithAPointPlayed();
+            Assert.That(_modes.Voice, Is.SameAs(_network.Voice));
+
+            _modes.LeaveOnline();
+            Assert.That(_modes.Voice, Is.Null);
+        }
+
+        [Test]
+        public void The_mode_controller_stops_listening_to_voice_after_leaving()
+        {
+            int announcements = 0;
+            _modes.VoiceChanged += () => announcements++;
+            HostAGameWithAPointPlayed();
+            _network.Voice.ToggleMicrophone();
+
+            _modes.LeaveOnline();
+            _network.Voice.ToggleMicrophone();
+
+            Assert.That(announcements, Is.EqualTo(1));
+        }
+
+        [Test]
         public void TheHostPlayingAgainStartsAFreshGame()
         {
             HostAGameWithAPointPlayed();
@@ -293,6 +319,34 @@ namespace PingPong.Tests
             _modes.SetPaused(false);
 
             Assert.That(pausedByTheFriend, Is.True);
+            Assert.That(_modes.IsPaused, Is.False);
+        }
+
+        [Test]
+        public void A_match_whose_network_forbids_pausing_keeps_running()
+        {
+            _network.PlayersCanPause = false;
+            _modes.ContinueOnline(OnlineRole.Client);
+            Receive(MatchPhase.Rally, 1, 1);
+
+            _modes.SetPaused(true);
+
+            Assert.That(_network.PauseRequestsSent, Is.Empty);
+            Assert.That(_modes.IsPaused, Is.False);
+            Assert.That(_modes.CanPause, Is.False);
+        }
+
+        [Test]
+        public void A_host_on_a_network_that_forbids_pausing_ignores_both_players()
+        {
+            _network.PlayersCanPause = false;
+            HostAGameWithAPointPlayed();
+
+            _modes.SetPaused(true);
+            bool pausedByTheHost = _modes.IsPaused;
+            _network.ReceivePauseRequest(true);
+
+            Assert.That(pausedByTheHost, Is.False);
             Assert.That(_modes.IsPaused, Is.False);
         }
 

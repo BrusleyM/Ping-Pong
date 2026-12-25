@@ -7,22 +7,27 @@ namespace PingPong.Tutorial
         public const string Name = "Tutorial";
         public const string IntroStage = "Intro";
         public const string ControllersStage = "Controllers";
+        public const string RulesStage = "Rules";
         public const string PlayStage = "Play";
+        public const string FinishStage = "Finish";
 
-        public static SequenceRunner Build(TutorialSignals signals, ITutorialCues cues, TutorialTiming timing)
+        public static SequenceRunner Build(TutorialSignals signals, ITutorialCues cues, TutorialTiming timing, int practicePoints)
         {
+            var numbering = new StepNumbering();
             return Sequence.Named(Name)
                 .Stage(IntroStage, intro => intro
-                    .Then(PromptStep.ForSeconds(TutorialText.Welcome, cues, timing.WelcomeSeconds))
-                    .Then(PromptStep.ForSeconds(TutorialText.Overview, cues, timing.OverviewSeconds)))
+                    .Then(PromptStep.UntilContinued(TutorialText.Welcome, cues, numbering, signals.Continued))
+                    .Then(PromptStep.UntilContinued(TutorialText.Overview, cues, numbering, signals.Continued)))
                 .Stage(ControllersStage, controllers => controllers
-                    .Then(PromptStep.UntilSatisfied(TutorialText.GrabPaddle, cues, signals.PaddleHeld))
-                    .Then(PromptStep.UntilSatisfied(TutorialText.OpenMenu, cues, signals.MenuOpened)))
+                    .Then(PromptStep.UntilSatisfied(TutorialText.GrabPaddle, cues, numbering, signals.PaddleHeld)))
+                .Stage(RulesStage, rules => rules
+                    .Then(PromptStep.UntilSatisfiedOnZones(TutorialText.ServeLesson, cues, numbering, signals.ServeLanded, TableZones.BothHalves, timing.LessonMinimumSecondsWhenAlreadyDone))
+                    .Then(PromptStep.UntilSatisfiedOnZones(TutorialText.ReturnLesson, cues, numbering, signals.ReturnLanded, TableZones.OpponentHalf, timing.LessonMinimumSecondsWhenAlreadyDone)))
                 .Stage(PlayStage, play => play
-                    .Then(PromptStep.UntilSatisfied(TutorialText.StartGame, cues, signals.MatchRunning))
-                    .Then(PromptStep.UntilSatisfied(TutorialText.HitBall, cues, signals.BallHit))
-                    .Then(PromptStep.UntilSatisfied(TutorialText.WinPoint, cues, signals.PointWon))
-                    .Then(PromptStep.ForSeconds(TutorialText.Finished, cues, timing.FinishedSeconds)))
+                    .Then(PromptStep.UntilSatisfied(TutorialText.Practice(practicePoints), cues, numbering, signals.PracticeFinished)))
+                .Stage(FinishStage, finish => finish
+                    .Then(PromptStep.UntilContinued(TutorialText.ScoringRule, cues, numbering, signals.Continued))
+                    .Then(PromptStep.UntilBackToMenu(TutorialText.Finished, cues, numbering, signals.BackToMenu)))
                 .Build();
         }
     }

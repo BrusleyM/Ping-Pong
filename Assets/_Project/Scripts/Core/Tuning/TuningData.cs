@@ -75,6 +75,149 @@ namespace PingPong.Core
         };
     }
 
+    [Serializable]
+    public struct AIStyle
+    {
+        public string Name;
+        [Tooltip("Multiplies the level's reaction time; below 1 reacts sooner.")] public float ReactionScale;
+        [Tooltip("Multiplies the level's paddle speed.")] public float MoveSpeedScale;
+        [Tooltip("Multiplies the level's return speeds.")] public float ShotSpeedScale;
+        [Tooltip("Multiplies the level's aim error.")] public float AimErrorScale;
+        [Tooltip("Multiplies the level's miss chance.")] public float MissChanceScale;
+        [Tooltip("Added to the level's target depth range, 0-1 of the half length (negative = shorter balls).")] public Vector2 DepthShift;
+        [Tooltip("Multiplies how wide across the table returns are spread.")] public float AcrossScale;
+        [Tooltip("Extra distance behind the end line the paddle waits at, metres.")] public float RestDepthExtra;
+
+        public AIDifficulty Shape(AIDifficulty level) => new AIDifficulty
+        {
+            Name = level.Name,
+            ReactionTime = level.ReactionTime * ReactionScale,
+            MoveSpeed = level.MoveSpeed * MoveSpeedScale,
+            ShotSpeed = level.ShotSpeed * ShotSpeedScale,
+            AimError = level.AimError * AimErrorScale,
+            Depth = new Vector2(Mathf.Clamp01(level.Depth.x + DepthShift.x), Mathf.Clamp01(level.Depth.y + DepthShift.y)),
+            MissChance = Mathf.Clamp01(level.MissChance * MissChanceScale),
+        };
+
+        public static int NextIndex(int count, int previous, float unit)
+        {
+            if (count <= 1) return 0;
+            unit = float.IsNaN(unit) ? 0f : Mathf.Clamp01(unit);
+            if (previous < 0 || previous >= count) return Mathf.Min((int)(unit * count), count - 1);
+            int slot = Mathf.Min((int)(unit * (count - 1)), count - 2);
+            return slot >= previous ? slot + 1 : slot;
+        }
+
+        static AIStyle Neutral(string name) => new AIStyle
+        {
+            Name = name, ReactionScale = 1f, MoveSpeedScale = 1f, ShotSpeedScale = 1f, AimErrorScale = 1f,
+            MissChanceScale = 1f, AcrossScale = 1f,
+        };
+
+        public static AIStyle[] Defaults
+        {
+            get
+            {
+                AIStyle allRounder = Neutral("All-Rounder");
+                AIStyle defender = Neutral("Defender");
+                defender.MoveSpeedScale = 1.15f;
+                defender.ShotSpeedScale = 0.85f;
+                defender.AimErrorScale = 0.7f;
+                defender.MissChanceScale = 0.7f;
+                defender.AcrossScale = 0.6f;
+                defender.RestDepthExtra = 0.5f;
+                AIStyle attacker = Neutral("Attacker");
+                attacker.ReactionScale = 0.85f;
+                attacker.ShotSpeedScale = 1.25f;
+                attacker.AimErrorScale = 1.3f;
+                attacker.MissChanceScale = 1.3f;
+                attacker.DepthShift = new Vector2(0.1f, 0.05f);
+                attacker.AcrossScale = 1.3f;
+                AIStyle trickster = Neutral("Trickster");
+                trickster.ReactionScale = 1.1f;
+                trickster.ShotSpeedScale = 0.9f;
+                trickster.DepthShift = new Vector2(-0.35f, 0.05f);
+                trickster.AcrossScale = 1.6f;
+                return new[] { allRounder, defender, attacker, trickster };
+            }
+        }
+    }
+
+    [Serializable]
+    public struct AIMomentum
+    {
+        [Tooltip("Consecutive points in a row (won or lost) before the AI feels hot or cold.")] [Min(0)] public int StreakThreshold;
+        [Tooltip("Reaction time multiplier while on a hot streak; below 1 reacts sooner.")] [Min(0f)] public float HotReactionScale;
+        [Tooltip("Miss chance multiplier while on a hot streak.")] [Min(0f)] public float HotMissScale;
+        [Tooltip("Reaction time multiplier while on a cold streak; above 1 hesitates.")] [Min(0f)] public float ColdReactionScale;
+        [Tooltip("Miss chance multiplier while on a cold streak.")] [Min(0f)] public float ColdMissScale;
+        [Tooltip("Random share of the reaction time added or removed on every return, 0-1.")] [Range(0f, 1f)] public float ReactionJitter;
+
+        public static AIMomentum Default => new AIMomentum
+        {
+            StreakThreshold = 3,
+            HotReactionScale = 0.9f,
+            HotMissScale = 0.7f,
+            ColdReactionScale = 1.25f,
+            ColdMissScale = 1.5f,
+            ReactionJitter = 0.25f,
+        };
+
+        public static int StreakAfter(int streak, bool aiWonPoint)
+        {
+            int step = aiWonPoint ? 1 : -1;
+            return Math.Sign(streak) == step ? streak + step : step;
+        }
+
+        public AIDifficulty Apply(AIDifficulty level, int streak)
+        {
+            if (StreakThreshold <= 0 || Mathf.Abs(streak) < StreakThreshold) return level;
+            bool hot = streak > 0;
+            level.ReactionTime *= hot ? HotReactionScale : ColdReactionScale;
+            level.MissChance = Mathf.Clamp01(level.MissChance * (hot ? HotMissScale : ColdMissScale));
+            return level;
+        }
+
+        public float JitteredReaction(float reactionTime, float unit) => reactionTime * (1f + (unit * 2f - 1f) * ReactionJitter);
+    }
+
+    [Serializable]
+    public struct AIAdaptation
+    {
+        [Tooltip("Largest skill shift either way, 0-1. 0 turns adaptation off.")] [Range(0f, 1f)] public float MaxOffset;
+        [Tooltip("How far each point moves the skill shift, 0-1.")] [Range(0f, 1f)] public float PointStep;
+        [Tooltip("Share of the reaction time removed at full positive shift, 0-1.")] [Range(0f, 1f)] public float ReactionSwing;
+        [Tooltip("Share of the miss chance removed at full positive shift, 0-1.")] [Range(0f, 1f)] public float MissSwing;
+        [Tooltip("Share of the paddle speed added at full positive shift, 0-0.5.")] [Range(0f, 0.5f)] public float SpeedSwing;
+
+        public static AIAdaptation Default => new AIAdaptation
+        {
+            MaxOffset = 0.4f,
+            PointStep = 0.05f,
+            ReactionSwing = 0.15f,
+            MissSwing = 0.3f,
+            SpeedSwing = 0.12f,
+        };
+
+        const float MinReactionTime = 0.02f;
+        const float MinSpeedShare = 0.25f;
+
+        public float OffsetAfter(float offset, bool aiWonPoint)
+        {
+            float next = offset + (aiWonPoint ? -PointStep : PointStep);
+            return Mathf.Clamp(next, -MaxOffset, MaxOffset);
+        }
+
+        public AIDifficulty Apply(AIDifficulty level, float offset)
+        {
+            float shift = Mathf.Clamp(offset, -MaxOffset, MaxOffset);
+            level.ReactionTime = Mathf.Max(MinReactionTime, level.ReactionTime * (1f - ReactionSwing * shift));
+            level.MissChance = Mathf.Clamp01(level.MissChance * (1f - MissSwing * shift));
+            level.MoveSpeed = Mathf.Max(level.MoveSpeed * MinSpeedShare, level.MoveSpeed * (1f + SpeedSwing * shift));
+            return level;
+        }
+    }
+
     /// <summary>AI behaviour shared by all difficulty levels.</summary>
     [Serializable]
     public struct AIBehaviour

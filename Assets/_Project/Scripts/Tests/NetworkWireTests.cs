@@ -94,5 +94,15 @@ namespace PingPong.Tests
             Assert.That(decoded.From, Is.EqualTo(strike.From));
             Assert.That(decoded.Velocity, Is.EqualTo(strike.Velocity));
         }
+
+        [Test]
+        public void Strike_numbers_survive_the_wire_in_both_directions()
+        {
+            var strike = NetworkWire.DecodeStrike(NetworkWire.Encode(new StrikeCommand(Side.Near, Vector3.one, Vector3.up, 12)));
+            NetworkWire.Decode(NetworkWire.Encode(MatchSnapshot.Idle, new BallState(Vector3.one, Vector3.up, 12)), out _, out var ball);
+
+            Assert.AreEqual(12, strike.Number);
+            Assert.AreEqual(12, ball.AnsweredStrike);
+        }
     }
 }

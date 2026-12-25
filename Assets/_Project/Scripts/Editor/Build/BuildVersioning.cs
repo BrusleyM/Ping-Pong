@@ -11,9 +11,14 @@ namespace PingPong.EditorTools.Build
     public sealed class BuildVersioning
     {
         readonly int _releasedCode;
+        readonly string _promotedName;
 
         /// <param name="releasedCode">The highest code already released (CI reads it from the release tags; 0 locally).</param>
-        public BuildVersioning(int releasedCode = 0) => _releasedCode = releasedCode;
+        public BuildVersioning(int releasedCode = 0, string promotedName = null)
+        {
+            _releasedCode = releasedCode;
+            _promotedName = promotedName;
+        }
 
         public static ReleaseVersion Current =>
             ReleaseVersion.Parse(PlayerSettings.bundleVersion, PlayerSettings.Android.bundleVersionCode);
@@ -22,7 +27,7 @@ namespace PingPong.EditorTools.Build
         public ReleaseVersion Bump(ReleaseKind kind)
         {
             ReleaseVersion previous = Current;
-            Set(previous.Next(kind, _releasedCode));
+            Set(previous.Next(kind, _releasedCode, _promotedName));
             return previous;
         }
 
