@@ -14,7 +14,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: PingPong.Presentation::PingPong.Presentation.BallSoundSet
   _table:
     _soft: []
-    _medium: []
+    _medium:
+    - {fileID: 8300000, guid: 754ffea3611043c386ede72e335d41b9, type: 3}
+    - {fileID: 8300000, guid: 6bc3d6897c964c5bbef7b50b8a6c6c87, type: 3}
+    - {fileID: 8300000, guid: a2c0bcbf680143dd98efe2b2242761b0, type: 3}
+    - {fileID: 8300000, guid: 480e9ffb55764e3daf78dc4c801fa663, type: 3}
     _hard: []
     _mediumFromSpeed: 2.5
     _hardFromSpeed: 5
@@ -22,7 +26,8 @@ MonoBehaviour:
     _pitchVariation: 0.05
   _paddle:
     _soft: []
-    _medium: []
+    _medium:
+    - {fileID: 8300000, guid: e2ac06df04f24027b5ec28925d778cab, type: 3}
     _hard: []
     _mediumFromSpeed: 2.5
     _hardFromSpeed: 5
@@ -30,7 +35,8 @@ MonoBehaviour:
     _pitchVariation: 0.05
   _net:
     _soft: []
-    _medium: []
+    _medium:
+    - {fileID: 8300000, guid: c68f605b3a40145fb873f4210b4ecc23, type: 3}
     _hard: []
     _mediumFromSpeed: 2.5
     _hardFromSpeed: 5
@@ -38,7 +44,8 @@ MonoBehaviour:
     _pitchVariation: 0.05
   _other:
     _soft: []
-    _medium: []
+    _medium:
+    - {fileID: 8300000, guid: c68f605b3a40145fb873f4210b4ecc23, type: 3}
     _hard: []
     _mediumFromSpeed: 2.5
     _hardFromSpeed: 5
