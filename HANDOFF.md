@@ -44,5 +44,5 @@ Online play needs the Photon Fusion SDK in `Assets/Photon`. This public reposito
 `git clone --branch fusion-2.1.3 git@github.com:BrusleyM/pingpong-photon-sdk.git Assets/Photon`.
 CI fetches the same tag with the `PHOTON_SDK_DEPLOY_KEY` secret (a read-only deploy key on that repository), so pull requests from forks cannot build.
 
-The private Framework packages (`Framework-core`, `Framework-sequence`) are cloned with the `FRAMEWORK_READ_TOKEN` secret: a fine-grained token with Contents: read on those two repositories only. It expires, and builds then fail at package resolution: `Library/PackageCache` is left out of the Actions cache so the private source is never stored there, and every run clones the packages again.
+The private Framework packages (`Framework-core`, `Framework-sequence`) are cloned with the `FRAMEWORK_READ_TOKEN` secret: a fine-grained token with Contents: read on those two repositories only. It expires, and builds then fail at package resolution: `Library/PackageCache` is left out of the Actions cache so the package checkouts are not stored there (imported and compiled copies elsewhere in `Library` still are), and every run clones the packages again.
 To upgrade, commit the new SDK there, tag it, and move the tag in `.github/workflows/main.yml` and here.
